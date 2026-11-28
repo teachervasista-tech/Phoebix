@@ -50,6 +50,37 @@ class PhoebixApp(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.bind_shortcuts()
         self.show_login()
+        self._licence_result = None
+        if getattr(self.services, "license", None):
+            from ..services.license_config import RECHECK_SECONDS
+            self._recheck_ms = RECHECK_SECONDS * 1000
+            self.after(self._recheck_ms, self.recheck_licence)
+
+    # ---- licence ----------------------------------------------------------
+    def recheck_licence(self):
+        """Every few hours: renew the machine file online in the background, then verify it here."""
+        import threading
+        licence = self.services.license
+
+        def work():
+            try:
+                licence.refresh()
+            finally:
+                self._licence_result = licence.status()
+        threading.Thread(target=work, daemon=True).start()
+        self.after(1000, self._licence_checked)
+
+    def _licence_checked(self):
+        if self._licence_result is None:
+            self.after(1000, self._licence_checked)
+            return
+        result, self._licence_result = self._licence_result, None
+        if result["ok"]:
+            self.after(self._recheck_ms, self.recheck_licence)
+            return
+        messagebox.showerror("Phoebix licence", f"{result['message']}\n\nPhoebix will now close. Your data is safe.",
+                             parent=self)
+        self.on_close()
 
     def set_icon(self, assets_dir):
         """Use the Phoebix logo for this window and every dialog (instead of the Tk/Python feather)."""

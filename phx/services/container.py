@@ -45,3 +45,5 @@ class Services:
         self.payments = PaymentService(self.db, self.session, gateway or PhonePeGateway())
         self.backup = BackupService(self.db, self.session, backup_dir or Path(self.db.path).parent / "backups")
         self.reports = ReportService(self.db, self.session, self.backup)
+        # LicenseService when the licence is enforced (the built exe); None when running from source.
+        self.license = None

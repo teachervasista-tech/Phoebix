@@ -131,6 +131,25 @@ def init_database():
         raise RuntimeError(f"Database initialization failed at {database_path}: {error}") from error
 
 
+def licence_required():
+    """The built exe always checks its licence; running from source only when asked to (for testing)."""
+    return FROZEN or os.environ.get("PHOEBIX_ENFORCE_LICENSE") == "1"
+
+
+def require_licence():
+    """Verify this PC's Keygen licence, showing the activation window if needed. None means do not start."""
+    from phx.services.licensing import LicenseService
+    from phx.ui.activation import ActivationWindow
+
+    licence = LicenseService(APP_DIR / "license")
+    result = licence.check(online=True)
+    if result["ok"]:
+        return licence
+    window = ActivationWindow(licence, result["message"], assets_dir=ROOT / "assets")
+    window.mainloop()
+    return licence if window.activated else None
+
+
 def main():
     load_environment_file()
     use_own_taskbar_identity()
@@ -141,6 +160,18 @@ def main():
         root.withdraw()
         messagebox.showinfo("Phoebix", "Phoebix is already open on this computer.")
         return 0
+
+    licence = None
+    if licence_required():
+        try:
+            licence = require_licence()
+        except Exception as error:  # noqa: BLE001 - never start unlicensed because of an unexpected error
+            root = tk.Tk()
+            root.withdraw()
+            messagebox.showerror("Phoebix", f"The licence could not be checked.\n\n{error}")
+            return 1
+        if licence is None:
+            return 0
 
     try:
         # Initialize database BEFORE importing UI components
@@ -164,6 +195,7 @@ def main():
             sample_data_path = Path(sys.executable).parent / "sample_state.json"
 
         services = Services(database, sample_data_path, backup_dir=backup_directory())
+        services.license = licence
         services.backup.auto_backup_async("startup")
         PhoebixApp(services, assets_dir=ROOT / "assets").mainloop()
         return 0

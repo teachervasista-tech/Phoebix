@@ -20,6 +20,26 @@ if errorlevel 1 (
   exit /b 1
 )
 
+REM Licensing needs the cryptography package (Ed25519 signatures, AES-GCM)
+python -m pip install --upgrade cryptography >nul 2>nul
+python -c "import cryptography" >nul 2>nul
+if errorlevel 1 (
+  echo Error: Failed to install the cryptography package needed for licensing.
+  pause
+  exit /b 1
+)
+
+REM Refuse to build an exe that nobody could activate
+python -c "import sys; from phx.services import license_config as c; sys.exit(0 if c.is_configured() else 1)"
+if errorlevel 1 (
+  echo.
+  echo Error: Keygen licensing is not configured.
+  echo Fill in ACCOUNT_ID and PUBLIC_KEY_HEX in phx\services\license_config.py
+  echo from your Keygen dashboard, then run this script again.
+  pause
+  exit /b 1
+)
+
 REM Clean previous build
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist

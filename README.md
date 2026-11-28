@@ -95,6 +95,27 @@ Upgrading keeps your data: the new tables and columns are added to an existing d
 - **Users** (admin only): create users, manage roles, reset passwords.
 - **Settings** (admin only): store profile and the bank account payments are made to (printed as "Pay to" on invoices).
 
+## Licensing (Keygen.sh)
+
+The built `Phoebix.exe` will not run without a licence activated on that computer. Running from source skips the check (set `PHOEBIX_ENFORCE_LICENSE=1` to test it).
+
+How it works:
+
+- On first start Phoebix asks for a licence key. Online, it validates the key with Keygen for this PC's fingerprint (a hash of the Windows machine ID), activates the PC as a Keygen machine, and downloads a **machine file**.
+- The machine file is signed with your Keygen account's Ed25519 key and encrypted for this licence key and this PC. Phoebix starts only if the signature checks against the public key built into the exe, the file is for this PC, and it has not expired. Copying the exe, or the exe plus `%LOCALAPPDATA%\Phoebix\license\`, to another PC does not work.
+- At every start, and every 6 hours while open, Phoebix re-checks online and renews the file. Suspending or expiring a licence, or removing the PC in the Keygen dashboard, stops it at the next online check. Offline, a PC keeps working for up to 30 days since its last online check (`MACHINE_FILE_TTL_SECONDS`).
+- Settings → Licence shows the status. **Deactivate this computer** frees the seat so the licence can move to a new PC.
+
+One-time setup in the [Keygen dashboard](https://app.keygen.sh):
+
+1. Create a **product** (Phoebix).
+2. Create a **policy** for it. Set *Authentication strategy* to `LICENSE` (or `MIXED`) so the app can activate with the licence key. Set *Max machines* to the number of PCs each licence may use (1 = node-locked). Set an expiry if licences are time-limited.
+3. Copy your **Account ID** and your **Ed25519 public key** (Settings → Public keys) into `phx/services/license_config.py`. `build_exe.bat` refuses to build while these are empty.
+4. Create a **licence** for each customer and give them its key.
+5. Build with `build_exe.bat`, then activate once with a test licence before shipping.
+
+Any client-side check can be defeated by someone who reverse-engineers the exe. This stops copying and sharing, and lets you switch customers off remotely. It is not a guarantee against a determined cracker.
+
 ## PhonePe payments
 
 UPI and card use PhonePe Standard Checkout. Phoebix creates the order, opens PhonePe's payment page in your browser, then polls the order status every few seconds (or use **Check payment status**). The sale, stock and points are written only after PhonePe confirms the order is `COMPLETED` for the exact invoice amount. If stock changed while the customer was paying, the order is marked for reconciliation instead of silently selling.

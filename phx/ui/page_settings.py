@@ -30,6 +30,60 @@ class SettingsPage(Page):
         self.store_vars = self.panel(body, 0, "Store profile", STORE_FIELDS, self.save_store)
         self.bank_vars = self.panel(body, 1, "Bank details for payments", BANK_FIELDS, self.save_bank, bank=True)
         self.backup_panel(body)
+        self.licence_text = None
+        if self.svc.license:
+            self.licence_panel(body)
+
+    # ---- licence ---------------------------------------------------------
+    def licence_panel(self, parent):
+        box = card(parent)
+        box.grid(row=2, column=0, columnspan=2, sticky="new", pady=(12, 0))
+        ttk.Label(box, text="Licence", style="CardH2.TLabel").pack(anchor="w")
+        self.licence_text = ttk.Label(box, text="", style="Card.TLabel", wraplength=760, justify="left")
+        self.licence_text.pack(anchor="w", pady=(4, 0))
+        buttons = ttk.Frame(box, style="CardFlat.TFrame")
+        buttons.pack(anchor="e", pady=(10, 0))
+        ttk.Button(buttons, text="Deactivate this computer…", command=self.deactivate_licence).pack(side="left",
+                                                                                                padx=(0, 6))
+        ttk.Button(buttons, text="Check licence now", style="Primary.TButton", command=self.check_licence).pack(
+            side="left")
+
+    def refresh_licence(self, status=None):
+        if not self.licence_text:
+            return
+        s = status or self.svc.license.status()
+        renew = (s.get("renewBy") or "")[:10]
+        expiry = (s.get("licenseExpiry") or "")[:10]
+        lines = [("✔ Licensed" if s["ok"] else "✖ " + s["message"]) + (f" · {s['licenseName']}" if s.get("licenseName") else ""),
+                 f"Licence key {s['keyHint'] or '—'} · computer ID {s['fingerprint']}",
+                 f"Licence valid until {expiry or 'no expiry'} · works offline until {renew or '—'} · last online check "
+                 f"{(s.get('lastOnline') or 'never')[:16].replace('T', ' ')}"]
+        self.licence_text.configure(text="\n".join(lines))
+
+    def check_licence(self):
+        self.configure(cursor="watch")
+        self.update_idletasks()
+        try:
+            online = self.svc.license.refresh()["online"]
+            status = self.svc.license.status()
+        finally:
+            self.configure(cursor="")
+        self.refresh_licence(status)
+        self.app.toast("Licence checked online." if online else "Could not reach the licence server; using the "
+                                                                "saved licence.")
+
+    def deactivate_licence(self):
+        if not messagebox.askyesno(
+                "Deactivate this computer",
+                "Release this computer's licence so it can be activated on another computer?\n\n"
+                "Phoebix will close and will ask for the licence key the next time it is opened here. Needs internet.",
+                icon="warning", parent=self.winfo_toplevel()):
+            return
+        ok, _ = guarded(self, lambda: self.svc.license.deactivate())
+        if ok:
+            messagebox.showinfo("Phoebix", "This computer has been deactivated. Phoebix will now close.",
+                                parent=self.winfo_toplevel())
+            self.app.on_close()
 
     # ---- backup & restore ----------------------------------------------
     def backup_panel(self, parent):
@@ -174,6 +228,7 @@ class SettingsPage(Page):
             if key in self.bank_vars:
                 self.bank_vars[key].set(value)
         self.refresh_backup()
+        self.refresh_licence()
         self.bank_note.configure(text="Shown on invoices as 'Pay to'.")
 
     def save_store(self):
