@@ -377,5 +377,46 @@ class UiSmokeTests(unittest.TestCase):
         self.assertEqual(self.services.billing.returns()[0]["saleId"], sale["id"])
 
 
+class EmptyShopUiTests(unittest.TestCase):
+    """Every screen works on a brand-new, empty database (what a customer sees after installing)."""
+
+    def setUp(self):
+        try:
+            probe = tk.Tk()
+            probe.destroy()
+        except tk.TclError as error:
+            self.skipTest(f"No display available: {error}")
+        from phx.services.bootstrap import bootstrap
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.services = Services(Path(self.tmp.name) / "empty.sqlite3")
+        bootstrap(self.services.db)
+        self.app = PhoebixApp(self.services)
+        self.addCleanup(self.app.destroy)
+
+    def test_every_page_and_tab_renders_empty(self):
+        self.services.auth.login("admin", "admin123")
+        self.services.auth.change_password("admin123", "admin123-changed")
+        self.app.show_shell()
+        for key, _label, _cls in PAGES:
+            self.app.navigate(key)
+            self.app.update()
+        self.assertEqual(self.app._pages["pos"].products, [])
+        for key in self.app._pages["reports"].tabs:
+            self.app._pages["reports"].show_tab(key)
+            self.app.update()
+        for key in ("entry", "list", "returns", "distributors"):
+            self.app._pages["purchases"].show_tab(key).reload()
+            self.app.update()
+        for index in range(3):
+            self.app._pages["customers"].show_tab(index)
+            self.app.update()
+        from unittest import mock
+        self.app.navigate("pos")
+        with mock.patch("phx.ui.widgets.messagebox.showerror") as shown:
+            self.app._pages["pos"].checkout()  # empty bill: an error message, not a crash
+        self.assertIn("Add at least one item", shown.call_args[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()

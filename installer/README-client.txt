@@ -43,6 +43,10 @@ You must choose a new password the first time you sign in.
 Then open Settings and enter your pharmacy's name, address, GSTIN and drug
 licence number. These are printed on bills.
 
+Phoebix starts empty. Add your medicines by entering your distributors' bills
+in Purchases (F2) - you can import their CSV files - or one by one in
+Inventory -> Add product. Customers and doctors can be added while billing.
+
 
 Your data
 ---------

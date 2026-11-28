@@ -55,7 +55,9 @@ set PHOEBIX_RESET_DB=1
 dist\Phoebix.exe
 ```
 
-This deletes the existing database and associated WAL files, then creates a fresh one with default sample data on next run.
+This backs up and deletes the existing database, then creates a fresh one on the next run.
+
+A new database starts **empty**: the `admin` and `cashier` logins and default settings, with no products, customers, offers or bills. That is what customers get. For demos or screenshots, set `PHOEBIX_DEMO_DATA=1` before the first start of a new database to load the sample shop from `sample_state.json`. A database that already exists never receives demo data.
 
 ## Sign-in and users
 

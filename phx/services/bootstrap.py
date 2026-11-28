@@ -1,4 +1,4 @@
-"""First-run seeding: default accounts, store settings and sample data."""
+"""First-run seeding: default accounts and settings, plus optional demo data."""
 import json
 import os
 import re
@@ -32,10 +32,20 @@ def seed_users(repos):
     repos.users.add("cashier", "Priya Nair", "staff", hash_password("cashier123"), True, now)
 
 
+def seed_empty(repos):
+    """A new shop: default settings only, no products, customers, offers or bills."""
+    if repos.settings.has("seeded"):
+        return
+    repos.settings.put("seeded", {"at": datetime.now(timezone.utc).isoformat(), "demo": False})
+    repos.settings.put("store", dict(rules.DEFAULT_STORE))
+    repos.settings.put("rules", dict(rules.DEFAULT_RULES))
+    repos.settings.put("bank", dict(rules.DEFAULT_BANK))
+
+
 def seed_sample_data(repos, sample_path):
     if repos.settings.has("seeded"):
         return
-    repos.settings.put("seeded", {"at": datetime.now(timezone.utc).isoformat()})
+    repos.settings.put("seeded", {"at": datetime.now(timezone.utc).isoformat(), "demo": True})
     sample = json.loads(Path(sample_path).read_text(encoding="utf-8"))
     repos.settings.put("store", {**rules.DEFAULT_STORE, **sample["store"], "name": "Phoebix Pharmacy"})
     repos.settings.put("rules", {**rules.DEFAULT_RULES, **sample["rules"]})
@@ -59,7 +69,13 @@ def seed_sample_data(repos, sample_path):
         repos.sales.add({**t, "seq": seq, "date": resolve_date(t["date"]), "soldBy": None})
 
 
-def bootstrap(db, sample_path):
+def bootstrap(db, sample_path=None):
+    """First start: login accounts always; demo products/customers/bills only when sample_path is given.
+
+    A database is seeded once ("seeded" setting), so demo data is never mixed into a shop's real data later."""
     with db.unit_of_work(write=True) as repos:
         seed_users(repos)
-        seed_sample_data(repos, sample_path)
+        if sample_path:
+            seed_sample_data(repos, sample_path)
+        else:
+            seed_empty(repos)

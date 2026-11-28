@@ -58,6 +58,18 @@ def backup_directory():
     return Path(override) if override else APP_DIR / "backups"
 
 
+def demo_data_path():
+    """sample_state.json when PHOEBIX_DEMO_DATA=1 (demos, screenshots), else None: a new shop starts empty.
+
+    Only affects a brand-new database; an existing one is never given demo data."""
+    if os.environ.get("PHOEBIX_DEMO_DATA", "").lower() not in ("1", "true", "yes"):
+        return None
+    for path in (ROOT / "sample_state.json", Path(sys.executable).parent / "sample_state.json"):
+        if path.is_file():
+            return path
+    return None
+
+
 def init_database():
     """Initialize database with schema and bootstrap data."""
     from phx.data.database import Database
@@ -109,18 +121,12 @@ def init_database():
         debug_msg = "\n".join(debug_info)
         raise RuntimeError(f"Could not create database directory:\n{debug_msg}\n\nError: {error}") from error
 
-    # Find sample_state.json: first try bundled location, then next to exe
-    sample_data_path = ROOT / "sample_state.json"
-    if not sample_data_path.exists() and FROZEN:
-        sample_data_path = Path(sys.executable).parent / "sample_state.json"
-
     try:
-        # Database __init__ creates schema if needed
         # Database __init__ creates schema if needed
         db = Database(database_path)
 
-        # Bootstrap default users and sample data on first run
-        bootstrap(db, sample_data_path)
+        # First run: default users and settings; demo data only when PHOEBIX_DEMO_DATA=1
+        bootstrap(db, demo_data_path())
 
         # Verify database integrity
         if not db.integrity_ok():
@@ -189,12 +195,8 @@ def main():
         from phx.services.container import Services
         from phx.ui.app import PhoebixApp
 
-        # Find sample_state.json: first try bundled location, then next to exe
-        sample_data_path = ROOT / "sample_state.json"
-        if not sample_data_path.exists() and FROZEN:
-            sample_data_path = Path(sys.executable).parent / "sample_state.json"
-
-        services = Services(database, sample_data_path, backup_dir=backup_directory())
+        # init_database() already seeded the database, so no sample path here.
+        services = Services(database, backup_dir=backup_directory())
         services.license = licence
         services.backup.auto_backup_async("startup")
         PhoebixApp(services, assets_dir=ROOT / "assets").mainloop()

@@ -434,6 +434,57 @@ class ReportTests(ServiceTestCase):
                          (3, 2, 20, 12.5))
 
 
+class EmptyStartTests(unittest.TestCase):
+    """A new install starts with logins and default settings but no products, customers, offers or bills."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "shop.sqlite3"
+
+    def test_new_database_is_empty_and_never_gets_demo_data_later(self):
+        from phx.data.database import Database
+        from phx.services.bootstrap import bootstrap
+        from phx.services.container import Services
+        db = Database(self.path)
+        bootstrap(db)
+        svc = Services(db)
+        self.assertEqual((svc.inventory.products(), svc.customers.list(), svc.billing.sales(), svc.loyalty.offers()),
+                         ([], [], [], []))
+        self.assertEqual(svc.settings.store()["gstin"], "")
+        svc.auth.login("admin", "admin123")
+        self.assertTrue(svc.session.user["mustChangePassword"])
+        svc.auth.logout()
+        svc.auth.login("cashier", "cashier123")
+        bootstrap(db, SAMPLE)  # e.g. PHOEBIX_DEMO_DATA turned on later: must not touch a shop's database
+        self.assertEqual(svc.inventory.products(), [])
+        self.assertEqual(svc.reports.dashboard()["todayTotal"], 0)
+        self.assertEqual(svc.reports.reports()["invoices"], 0)
+
+    def test_first_bill_in_an_empty_shop(self):
+        from phx.services.container import Services
+        svc = Services(self.path)  # no sample path: same as a customer's first start
+        from phx.services.bootstrap import bootstrap
+        bootstrap(svc.db)
+        svc.auth.login("admin", "admin123")
+        product = svc.inventory.add_product({"name": "First Tabs", "price": 20, "mrp": 25, "gst": 12,
+                                             "unitsPerPack": 10, "stock": 5, "batch": "F1", "expiry": FUTURE})
+        sale = svc.billing.checkout({"lines": [{"productId": product["id"], "batchId": product["batches"][0]["id"],
+                                                "qty": 1}]}, "Cash")
+        self.assertEqual(sale["id"], "INV-1049")
+        self.assertEqual(svc.reports.reports()["invoices"], 1)
+
+    def test_main_uses_demo_data_only_when_asked(self):
+        import importlib
+        import os
+        from unittest import mock
+        main = importlib.import_module("main")
+        with mock.patch.dict(os.environ, {"PHOEBIX_DEMO_DATA": ""}):
+            self.assertIsNone(main.demo_data_path())
+        with mock.patch.dict(os.environ, {"PHOEBIX_DEMO_DATA": "1"}):
+            self.assertEqual(main.demo_data_path().name, "sample_state.json")
+
+
 class MigrationTests(unittest.TestCase):
     def test_existing_database_gets_new_columns_and_keeps_data(self):
         from phx.data.database import Database

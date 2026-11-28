@@ -109,7 +109,7 @@ echo  1. Copy dist\Phoebix.exe to the target computer
 echo  2. Double-click Phoebix.exe to run
 echo  3. On first launch:
 echo     - Database will be created in %%LOCALAPPDATA%%\Phoebix\
-echo     - Sample data will be loaded
+echo     - It starts empty: add products through Purchases or Inventory
 echo     - Set a new password for the admin account
 echo  4. Ready to use!
 echo.
