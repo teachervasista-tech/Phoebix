@@ -61,8 +61,15 @@ REM Build executable
 echo.
 echo Building Phoebix.exe - this may take a minute...
 echo.
+python tools\make_version_info.py build\version_info.txt
+if errorlevel 1 (
+  echo Error: could not write the version information.
+  pause
+  exit /b 1
+)
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name "Phoebix" ^
+  --version-file "build\version_info.txt" ^
   --add-data "sample_state.json;." ^
   !ICON_ARGS! ^
   --distpath "dist" ^

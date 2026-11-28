@@ -11,3 +11,6 @@ window-profile/
 # Database backups (contain customer and sales data)
 backups/
 data/backups/
+
+# Customer release packages (built by package_release.bat)
+release/

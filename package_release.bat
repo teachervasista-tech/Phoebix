@@ -1,97 +1,79 @@
 @echo off
-REM Package Phoebix Release
-REM Creates a distribution package with all necessary files for deployment
+REM Package Phoebix for customers: run build_exe.bat first.
+REM
+REM Creates release\Phoebix-<version>\ with
+REM   Phoebix-Setup-<version>.exe         installer (shortcuts, upgrade, uninstall) - for download or USB
+REM   Phoebix-<version>-portable.zip      Phoebix.exe + README, no installation needed
+REM   README.txt                          getting started for the pharmacy
+REM   SHA256SUMS.txt                      checksums to publish next to the downloads
+REM
+REM Pass /quiet to skip the final pause (for scripted builds).
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-REM Check if build exists
 if not exist "dist\Phoebix.exe" (
-    echo Error: dist\Phoebix.exe not found.
-    echo Please run build_exe.bat first.
-    pause
-    exit /b 1
+  echo Error: dist\Phoebix.exe not found. Run build_exe.bat first.
+  goto :fail
 )
 
-REM Create release directory with timestamp
-for /f "tokens=2-4 delims=/ " %%a in ('date /t') do (set mydate=%%c%%a%%b)
-for /f "tokens=1-2 delims=/:" %%a in ('time /t') do (set mytime=%%a%%b)
-set RELEASE_DIR=Phoebix-Release-%mydate%-%mytime%
-
-if exist "%RELEASE_DIR%" (
-    rmdir /s /q "%RELEASE_DIR%"
+for /f "usebackq delims=" %%v in (`python -c "from phx import __version__; print(__version__)"`) do set "VERSION=%%v"
+if "%VERSION%"=="" (
+  echo Error: could not read the version from phx\__init__.py.
+  goto :fail
 )
 
-echo Creating release package: %RELEASE_DIR%
-mkdir "%RELEASE_DIR%"
+set "ISCC="
+for %%p in ("%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" "%ProgramFiles%\Inno Setup 6\ISCC.exe") do (
+  if exist %%p if not defined ISCC set "ISCC=%%~p"
+)
+if not defined ISCC (
+  echo Error: Inno Setup 6 is not installed.
+  echo Install it with:  winget install --id JRSoftware.InnoSetup -e --scope user
+  goto :fail
+)
 
-REM Copy executable
-echo Copying executable...
-copy "dist\Phoebix.exe" "%RELEASE_DIR%\" >nul
+set "OUT=%CD%\release\Phoebix-%VERSION%"
+if exist "%OUT%" rmdir /s /q "%OUT%"
+mkdir "%OUT%"
 
-REM Copy deployment files
-echo Copying deployment files...
-copy "install.bat" "%RELEASE_DIR%\" >nul
-copy "DEPLOYMENT.md" "%RELEASE_DIR%\" >nul
-copy ".env.example" "%RELEASE_DIR%\" >nul
+echo Building installer for Phoebix %VERSION%...
+"%ISCC%" /Q /DAppVersion=%VERSION% "/DOutDir=%OUT%" "installer\phoebix.iss"
+if errorlevel 1 (
+  echo Error: the installer could not be built.
+  goto :fail
+)
 
-REM Create README for release
-(
-    echo. Phoebix Pharmacy Management System - Release Package
-    echo.
-    echo This package contains everything needed to deploy Phoebix on Windows computers.
-    echo.
-    echo Contents:
-    echo  - Phoebix.exe          Main application executable
-    echo  - install.bat          Automated installer script
-    echo  - DEPLOYMENT.md        Detailed deployment guide
-    echo  - .env.example         Configuration template
-    echo  - README.txt           This file
-    echo.
-    echo Quick Start:
-    echo  1. Run install.bat to set up the application
-    echo  2. Double-click Phoebix.exe to launch
-    echo  3. Login with: admin / admin123
-    echo  4. Set a new password on first launch
-    echo.
-    echo For detailed instructions, see DEPLOYMENT.md
-    echo.
-    echo System Requirements:
-    echo  - Windows 10/11 64-bit
-    echo  - 200 MB disk space
-    echo  - 2 GB RAM
-    echo  - No additional software needed
-    echo.
-) > "%RELEASE_DIR%\README.txt"
+echo Building portable zip...
+set "PORTABLE=%OUT%\Phoebix-%VERSION%-portable"
+mkdir "%PORTABLE%"
+copy /y "dist\Phoebix.exe" "%PORTABLE%\" >nul
+copy /y "installer\README-client.txt" "%PORTABLE%\README.txt" >nul
+powershell -NoProfile -Command "Compress-Archive -Path '%PORTABLE%\*' -DestinationPath '%OUT%\Phoebix-%VERSION%-portable.zip' -Force"
+if errorlevel 1 (
+  echo Error: the portable zip could not be created.
+  goto :fail
+)
+rmdir /s /q "%PORTABLE%"
+copy /y "installer\README-client.txt" "%OUT%\README.txt" >nul
 
-REM Create version info
-for %%A in ("dist\Phoebix.exe") do set EXE_SIZE=%%~sA
-(
-    echo Version: 1.0.0
-    echo Build Date: %mydate% %mytime%
-    echo Executable Size: %EXE_SIZE% bytes
-    echo.
-    echo This is a single-file distribution. No installation required.
-    echo Simply copy Phoebix.exe to any Windows 10/11 computer and run it.
-) > "%RELEASE_DIR%\VERSION.txt"
+echo Writing checksums...
+powershell -NoProfile -Command "Get-ChildItem '%OUT%' -File -Include *.exe,*.zip -Recurse | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content -Encoding ascii '%OUT%\SHA256SUMS.txt'"
 
 echo.
 echo ========================================================================
-echo Release Package Created Successfully!
+echo  Phoebix %VERSION% packaged in:
+echo    %OUT%
 echo ========================================================================
+dir /b "%OUT%"
 echo.
-echo Location: %RELEASE_DIR%
+echo  Download / USB:  Phoebix-Setup-%VERSION%.exe  (recommended)
+echo  No install:      Phoebix-%VERSION%-portable.zip
+echo  Publish SHA256SUMS.txt next to the downloads.
 echo.
-dir "%RELEASE_DIR%"
-echo.
-echo To distribute:
-echo  1. Copy the entire %RELEASE_DIR% folder to target machines
-echo  2. Run install.bat on each target machine
-echo  3. Or simply double-click Phoebix.exe to run directly
-echo.
-echo For deployment on multiple machines, you can:
-echo  - Email install.bat and Phoebix.exe
-echo  - Copy to a shared network location
-echo  - Create USB drives with the release package
-echo.
-pause
+if /i not "%~1"=="/quiet" pause
+exit /b 0
+
+:fail
+if /i not "%~1"=="/quiet" pause
+exit /b 1

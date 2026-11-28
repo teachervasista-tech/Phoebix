@@ -95,6 +95,23 @@ Upgrading keeps your data: the new tables and columns are added to an existing d
 - **Users** (admin only): create users, manage roles, reset passwords.
 - **Settings** (admin only): store profile and the bank account payments are made to (printed as "Pay to" on invoices).
 
+## Releasing to customers
+
+1. Raise `__version__` in `phx/__init__.py` (every customer release needs a higher number so the installer upgrades in place).
+2. `build_exe.bat` builds `dist\Phoebix.exe` (licence check included, version in its file properties).
+3. `package_release.bat` needs [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e --scope user`). It writes `release\Phoebix-<version>\`:
+
+| File | Use |
+|---|---|
+| `Phoebix-Setup-<version>.exe` | Installer for download or USB. Per-user, no admin needed (an admin can choose "all users"). Adds Start-menu and optional desktop shortcuts and an Installed-apps entry with Uninstall. Upgrading closes Phoebix first. |
+| `Phoebix-<version>-portable.zip` | `Phoebix.exe` + README, for PCs where nothing may be installed. |
+| `README.txt` | Getting started for the pharmacy (activation, first sign-in, data, upgrades). |
+| `SHA256SUMS.txt` | Checksums to publish next to the downloads. |
+
+The installer is defined in `installer/phoebix.iss`. Never change its `AppId`, because Windows uses it to recognise upgrades. Uninstalling or upgrading never touches `%LOCALAPPDATA%\Phoebix` (data, backups, licence).
+
+The files are not code-signed, so Windows SmartScreen warns on downloaded copies ("Windows protected your PC" → More info → Run anyway). To remove the warning, buy a code-signing certificate and sign `dist\Phoebix.exe` and the setup file with `signtool` before publishing.
+
 ## Licensing (Keygen.sh)
 
 The built `Phoebix.exe` will not run without a licence activated on that computer. Running from source skips the check (set `PHOEBIX_ENFORCE_LICENSE=1` to test it).
