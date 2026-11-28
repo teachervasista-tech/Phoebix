@@ -81,11 +81,16 @@ Settings, Rewards & Offers, and Users management are restricted to administrator
 
 ## Features
 
-- **Dashboard**: sales snapshot, today's revenue, top customers.
-- **New Sale**: product search, earliest-expiry batch picking, offers, manual discount, points redemption, add a customer without leaving the screen, Cash / Credit / UPI / Card, printable GST invoice. *Available to all users.*
-- **Inventory**: batches and expiry, low-stock and near-expiry filters, add product, receive stock, CSV export. *Available to all users.*
-- **Customers**: profiles, tiers (Member / Silver / Gold), points, CSV export. *Available to all users.*
-- **Reports**: sales, payment mix, inventory value by category, all invoices. *Available to all users.*
+- **Dashboard**: sales snapshot, what customers owe you and what you owe distributors, alerts for low stock, near-expiry / expired stock and distributor payments due.
+- **New Sale (F1)**: several bills open at once in tabs, search by name / salt / manufacturer or scan, earliest-expiry batch picking (or choose the batch), per-line discount limited by each medicine's maximum discount, bill discount, offers, points, patient and doctor, back-dated bills (administrators), prescription attachment, substitutes by composition (Alt+S), medicine info with purchase history (Ctrl+I), Cash / Credit / UPI / Card, save (Ctrl+S) or save and print (Ctrl+P). *Available to all users.*
+- **Purchases (F2)**: distributor bills typed line by line or imported from the distributor's CSV with column mapping; batch, expiry, quantity + free, rate, line and cash discount, extra discount, credit-note adjustment, cash or credit. Saving adds stock batch by batch and records the cost; barcode labels can be printed (products without a barcode get an in-store EAN-13). Returns to distributors (expired, near-expiry, damaged) become credit notes. Distributors list shows purchases, outstanding and credit notes; administrators record payments made. Administrators can cancel a wrongly entered bill if its stock is untouched.
+- **Inventory**: batches and expiry, low-stock and near-expiry filters, add product (with manufacturer and composition), receive stock, medicine info, label printing, CSV export. *Available to all users.*
+- **Customers**: profiles, tiers, points; credit dues with "Receive payment"; doctors. *Available to all users.*
+- **Reports (Ctrl+F1)**: overview with gross profit; sales bills with open/print, return items, repeat bill, prescription, cancel (administrators); returns; stock valued at cost, price and MRP; GST output vs input by rate; payments and dues; pharmacist shifts. Every table exports to CSV; right-click a column heading to show or hide columns.
+- **Shifts**: each pharmacist starts a shift with the cash in the drawer and ends it with a count; Phoebix shows the expected cash and the difference.
+- **Global search (Ctrl+Space)**: menus, medicines, compositions, customers, doctors, distributors, manufacturers, sales and purchase bills, and a calculator. **Ctrl+L** lists every shortcut.
+
+Upgrading keeps your data: the new tables and columns are added to an existing database on first start. Prescriptions are stored inside the database, so they are included in backups. Importing bills straight from an email inbox and sending bills by SMS are not included (they need an email or SMS provider account).
 - **Rewards & Offers** (admin only): earn/redeem rules, bonus toggles, percentage or fixed offers.
 - **Users** (admin only): create users, manage roles, reset passwords.
 - **Settings** (admin only): store profile and the bank account payments are made to (printed as "Pay to" on invoices).

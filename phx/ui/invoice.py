@@ -16,13 +16,23 @@ def qty_text(line):
     return f"{line['qty']} {line.get('unitLabel', '')}".strip()
 
 
+def disc_text(line):
+    """'5%' for a discounted line, '—' otherwise (older bills have no discount field)."""
+    return f"{line['disc']:g}%" if line.get("disc") else "—"
+
+
 def invoice_html(inv):
     sale, store, bank, customer = inv["sale"], inv["store"], inv["bank"], inv["customer"]
     esc = html.escape
     rows = "".join(
         f"<tr><td>{esc(l['name'])}<br><small>HSN {esc(l['hsn'])} · Batch {esc(l['batch'])} · Exp {esc(l['expiry'])}</small></td>"
-        f"<td class=r>{esc(qty_text(l))}</td><td class=r>{inr(l['price'])}</td><td class=r>{l['gst']}%</td>"
+        f"<td class=r>{esc(qty_text(l))}</td><td class=r>{inr(l['price'])}</td>"
+        f"<td class=r>{disc_text(l)}</td>"
+        f"<td class=r>{l['gst']}%</td>"
         f"<td class=r>{inr(l['taxable'])}</td><td class=r>{inr(l['taxable'] + l['tax'])}</td></tr>" for l in inv["lines"])
+    doctor = f"<br>Doctor: Dr {esc(sale['doctorName'])}" if sale.get("doctorName") else ""
+    returns = "".join(f"<p><small>Returned {esc(r['date'])} ({esc(r['id'])}): {inr(r['total'])} · {esc(r['refundMode'])}"
+                      f"</small></p>" for r in inv.get("returns") or [])
     tax_rows = (f"<tr><td>CGST</td><td class=r>{inr(sum(l['cgst'] for l in inv['lines']))}</td></tr>"
                 f"<tr><td>SGST</td><td class=r>{inr(sum(l['sgst'] for l in inv['lines']))}</td></tr>" if inv["intra"] else
                 f"<tr><td>IGST</td><td class=r>{inr(sum(l['igst'] for l in inv['lines']))}</td></tr>")
@@ -43,12 +53,20 @@ Ph {esc(store['phone'])} · GSTIN {esc(store['gstin'] or '—')} · DL {esc(stor
 <h3>{esc(inv['title'])}</h3>
 <p><b>{esc(sale['id'])}</b> · {esc(sale['date'])} · {esc(sale['payment'])} ({esc(sale['status'])})<br>
 Customer: {esc(sale['customerName'])}{(' · ' + esc(customer['phone'])) if customer else ''}
-{(' · GSTIN ' + esc(customer['gstin'])) if customer and customer['gstin'] else ''}<br>Billed by: {esc(who)}</p>
-<table><tr><th>Item</th><th class=r>Qty</th><th class=r>Rate</th><th class=r>GST</th><th class=r>Taxable</th><th class=r>Amount</th></tr>{rows}</table>
+{(' · GSTIN ' + esc(customer['gstin'])) if customer and customer['gstin'] else ''}{doctor}<br>Billed by: {esc(who)}</p>
+<table><tr><th>Item</th><th class=r>Qty</th><th class=r>Rate</th><th class=r>Disc</th><th class=r>GST</th><th class=r>Taxable</th><th class=r>Amount</th></tr>{rows}</table>
 <table class=tot><tr><td>Subtotal</td><td class=r>{inr(t['subtotal'])}</td></tr><tr><td>Discount</td><td class=r>−{inr(t['discount'])}</td></tr>
 {tax_rows}<tr><td>Points redeemed</td><td class=r>−{inr(t['redeem'])}</td></tr>
 <tr><td><b>Total</b></td><td class=r><b>{inr(t['total'])}</b></td></tr></table>
-<p>Points earned: {sale['earned']}</p>{bank_block}<p><small>Thank you for choosing {esc(store['name'])}.</small></p>"""
+<p>Points earned: {sale['earned']}</p>{returns}{bank_block}<p><small>Thank you for choosing {esc(store['name'])}.</small></p>"""
+
+
+def print_invoice(inv):
+    """Open the invoice in the browser with its print dialog."""
+    handle, path = tempfile.mkstemp(suffix=".html", prefix="phoebix-invoice-")
+    with os.fdopen(handle, "w", encoding="utf-8") as stream:
+        stream.write(invoice_html(inv) + "<script>window.onload=()=>window.print()</script>")
+    webbrowser.open(f"file:///{path}")
 
 
 class InvoiceWindow(tk.Toplevel):
@@ -68,6 +86,10 @@ class InvoiceWindow(tk.Toplevel):
         ttk.Button(bar, text="Close", command=self.destroy).pack(side="right")
         ttk.Button(bar, text="Save as HTML", command=self.save).pack(side="right", padx=6)
         ttk.Button(bar, text="Print", style="Primary.TButton", command=self.print).pack(side="right")
+        for attachment in inv.get("attachments") or []:
+            ttk.Button(bar, text="📎 Prescription", command=lambda a=attachment["id"]: self.open_rx(a)).pack(side="left")
+        self.bind("<Control-p>", lambda _e: self.print())
+        self.bind("<Escape>", lambda _e: self.destroy())
         center_on_main(self, 560, 640)
         self.lift()
         self.focus_set()
@@ -77,10 +99,14 @@ class InvoiceWindow(tk.Toplevel):
         t, w = sale["totals"], 52
         out = [store["name"].center(w), inv["title"].center(w), "-" * w,
                f"{sale['id']}   {sale['date']}   {sale['payment']} ({sale['status']})",
-               f"Customer : {sale['customerName']}", f"Billed by: {(sale['soldBy'] or {}).get('name', '—')}", "-" * w]
+               f"Customer : {sale['customerName']}"]
+        if sale.get("doctorName"):
+            out.append(f"Doctor   : Dr {sale['doctorName']}")
+        out += [f"Billed by: {(sale['soldBy'] or {}).get('name', '—')}", "-" * w]
         for l in inv["lines"]:
             out.append(f"{l['name'][:28]:<28}{qty_text(l):>10} x {l['price']:>8.2f}")
-            out.append(f"   batch {l['batch']}  exp {l['expiry']}  GST {l['gst']}%  {l['taxable'] + l['tax']:>10.2f}")
+            disc = f"  disc {l['disc']:g}%" if l.get("disc") else ""
+            out.append(f"   batch {l['batch']}  exp {l['expiry']}  GST {l['gst']}%{disc}  {l['taxable'] + l['tax']:>10.2f}")
         out += ["-" * w, f"{'Subtotal':<30}{inr(t['subtotal']):>22}", f"{'Discount':<30}{'-' + inr(t['discount']):>22}"]
         if inv["intra"]:
             out += [f"{'CGST':<30}{inr(sum(l['cgst'] for l in inv['lines'])):>22}",
@@ -96,10 +122,11 @@ class InvoiceWindow(tk.Toplevel):
         return "\n".join(out)
 
     def print(self):
-        handle, path = tempfile.mkstemp(suffix=".html", prefix="phoebix-invoice-")
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            stream.write(invoice_html(self.inv) + "<script>window.onload=()=>window.print()</script>")
-        webbrowser.open(f"file:///{path}")
+        print_invoice(self.inv)
+
+    def open_rx(self, attachment_id):
+        from .dialogs import open_attachment
+        open_attachment(self, self._root().services, attachment_id)
 
     def save(self):
         path = filedialog.asksaveasfilename(parent=self, defaultextension=".html",

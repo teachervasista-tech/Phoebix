@@ -3,7 +3,7 @@ import json
 import sqlite3
 from contextlib import closing, contextmanager
 
-from .schema import INDEXES, REQUIRED_COLUMNS, SCHEMA
+from .schema import INDEXES, MIGRATIONS, REQUIRED_COLUMNS, SCHEMA
 
 
 class DataError(Exception):
@@ -78,11 +78,15 @@ class ProductRepo:
         self.conn = conn
 
     def _hydrate(self, row):
-        batches = [dict(id=b["id"], batch=b["batch"], expiry=b["expiry"], stock=b["stock"]) for b in
+        batches = [dict(id=b["id"], batch=b["batch"], expiry=b["expiry"], stock=b["stock"],
+                        purchaseRate=b["purchase_rate"], distributorId=b["distributor_id"]) for b in
                    self.conn.execute("SELECT * FROM batches WHERE product_id=? ORDER BY expiry, batch", (row["id"],))]
         product = {k: row[k] for k in row.keys()}
         product["unitsPerPack"] = product.pop("units_per_pack", 1) or 1
         product["allowLoose"] = bool(product.pop("allow_loose", 0))
+        product["minStock"] = product.pop("min_stock", 0)
+        product["maxStock"] = product.pop("max_stock", 0)
+        product["maxDiscount"] = product.pop("max_discount", 100)
         product.update(batches=batches, stock=sum(b["stock"] for b in batches),
                        batch=batches[0]["batch"] if batches else "", expiry=batches[0]["expiry"] if batches else "")
         return product
@@ -97,12 +101,27 @@ class ProductRepo:
     def count(self):
         return self.conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
 
+    DETAIL_DEFAULTS = {"manufacturer": "", "composition": "", "minStock": 0, "maxStock": 0, "maxDiscount": 100}
+
     def add(self, p):
         self.conn.execute(
             "INSERT INTO products (id,name,brand,category,hsn,reorder,price,mrp,gst,emoji,tone,units_per_pack,allow_loose,"
-            "barcode) VALUES (:id,:name,:brand,:category,:hsn,:reorder,:price,:mrp,:gst,:emoji,:tone,:unitsPerPack,"
-            ":allowLoose,:barcode)",
-            {"unitsPerPack": 1, "barcode": "", **p, "allowLoose": int(bool(p.get("allowLoose", False)))})
+            "barcode,manufacturer,composition,min_stock,max_stock,max_discount) VALUES (:id,:name,:brand,:category,"
+            ":hsn,:reorder,:price,:mrp,:gst,:emoji,:tone,:unitsPerPack,:allowLoose,:barcode,:manufacturer,:composition,"
+            ":minStock,:maxStock,:maxDiscount)",
+            {"unitsPerPack": 1, "barcode": "", **self.DETAIL_DEFAULTS, **p,
+             "allowLoose": int(bool(p.get("allowLoose", False)))})
+
+    def set_limits(self, product_id, reorder, min_stock, max_stock, max_discount):
+        self.conn.execute("UPDATE products SET reorder=?, min_stock=?, max_stock=?, max_discount=? WHERE id=?",
+                          (reorder, min_stock, max_stock, max_discount, product_id))
+
+    def manufacturers(self):
+        return [r[0] for r in self.conn.execute(
+            "SELECT DISTINCT manufacturer FROM products WHERE manufacturer <> '' ORDER BY manufacturer")]
+
+    def barcodes(self):
+        return {r[0] for r in self.conn.execute("SELECT barcode FROM products WHERE barcode <> ''")}
 
     def by_barcode(self, barcode):
         if not barcode:
@@ -114,7 +133,9 @@ class ProductRepo:
         """Edit the descriptive and price fields (pack size changes go through set_pack)."""
         self.conn.execute(
             "UPDATE products SET name=:name, brand=:brand, category=:category, hsn=:hsn, reorder=:reorder,"
-            " price=:price, mrp=:mrp, gst=:gst, barcode=:barcode WHERE id=:id", {**p, "id": product_id})
+            " price=:price, mrp=:mrp, gst=:gst, barcode=:barcode, manufacturer=:manufacturer,"
+            " composition=:composition WHERE id=:id",
+            {"manufacturer": "", "composition": "", **p, "id": product_id})
 
     def set_prices(self, product_id, price, mrp):
         self.conn.execute("UPDATE products SET price=?, mrp=? WHERE id=?", (price, mrp, product_id))
@@ -140,12 +161,28 @@ class ProductRepo:
         self.conn.execute("UPDATE products SET units_per_pack=?, allow_loose=? WHERE id=?",
                           (units_per_pack, int(bool(allow_loose)), product_id))
 
-    def add_batch(self, batch_id, product_id, batch, expiry, stock):
-        self.conn.execute("INSERT INTO batches (id,product_id,batch,expiry,stock) VALUES (?,?,?,?,?)",
-                          (batch_id, product_id, batch, expiry, stock))
+    def add_batch(self, batch_id, product_id, batch, expiry, stock, purchase_rate=0, distributor_id=None):
+        self.conn.execute("INSERT INTO batches (id,product_id,batch,expiry,stock,purchase_rate,distributor_id)"
+                          " VALUES (?,?,?,?,?,?,?)",
+                          (batch_id, product_id, batch, expiry, stock, purchase_rate, distributor_id))
 
     def set_batch_stock(self, batch_id, stock):
         self.conn.execute("UPDATE batches SET stock=? WHERE id=?", (stock, batch_id))
+
+    def set_batch_source(self, batch_id, purchase_rate, distributor_id):
+        self.conn.execute("UPDATE batches SET purchase_rate=?, distributor_id=? WHERE id=?",
+                          (purchase_rate, distributor_id, batch_id))
+
+    def increment_batch(self, batch_id, qty):
+        cursor = self.conn.execute("UPDATE batches SET stock = stock + ? WHERE id=?", (qty, batch_id))
+        return cursor.rowcount == 1
+
+    def batch(self, batch_id):
+        row = self.conn.execute("SELECT * FROM batches WHERE id=?", (batch_id,)).fetchone()
+        if not row:
+            return None
+        return {"id": row["id"], "productId": row["product_id"], "batch": row["batch"], "expiry": row["expiry"],
+                "stock": row["stock"], "purchaseRate": row["purchase_rate"], "distributorId": row["distributor_id"]}
 
     def decrement_batch(self, batch_id, qty):
         """Atomically reduce stock; returns False when stock is insufficient."""
@@ -241,10 +278,17 @@ class SaleRepo:
                 "gateway": row["gateway"], "phonepeOrderId": row["phonepe_order_id"],
                 "phonepeTransactionId": row["phonepe_transaction_id"],
                 "lines": json.loads(row["lines_json"]) if row["lines_json"] else None,
-                "totals": json.loads(row["totals_json"]) if row["totals_json"] else None}
+                "totals": json.loads(row["totals_json"]) if row["totals_json"] else None,
+                "doctorId": row["doctor_id"], "doctorName": row["doctor_name"], "shiftId": row["shift_id"],
+                "cancelledBy": row["cancelled_by"], "cancelledAt": row["cancelled_at"],
+                "createdAt": row["created_at"]}
 
     def all(self):
         return [self._map(r) for r in self.conn.execute("SELECT * FROM sales ORDER BY seq DESC")]
+
+    def cancel(self, sale_id, by, at):
+        self.conn.execute("UPDATE sales SET status='Cancelled', cancelled_by=?, cancelled_at=? WHERE id=?",
+                          (by, at, sale_id))
 
     def get(self, sale_id):
         row = self.conn.execute("SELECT * FROM sales WHERE id=?", (sale_id,)).fetchone()
@@ -261,14 +305,16 @@ class SaleRepo:
         sold = s.get("soldBy") or {}
         self.conn.execute(
             "INSERT INTO sales (id,seq,customer_id,customer_name,date,total,items,payment,status,earned,redeemed,"
-            "sold_by_id,sold_by_username,sold_by_name,gateway,phonepe_order_id,phonepe_transaction_id,lines_json,totals_json)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "sold_by_id,sold_by_username,sold_by_name,gateway,phonepe_order_id,phonepe_transaction_id,lines_json,"
+            "totals_json,doctor_id,doctor_name,shift_id,created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (s["id"], s["seq"], s.get("customerId"), s["customerName"], s["date"], s["total"], s["items"],
              s["payment"], s["status"], s.get("earned", 0), s.get("redeemed", 0), sold.get("userId"),
              sold.get("username"), sold.get("name"), s.get("gateway"), s.get("phonepeOrderId"),
              s.get("phonepeTransactionId"),
              json.dumps(s["lines"], ensure_ascii=False) if s.get("lines") else None,
-             json.dumps(s["totals"]) if s.get("totals") else None))
+             json.dumps(s["totals"]) if s.get("totals") else None,
+             s.get("doctorId"), s.get("doctorName"), s.get("shiftId"), s.get("createdAt")))
 
 
 class PaymentRepo:
@@ -294,6 +340,248 @@ class PaymentRepo:
                           " WHERE merchant_order_id=?", (status, now, sale_id, order_id))
 
 
+def _row_dict(row, renames=(), json_fields=()):
+    if row is None:
+        return None
+    out = {k: row[k] for k in row.keys()}
+    for key in json_fields:
+        out[key.removesuffix("_json")] = json.loads(out.pop(key)) if out.get(key) else []
+    for old, new in renames:
+        out[new] = out.pop(old)
+    return out
+
+
+def _next_seq(conn, table, start):
+    return conn.execute(f"SELECT COALESCE(MAX(seq), ?) FROM {table}", (start,)).fetchone()[0] + 1
+
+
+def _next_text_id(conn, table, prefix):
+    n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] + 1
+    while conn.execute(f"SELECT 1 FROM {table} WHERE id=?", (f"{prefix}{n}",)).fetchone():
+        n += 1
+    return f"{prefix}{n}"
+
+
+class DoctorRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self):
+        return [_row_dict(r, (("created_at", "createdAt"),))
+                for r in self.conn.execute("SELECT * FROM doctors ORDER BY name")]
+
+    def get(self, doctor_id):
+        return _row_dict(self.conn.execute("SELECT * FROM doctors WHERE id=?", (doctor_id,)).fetchone(),
+                         (("created_at", "createdAt"),))
+
+    def add(self, d, created_at):
+        doctor_id = _next_text_id(self.conn, "doctors", "d")
+        self.conn.execute("INSERT INTO doctors (id,name,phone,registration,specialty,created_at) VALUES (?,?,?,?,?,?)",
+                          (doctor_id, d["name"], d["phone"], d["registration"], d["specialty"], created_at))
+        return doctor_id
+
+
+DISTRIBUTOR_RENAMES = (("drug_license", "drugLicense"), ("opening_balance", "openingBalance"),
+                       ("created_at", "createdAt"))
+
+
+class DistributorRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self):
+        return [_row_dict(r, DISTRIBUTOR_RENAMES) for r in self.conn.execute("SELECT * FROM distributors ORDER BY name")]
+
+    def get(self, distributor_id):
+        return _row_dict(self.conn.execute("SELECT * FROM distributors WHERE id=?", (distributor_id,)).fetchone(),
+                         DISTRIBUTOR_RENAMES)
+
+    def by_name(self, name):
+        return _row_dict(self.conn.execute("SELECT * FROM distributors WHERE lower(name)=lower(?)", (name,)).fetchone(),
+                         DISTRIBUTOR_RENAMES)
+
+    def add(self, d, created_at):
+        distributor_id = _next_text_id(self.conn, "distributors", "s")
+        self.conn.execute(
+            "INSERT INTO distributors (id,name,phone,email,gstin,drug_license,address,state,opening_balance,created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (distributor_id, d["name"], d["phone"], d["email"], d["gstin"], d["drugLicense"], d["address"], d["state"],
+             d["openingBalance"], created_at))
+        return distributor_id
+
+
+PURCHASE_RENAMES = (("distributor_id", "distributorId"), ("distributor_name", "distributorName"),
+                    ("invoice_no", "invoiceNo"), ("credit_used", "creditUsed"), ("created_by", "createdBy"),
+                    ("created_at", "createdAt"), ("cancelled_by", "cancelledBy"))
+
+
+class PurchaseRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def _map(self, row):
+        return _row_dict(row, PURCHASE_RENAMES, ("lines_json", "totals_json"))
+
+    def all(self):
+        return [self._map(r) for r in self.conn.execute("SELECT * FROM purchases ORDER BY date DESC, seq DESC")]
+
+    def get(self, purchase_id):
+        return self._map(self.conn.execute("SELECT * FROM purchases WHERE id=?", (purchase_id,)).fetchone())
+
+    def find_invoice(self, distributor_id, invoice_no):
+        row = self.conn.execute("SELECT id FROM purchases WHERE distributor_id=? AND lower(invoice_no)=lower(?)"
+                                " AND status <> 'Cancelled'", (distributor_id, invoice_no)).fetchone()
+        return row[0] if row else None
+
+    def next_seq(self):
+        return _next_seq(self.conn, "purchases", 0)
+
+    def add(self, p):
+        self.conn.execute(
+            "INSERT INTO purchases (id,seq,distributor_id,distributor_name,invoice_no,date,payment,status,total,"
+            "credit_used,lines_json,totals_json,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (p["id"], p["seq"], p["distributorId"], p["distributorName"], p["invoiceNo"], p["date"], p["payment"],
+             p["status"], p["total"], p["creditUsed"], json.dumps(p["lines"], ensure_ascii=False),
+             json.dumps(p["totals"]), p["createdBy"], p["createdAt"]))
+
+    def cancel(self, purchase_id, by):
+        self.conn.execute("UPDATE purchases SET status='Cancelled', cancelled_by=? WHERE id=?", (by, purchase_id))
+
+
+RETURN_RENAMES = (("distributor_id", "distributorId"), ("distributor_name", "distributorName"),
+                  ("created_by", "createdBy"), ("created_at", "createdAt"))
+
+
+class PurchaseReturnRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self):
+        return [_row_dict(r, RETURN_RENAMES, ("lines_json",))
+                for r in self.conn.execute("SELECT * FROM purchase_returns ORDER BY date DESC, seq DESC")]
+
+    def get(self, return_id):
+        return _row_dict(self.conn.execute("SELECT * FROM purchase_returns WHERE id=?", (return_id,)).fetchone(),
+                         RETURN_RENAMES, ("lines_json",))
+
+    def next_seq(self):
+        return _next_seq(self.conn, "purchase_returns", 0)
+
+    def add(self, r):
+        self.conn.execute(
+            "INSERT INTO purchase_returns (id,seq,distributor_id,distributor_name,date,reason,total,lines_json,"
+            "created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (r["id"], r["seq"], r["distributorId"], r["distributorName"], r["date"], r["reason"], r["total"],
+             json.dumps(r["lines"], ensure_ascii=False), r["createdBy"], r["createdAt"]))
+
+
+SALE_RETURN_RENAMES = (("sale_id", "saleId"), ("customer_id", "customerId"), ("customer_name", "customerName"),
+                       ("refund_mode", "refundMode"), ("shift_id", "shiftId"), ("created_by", "createdBy"),
+                       ("created_at", "createdAt"))
+
+
+class SaleReturnRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self):
+        return [_row_dict(r, SALE_RETURN_RENAMES, ("lines_json",))
+                for r in self.conn.execute("SELECT * FROM sale_returns ORDER BY date DESC, seq DESC")]
+
+    def for_sale(self, sale_id):
+        return [_row_dict(r, SALE_RETURN_RENAMES, ("lines_json",))
+                for r in self.conn.execute("SELECT * FROM sale_returns WHERE sale_id=? ORDER BY seq", (sale_id,))]
+
+    def next_seq(self):
+        return _next_seq(self.conn, "sale_returns", 0)
+
+    def add(self, r):
+        self.conn.execute(
+            "INSERT INTO sale_returns (id,seq,sale_id,customer_id,customer_name,date,refund_mode,total,lines_json,"
+            "shift_id,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (r["id"], r["seq"], r["saleId"], r.get("customerId"), r["customerName"], r["date"], r["refundMode"],
+             r["total"], json.dumps(r["lines"], ensure_ascii=False), r.get("shiftId"), r["createdBy"], r["createdAt"]))
+
+
+LEDGER_RENAMES = (("party_type", "partyType"), ("party_id", "partyId"), ("party_name", "partyName"),
+                  ("shift_id", "shiftId"), ("created_by", "createdBy"), ("created_at", "createdAt"))
+
+
+class LedgerRepo:
+    """Money received from credit customers and paid to distributors."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self, party_type=None):
+        if party_type:
+            rows = self.conn.execute("SELECT * FROM ledger_payments WHERE party_type=? ORDER BY date DESC, id DESC",
+                                     (party_type,))
+        else:
+            rows = self.conn.execute("SELECT * FROM ledger_payments ORDER BY date DESC, id DESC")
+        return [_row_dict(r, LEDGER_RENAMES) for r in rows]
+
+    def add(self, p):
+        cursor = self.conn.execute(
+            "INSERT INTO ledger_payments (party_type,party_id,party_name,date,amount,mode,note,shift_id,created_by,"
+            "created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (p["partyType"], p["partyId"], p["partyName"], p["date"], p["amount"], p["mode"], p["note"],
+             p.get("shiftId"), p["createdBy"], p["createdAt"]))
+        return cursor.lastrowid
+
+
+SHIFT_RENAMES = (("user_id", "userId"), ("opened_at", "openedAt"), ("closed_at", "closedAt"),
+                 ("opening_cash", "openingCash"), ("closing_cash", "closingCash"), ("expected_cash", "expectedCash"))
+
+
+class ShiftRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def all(self):
+        return [_row_dict(r, SHIFT_RENAMES) for r in self.conn.execute("SELECT * FROM shifts ORDER BY id DESC")]
+
+    def get(self, shift_id):
+        return _row_dict(self.conn.execute("SELECT * FROM shifts WHERE id=?", (shift_id,)).fetchone(), SHIFT_RENAMES)
+
+    def open_for(self, user_id):
+        return _row_dict(self.conn.execute("SELECT * FROM shifts WHERE user_id=? AND closed_at IS NULL"
+                                           " ORDER BY id DESC LIMIT 1", (user_id,)).fetchone(), SHIFT_RENAMES)
+
+    def open(self, user, opened_at, opening_cash):
+        cursor = self.conn.execute("INSERT INTO shifts (user_id,username,name,opened_at,opening_cash) VALUES (?,?,?,?,?)",
+                                   (user["id"], user["username"], user["name"], opened_at, opening_cash))
+        return cursor.lastrowid
+
+    def close(self, shift_id, closed_at, closing_cash, expected_cash, note):
+        self.conn.execute("UPDATE shifts SET closed_at=?, closing_cash=?, expected_cash=?, note=? WHERE id=?",
+                          (closed_at, closing_cash, expected_cash, note, shift_id))
+
+
+class AttachmentRepo:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def add(self, owner_type, owner_id, filename, content, created_at):
+        cursor = self.conn.execute(
+            "INSERT INTO attachments (owner_type,owner_id,filename,content,created_at) VALUES (?,?,?,?,?)",
+            (owner_type, owner_id, filename, sqlite3.Binary(content), created_at))
+        return cursor.lastrowid
+
+    def for_owner(self, owner_type, owner_id):
+        return [{"id": r["id"], "filename": r["filename"], "createdAt": r["created_at"]} for r in self.conn.execute(
+            "SELECT id, filename, created_at FROM attachments WHERE owner_type=? AND owner_id=? ORDER BY id",
+            (owner_type, owner_id))]
+
+    def content(self, attachment_id):
+        row = self.conn.execute("SELECT filename, content FROM attachments WHERE id=?", (attachment_id,)).fetchone()
+        return (row["filename"], bytes(row["content"])) if row else None
+
+    def owners(self, owner_type):
+        return {r[0] for r in self.conn.execute("SELECT DISTINCT owner_id FROM attachments WHERE owner_type=?",
+                                                (owner_type,))}
+
+
 class Repositories:
     """Repositories bound to one connection, i.e. one unit of work."""
 
@@ -301,6 +589,10 @@ class Repositories:
         self.users, self.settings = UserRepo(conn), SettingsRepo(conn)
         self.products, self.customers = ProductRepo(conn), CustomerRepo(conn)
         self.offers, self.sales, self.payments = OfferRepo(conn), SaleRepo(conn), PaymentRepo(conn)
+        self.doctors, self.distributors = DoctorRepo(conn), DistributorRepo(conn)
+        self.purchases, self.purchase_returns = PurchaseRepo(conn), PurchaseReturnRepo(conn)
+        self.sale_returns, self.ledger = SaleReturnRepo(conn), LedgerRepo(conn)
+        self.shifts, self.attachments = ShiftRepo(conn), AttachmentRepo(conn)
 
 
 class Database:
@@ -320,6 +612,11 @@ class Database:
                     f"The database at '{self.path}' was created by an older development build and is missing "
                     f"{', '.join(missing)}. Back it up, then reset it (rebuild_fresh.bat or PHOEBIX_RESET_DB=1).")
             with closing(self._connect()) as conn:
+                for table, columns in MIGRATIONS.items():
+                    have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+                    for column, ddl in columns:
+                        if column not in have:
+                            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
                 conn.executescript(INDEXES)
         except sqlite3.OperationalError as e:
             raise sqlite3.OperationalError(

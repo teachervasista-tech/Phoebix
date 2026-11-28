@@ -12,7 +12,8 @@ class InventoryPage(Page):
     subtitle = "Batches, expiry and reorder levels"
 
     def build(self):
-        self.header([("Export CSV", self.export, False), ("Edit product", self.edit_product, False),
+        self.header([("Export CSV", self.export, False), ("Print labels", self.print_labels, False),
+                     ("Medicine info", self.info, False), ("Edit product", self.edit_product, False),
                      ("Receive stock", self.receive_selected, False), ("+ Add product", lambda: self.add(), True)])
         scan_bar = card(self, padding=(14, 10))
         scan_bar.pack(fill="x", pady=(0, 10))
@@ -60,7 +61,9 @@ class InventoryPage(Page):
         text, mode = self.search.get().strip().lower(), self.filter.get()
         rows, low, near = [], 0, 0
         for p in self.products:
-            if text and text not in f"{p['name']} {p['brand']} {p['category']} {p['hsn']} {p['barcode']}".lower():
+            haystack = (f"{p['name']} {p['brand']} {p['category']} {p['hsn']} {p['barcode']} {p['manufacturer']} "
+                        f"{p['composition']}").lower()
+            if text and not all(word in haystack for word in text.split()):
                 continue
             is_low = lookups.is_low_stock(p)
             per_pack = lookups.pack_size(p)
@@ -176,6 +179,44 @@ class InventoryPage(Page):
             note = (note + " " if note else "") + "Update price/MRP if this stock is priced differently."
         FormDialog(self, "Receive stock", fields, save, "Receive", note=note)
 
+    def info(self):
+        from .dialogs import MedicineInfoDialog
+        product = self.selected_product()
+        if product:
+            MedicineInfoDialog(self, self.app, product["id"])
+
+    def show_search(self, text):
+        """Used by global search (e.g. a manufacturer): list the matching products."""
+        self.search.set(text)
+        self.filter.set("All")
+
+    def select(self, product_id):
+        self.search.set("")
+        row = next((iid for iid in self.table.tree.get_children() if iid.split("|")[0] == product_id), None)
+        if row:
+            self.table.tree.selection_set(row)
+            self.table.tree.see(row)
+
+    def print_labels(self):
+        from .labels import print_labels
+        product = self.selected_product()
+        if not product:
+            return
+
+        def save(values):
+            try:
+                copies = int(values["copies"])
+            except ValueError:
+                from ..services.core import ServiceError
+                raise ServiceError("Enter how many labels to print.") from None
+            labels = self.svc.purchases.labels_for_products([product["id"]], max(1, min(copies, 500)))
+            self.refresh()
+            print_labels(self.svc.settings.store()["name"], labels)
+        per_pack = lookups.pack_size(product)
+        FormDialog(self, f"Labels for {product['name']}", [
+            ("copies", "Number of labels", "text", None, str(max(1, product["stock"] // per_pack)))], save, "Print",
+            note="Products without a barcode get an in-store code (starting with 2) that the scanner reads at billing.")
+
     def export(self):
         path = filedialog.asksaveasfilename(parent=self, defaultextension=".csv", initialfile="phoebix-inventory.csv",
                                             filetypes=[("CSV", "*.csv")])
@@ -196,6 +237,8 @@ def product_fields(product, scan):
     return [
         ("name", "Product name *", "text", None, p.get("name", "")),
         ("brand", "Brand · pack", "text", None, p.get("brand", "")),
+        ("manufacturer", "Manufacturer", "text", None, p.get("manufacturer", "")),
+        ("composition", "Composition (salt + strength)", "text", None, p.get("composition", "")),
         ("barcode", "Barcode", "text", None, scan.get("code") or p.get("barcode", "")),
         ("category", "Category", "combo", CATEGORIES if category in CATEGORIES else CATEGORIES + [category], category),
         ("hsn", "HSN code", "text", None, p.get("hsn", "")),

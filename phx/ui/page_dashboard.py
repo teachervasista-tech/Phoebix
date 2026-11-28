@@ -17,7 +17,8 @@ class DashboardPage(Page):
         self.tiles.pack(fill="x")
         self.labels = {}
         for index, (key, caption) in enumerate([("sales", "Today's sales"), ("bills", "Bills today"),
-                                                ("customers", "Customers"), ("credit", "Credit outstanding")]):
+                                                ("customers", "Customers"), ("credit", "Customers owe you"),
+                                                ("payable", "You owe distributors")]):
             tile = card(self.tiles)
             tile.grid(row=0, column=index, sticky="nsew", padx=(0 if index == 0 else 12, 0))
             self.tiles.columnconfigure(index, weight=1, uniform="tile")
@@ -41,9 +42,9 @@ class DashboardPage(Page):
         right.columnconfigure(0, weight=1)
         alerts = card(right)
         alerts.grid(row=0, column=0, sticky="nsew", pady=(0, 12))
-        ttk.Label(alerts, text="Stock alerts", style="CardH2.TLabel").pack(anchor="w")
-        self.alerts = DataTable(alerts, [("name", "Product", 170, "w"), ("stock", "Stock", 110, "e"),
-                                         ("note", "Alert", 150, "w")], height=4)
+        ttk.Label(alerts, text="Alerts — stock, expiry and payments", style="CardH2.TLabel").pack(anchor="w")
+        self.alerts = DataTable(alerts, [("name", "Product", 130, "w"), ("stock", "Stock", 75, "e"),
+                                         ("note", "Alert", 190, "w")], height=4)
         self.alerts.pack(fill="both", expand=True, pady=(8, 0))
         recent = card(right)
         recent.grid(row=1, column=0, sticky="nsew")
@@ -60,14 +61,17 @@ class DashboardPage(Page):
         self.labels["bills"].configure(text=str(data["todayCount"]))
         self.labels["customers"].configure(text=str(data["customerCount"]))
         self.labels["credit"].configure(text=inr0(data["creditDue"]))
+        self.labels["payable"].configure(text=inr0(data["payable"]))
         rows = []
         backup = data.get("backupWarning")
         if backup:
             rows.append(("backup", ("Data backup", "—", backup), "warn"))
+        for index, due in enumerate(data["paymentAlerts"]):
+            rows.append((f"pay{index}", (due["name"], inr0(due["balance"]), "Payment due to distributor"), "warn"))
         for product in data["alerts"]:
-            note = "Low stock" if lookups.is_low_stock(product) else "Near expiry"
             rows.append((product["id"], (product["name"],
-                                         lookups.format_stock(product["stock"], lookups.pack_size(product)), note), "warn"))
+                                         lookups.format_stock(product["stock"], lookups.pack_size(product)),
+                                         data["alertNotes"][product["id"]]), "warn"))
         self.alerts.set_rows(rows)
         self.recent.set_rows([(s["id"], (s["id"], s["customerName"], inr0(s["total"])), None) for s in data["recent"]])
         self.week = data["week"]

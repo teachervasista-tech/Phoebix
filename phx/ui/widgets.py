@@ -315,6 +315,39 @@ class FormDialog(tk.Toplevel):
         self.destroy()
 
 
+class Modal(tk.Toplevel):
+    """Base for hand-built dialogs: hidden until laid out, centred on the main window, modal, Esc closes."""
+
+    def __init__(self, parent, title, padding=(22, 18)):
+        super().__init__(parent)
+        self.withdraw()
+        self.title(title)
+        self.transient(parent.winfo_toplevel())
+        self.configure(background=theme.CARD, padx=padding[0], pady=padding[1])
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    def show(self, width=None, height=None, focus=None):
+        center_on_main(self, width, height)
+        self.lift()
+        (focus or self).focus_set()
+        self._grab()
+
+    def _grab(self, tries=20):
+        try:
+            self.grab_set()
+        except tk.TclError:
+            if tries and self.winfo_exists():
+                self.after(50, lambda: self._grab(tries - 1))
+
+
+def ask_amount(parent, title, label, on_save, note=None, default="", modes=None):
+    """Small form for money: amount (+ payment mode and note when `modes` is given)."""
+    fields = [("amount", label, "text", None, default)]
+    if modes:
+        fields += [("mode", "Paid by", "combo", list(modes), modes[0]), ("note", "Note", "text", None, "")]
+    return FormDialog(parent, title, fields, on_save, "Save", note=note)
+
+
 def show_error(parent, error):
     messagebox.showerror("Phoebix", str(error), parent=parent.winfo_toplevel())
 

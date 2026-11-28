@@ -265,6 +265,8 @@ def validate_product(data):
             raise ValueError("Expiry date cannot be in the past.")
     return {
         "name": name, "brand": clean_text(data.get("brand"), "Brand", 120),
+        "manufacturer": clean_text(data.get("manufacturer"), "Manufacturer", 80),
+        "composition": clean_text(data.get("composition"), "Composition", 200),
         "category": clean_text(data.get("category"), "Category", 40) or "Others",
         "hsn": clean_text(data.get("hsn"), "HSN", 12), "price": price, "mrp": mrp, "gst": gst,
         "reorder": reorder, "emoji": "💊", "tone": "thumb-blue",
@@ -426,9 +428,40 @@ def active_offer(offers, offer_id, on=None):
     return next((o for o in offers if o["id"] == offer_id and o["enabled"] and o["end"] >= on), None)
 
 
+def line_net(line):
+    """Line amount after its own discount (percent, 'disc'), before bill discount and GST."""
+    return line["qty"] * line["price"] * (1 - (line.get("disc") or 0) / 100)
+
+
+def validate_line_discount(value, max_discount, name):
+    try:
+        value = float(value or 0)
+    except (TypeError, ValueError):
+        raise ValueError("Line discount must be a number.") from None
+    if not 0 <= value <= 100:
+        raise ValueError("Line discount must be between 0 and 100 percent.")
+    if max_discount is not None and value > max_discount:
+        raise ValueError(f"{name} allows at most {max_discount:g}% discount.")
+    return round(value, 2)
+
+
+def validate_bill_date(value, on=None, max_age_days=365):
+    """A bill may be dated today or in the past year, never in the future."""
+    value = validate_date(value, "Bill date")
+    base = date.fromisoformat(on) if on else date.today()
+    if value > base.isoformat():
+        raise ValueError("Bill date cannot be in the future.")
+    if value < (base - timedelta(days=max_age_days)).isoformat():
+        raise ValueError(f"Bill date cannot be more than {max_age_days} days in the past.")
+    return value
+
+
 def cart_totals(lines, rules, customer=None, offer=None, manual=None, redeem_input=0):
-    """manual = (kind, value) with kind in percent/fixed; an offer overrides it."""
-    subtotal = sum(l["qty"] * l["price"] for l in lines)
+    """manual = (kind, value) with kind in percent/fixed; an offer overrides it.
+
+    Each line may carry its own percent discount ('disc'); the bill discount applies to what is left."""
+    line_discount = sum(l["qty"] * l["price"] - line_net(l) for l in lines)
+    subtotal = sum(line_net(l) for l in lines)
     if offer:
         kind, value = offer["type"], offer["discount"]
     elif manual:
@@ -439,11 +472,12 @@ def cart_totals(lines, rules, customer=None, offer=None, manual=None, redeem_inp
     discount = min(max(raw, 0), subtotal)
     taxable = subtotal - discount
     ratio = taxable / subtotal if subtotal else 0
-    tax = sum(l["qty"] * l["price"] * ratio * l["gst"] / 100 for l in lines)
+    tax = sum(line_net(l) * ratio * l["gst"] / 100 for l in lines)
     gross = taxable + tax
     max_redeem = min(customer["points"], math.floor(gross * rules["redeemMaxPercent"] / 100)) if customer else 0
     redeem = max(0, min(max_redeem, int(redeem_input or 0)))
     return {
+        "lineDiscount": round(line_discount, 2),
         "subtotal": round(subtotal, 2), "discount": round(discount, 2), "taxable": round(taxable, 2),
         "tax": round(tax, 2), "gross": round(gross, 2), "maxRedeem": max_redeem, "redeem": redeem,
         "total": round(max(0.0, gross - redeem), 2),
@@ -467,7 +501,7 @@ def invoice_lines(lines, totals, intra):
     ratio = totals["taxable"] / subtotal
     result = []
     for line in lines:
-        gross = line["qty"] * line["price"]
+        gross = line_net(line)
         taxable = gross * ratio
         tax = taxable * line["gst"] / 100
         result.append({**line, "amount": gross, "taxable": round(taxable, 2), "tax": round(tax, 2),

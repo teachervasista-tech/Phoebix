@@ -263,5 +263,119 @@ class UiSmokeTests(unittest.TestCase):
         self.assertEqual(syrup["barcode"], "04006381333931")
 
 
+    def test_purchase_entry_saves_bill(self):
+        from unittest import mock
+        self.sign_in("admin", "admin123")
+        dist = self.services.purchases.add_distributor({"name": "UI Pharma"})
+        self.app.navigate("purchases")
+        page = self.app._pages["purchases"]
+        entry = page.show_tab("entry")
+        entry.reload()
+        entry.distributor.set("UI Pharma")
+        entry.distributor_changed()
+        entry.invoice_no.set("UI-1")
+        syrup = next(p for p in page.products if p["name"] == "Cough Relief Syrup")
+        entry.product.set(page.product_label(syrup))
+        entry.product_chosen()
+        self.assertEqual(entry.vars["mrp"].get(), "110")
+        for key, value in (("batch", "UIB"), ("expiry", "2099-05-31"), ("qty", "4"), ("rate", "70")):
+            entry.vars[key].set(value)
+        entry.add_line()
+        self.assertEqual(entry.line_error.cget("text"), "")
+        self.assertEqual(len(entry.lines), 1)
+        self.assertIn("BILL TOTAL", entry.totals.cget("text"))
+        with mock.patch("phx.ui.page_purchases.messagebox.askyesno", return_value=False):
+            self.assertTrue(page.shortcut("save"))  # Ctrl+S on the entry tab
+        self.assertEqual(entry.lines, [])
+        purchases = self.services.purchases.purchases()
+        self.assertEqual((purchases[0]["invoiceNo"], purchases[0]["distributorId"]), ("UI-1", dist["id"]))
+        after = next(p for p in self.services.inventory.products() if p["id"] == syrup["id"])
+        self.assertEqual(after["stock"], syrup["stock"] + 4)
+        for key in ("list", "returns", "distributors"):
+            page.show_tab(key).reload()
+            self.app.update()
+
+    def test_pos_bill_tabs_and_line_discount(self):
+        self.sign_in("cashier", "cashier123")
+        self.app.navigate("pos")
+        page = self.app._pages["pos"]
+        syrup = next(p for p in page.products if p["name"] == "Cough Relief Syrup")
+        thermo = next(p for p in page.products if p["name"] == "Digital Thermometer")
+        page.add_product(syrup["id"])
+        self.assertTrue(page.new_tab())
+        self.assertEqual(page.cart, [])
+        page.add_product(thermo["id"])
+        page.switch_tab(0)
+        self.assertEqual([l["productId"] for l in page.cart], [syrup["id"]])
+        page.cart_list.row_widgets[0]["disc"].set("10")
+        self.assertEqual(page.cart[0]["disc"], 10)
+        self.assertIn("Item discounts", page.totals_label.cget("text"))
+        opened = []
+        self.app.open_invoice = opened.append
+        self.assertTrue(page.shortcut("save"))  # Ctrl+S saves without opening the invoice
+        self.assertEqual(opened, [])
+        sale = self.services.billing.sales()[0]
+        self.assertEqual(sale["lines"][0]["disc"], 10)
+        page.switch_tab(1)
+        self.assertEqual([l["productId"] for l in page.cart], [thermo["id"]])
+        page.toggle_summary()
+        self.assertFalse(page.summary.winfo_ismapped())
+        page.toggle_summary()
+
+    def test_shortcuts_search_and_reports(self):
+        from phx.ui.dialogs import GlobalSearch, ShortcutsDialog
+        self.sign_in("admin", "admin123")
+        self.app.on_shortcut("sales_report")
+        self.assertEqual(self.app._current, "reports")
+        reports = self.app._pages["reports"]
+        self.assertIs(reports.current_tab(), reports.tabs["sales"])
+        for key in reports.tabs:
+            reports.show_tab(key)
+            self.app.update()
+        self.app.on_shortcut("purchase")
+        self.assertEqual(self.app._current, "purchases")
+        self.app.on_shortcut("sale")
+        self.assertEqual(self.app._current, "pos")
+        self.app.on_shortcut("sale")  # F1 again opens another bill
+        self.assertEqual(len(self.app._pages["pos"].tabs), 2)
+        self.app.on_shortcut("shortcuts")
+        self.app.update()
+        dialog = next(w for w in self.app.winfo_children() if isinstance(w, ShortcutsDialog))
+        self.assertIsNone(self.app.on_shortcut("sale"), "shortcuts are ignored while a dialog is open")
+        dialog.destroy()
+        self.app.on_shortcut("search")
+        self.app.update()
+        search = next(w for w in self.app.winfo_children() if isinstance(w, GlobalSearch))
+        search.query.set("thermometer")
+        self.assertEqual(search.results[0]["kind"], "product")
+        search.query.set("inventory")
+        self.assertEqual(search.results[0], {"kind": "menu", "id": "inventory", "title": "Inventory", "detail": "Menu"})
+        search.open()
+        self.assertEqual(self.app._current, "inventory")
+        self.app.navigate("customers")
+        customers = self.app._pages["customers"]
+        for index in range(3):
+            customers.show_tab(index)
+            self.app.update()
+
+    def test_repeat_bill_and_return_dialog(self):
+        from phx.ui.dialogs import SaleReturnDialog
+        self.sign_in("cashier", "cashier123")
+        self.app.navigate("pos")
+        page = self.app._pages["pos"]
+        syrup = next(p for p in page.products if p["name"] == "Cough Relief Syrup")
+        page.add_product(syrup["id"], count=2)
+        self.app.open_invoice = lambda _sale_id: None
+        page.checkout()
+        sale = self.services.billing.sales()[0]
+        self.app.repeat_bill(self.services.billing.repeat_request(sale["id"]))
+        self.assertEqual([(l["productId"], l["qty"]) for l in page.cart], [(syrup["id"], 2)])
+        dialog = SaleReturnDialog(self.app, self.app, sale["id"])
+        dialog.qty[0].set("1")
+        dialog.save()
+        self.assertFalse(dialog.winfo_exists())
+        self.assertEqual(self.services.billing.returns()[0]["saleId"], sale["id"])
+
+
 if __name__ == "__main__":
     unittest.main()

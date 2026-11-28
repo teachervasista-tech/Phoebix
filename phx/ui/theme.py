@@ -39,6 +39,7 @@ def apply_theme(root):
     style.configure(".", background=BG, foreground=INK, font=(FONT, 10), bordercolor=LINE)
     style.configure("TFrame", background=BG)
     style.configure("Card.TFrame", background=CARD, relief="solid", borderwidth=1, bordercolor=LINE)
+    style.configure("CardFlat.TFrame", background=CARD, borderwidth=0)
     style.configure("Side.TFrame", background="#fdfdfd")
     style.configure("TLabel", background=BG, foreground=INK)
     style.configure("Card.TLabel", background=CARD)
@@ -91,10 +92,38 @@ class DataTable(ttk.Frame):
         scroll.pack(side="right", fill="y")
         self.tree.tag_configure("warn", foreground=CORAL)
         self.tree.tag_configure("muted", foreground=MUTED)
+        self.tree.tag_configure("good", foreground=GREEN)
         if on_select:
             self.tree.bind("<<TreeviewSelect>>", lambda _e: on_select(self.selected()))
         if on_double:
             self.tree.bind("<Double-1>", lambda _e: on_double(self.selected()))
+            self.tree.bind("<Return>", lambda _e: on_double(self.selected()), add="+")
+        # Right-click a column heading to show or hide columns; drag heading edges to resize.
+        self.tree.bind("<Button-3>", self._column_menu, add="+")
+        self.hidden = set()
+
+    def _column_menu(self, event):
+        if self.tree.identify_region(event.x, event.y) != "heading":
+            return
+        menu = tk.Menu(self.tree, tearoff=False)
+        for key, heading, _w, _a in self.columns:
+            shown = tk.BooleanVar(value=key not in self.hidden)
+            menu.add_checkbutton(label=heading or key, variable=shown, command=lambda k=key: self.toggle_column(k))
+            menu._vars = getattr(menu, "_vars", []) + [shown]  # keep the variables alive while the menu is up
+        menu.tk_popup(event.x_root, event.y_root)
+
+    def toggle_column(self, key):
+        if key in self.hidden:
+            self.hidden.discard(key)
+        elif len(self.hidden) < len(self.columns) - 1:
+            self.hidden.add(key)
+        self.tree.configure(displaycolumns=[k for k, *_ in self.columns if k not in self.hidden])
+
+    def rows(self):
+        """The visible table as text: (headings, rows) for exporting."""
+        keys = [k for k, *_ in self.columns]
+        headings = [h for _k, h, _w, _a in self.columns]
+        return headings, [[self.tree.set(iid, k) for k in keys] for iid in self.tree.get_children()]
 
     def set_rows(self, rows):
         """rows = [(iid, values, tag or None)]."""

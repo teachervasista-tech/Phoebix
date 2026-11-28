@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 
 from ..domain import rules
-from .billing import build_draft, record_sale
+from .billing import bill_date, build_draft, read_attachment, record_sale
 from .core import PaymentGatewayError, ServiceError
 
 
@@ -25,6 +25,8 @@ class PaymentService:
         if not self.gateway.is_configured():
             raise PaymentGatewayError("PhonePe is not configured. Set PHONEPE_CLIENT_ID, PHONEPE_CLIENT_SECRET and "
                                       "PHONEPE_CLIENT_VERSION in the .env file, then restart Phoebix.")
+        request = {**request, "date": bill_date(self.session, request)}
+        read_attachment(request.get("prescription"))  # fail now, not after the customer has paid
         with self.db.unit_of_work() as repos:
             draft = build_draft(repos, request)
         order_id = "PHX" + uuid.uuid4().hex[:24].upper()
@@ -59,13 +61,18 @@ class PaymentService:
         intent = payment["intent"]
         method = "UPI" if str(result["mode"] or "").startswith("UPI") else "Card" if "CARD" in str(result["mode"] or "") else intent["method"]
         try:
+            attachment = read_attachment(intent["request"].get("prescription"))
+        except ServiceError:
+            attachment = None  # the file moved since payment started; the sale itself must still be recorded
+        try:
             with self.db.unit_of_work(write=True) as repos:
                 draft = build_draft(repos, intent["request"])
                 if round(draft["totals"]["total"] * 100) != payment["amount"]:
                     raise ServiceError("The bill total changed during payment.")
                 sale = record_sale(repos, draft, method, "Paid", intent["soldBy"],
                                    {"gateway": "PhonePe", "phonepeOrderId": order_id,
-                                    "phonepeTransactionId": result["transactionId"]})
+                                    "phonepeTransactionId": result["transactionId"]},
+                                   on=intent["request"].get("date") or None, attachment=attachment)
                 repos.payments.set_status(order_id, "COMPLETED", _now(), sale["id"])
         except ServiceError as error:
             with self.db.unit_of_work(write=True) as repos:

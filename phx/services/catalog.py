@@ -3,7 +3,7 @@ import uuid
 from datetime import date
 
 from ..data.database import DataError
-from ..domain import rules
+from ..domain import rules, trade
 from .core import ServiceError
 
 
@@ -151,6 +151,72 @@ class InventoryService:
                 raise ServiceError(str(error)) from error
             return repos.products.get(product_id)
 
+    def medicine_info(self, product_id):
+        """Everything the counter needs about one medicine: details, batches, and purchase history."""
+        with self.db.unit_of_work() as repos:
+            product = repos.products.get(product_id)
+            if not product:
+                raise ServiceError("Product not found.")
+            distributors = {d["id"]: d["name"] for d in repos.distributors.all()}
+            history = []
+            for p in repos.purchases.all():
+                if p["status"] == "Cancelled":
+                    continue
+                for line in p["lines"]:
+                    if line["productId"] == product_id:
+                        history.append({"date": p["date"], "distributor": p["distributorName"],
+                                        "invoiceNo": p["invoiceNo"], "batch": line["batch"], "qty": line["qty"],
+                                        "free": line["free"], "rate": line["rate"], "disc": line["disc"],
+                                        "landedRate": line["landedRate"], "mrp": line["mrp"]})
+        for b in product["batches"]:
+            b["distributor"] = distributors.get(b["distributorId"], "")
+        per_pack = rules.pack_size(product)
+        margin = None
+        if history:
+            last = history[0]["landedRate"]
+            margin = round((product["price"] - last) / product["price"] * 100, 1) if product["price"] else None
+        return {"product": product, "history": history, "stockText": rules.format_stock(product["stock"], per_pack),
+                "packs": product["stock"] / per_pack, "margin": margin,
+                "belowMin": bool(product["minStock"]) and product["stock"] < product["minStock"] * per_pack,
+                "aboveMax": bool(product["maxStock"]) and product["stock"] > product["maxStock"] * per_pack}
+
+    def set_limits(self, product_id, reorder, min_stock, max_stock, max_discount):
+        """Reorder level, minimum and maximum stock (packs) and the largest discount allowed (%)."""
+        self.session.require_admin()
+        try:
+            reorder, min_stock, max_stock = int(reorder or 0), int(min_stock or 0), int(max_stock or 0)
+            max_discount = float(max_discount if max_discount not in (None, "") else 100)
+        except (TypeError, ValueError):
+            raise ServiceError("Stock levels must be whole numbers and the discount a number.") from None
+        if min(reorder, min_stock, max_stock) < 0:
+            raise ServiceError("Stock levels cannot be negative.")
+        if max_stock and min_stock > max_stock:
+            raise ServiceError("Minimum stock cannot be more than maximum stock.")
+        if not 0 <= max_discount <= 100:
+            raise ServiceError("Maximum discount must be between 0 and 100 percent.")
+        with self.db.unit_of_work(write=True) as repos:
+            if not repos.products.get(product_id):
+                raise ServiceError("Product not found.")
+            repos.products.set_limits(product_id, reorder, min_stock, max_stock, round(max_discount, 2))
+            return repos.products.get(product_id)
+
+    def substitutes(self, product_id):
+        """In-stock products with the same composition (salt and strength), cheapest first."""
+        with self.db.unit_of_work() as repos:
+            products = repos.products.all()
+        product = next((p for p in products if p["id"] == product_id), None)
+        if not product:
+            raise ServiceError("Product not found.")
+        key = trade.composition_key(product["composition"])
+        if not key:
+            raise ServiceError(f"Add the composition (salt) of {product['name']} to see its substitutes.")
+        found = [p for p in products if p["id"] != product_id and trade.composition_key(p["composition"]) == key]
+        return sorted(found, key=lambda p: (p["stock"] <= 0, p["price"] / rules.pack_size(p)))
+
+    def manufacturers(self):
+        with self.db.unit_of_work() as repos:
+            return repos.products.manufacturers()
+
     @staticmethod
     def pick_batch(product, reserved, unit="pack"):
         """Earliest-expiry unexpired batch that can supply one more `unit` beyond what the cart holds."""
@@ -170,6 +236,14 @@ class InventoryService:
     def alerts(products):
         return [p for p in products if rules.is_low_stock(p) or any(
             b["stock"] > 0 and rules.is_near_expiry(b["expiry"]) for b in p["batches"])]
+
+    @staticmethod
+    def alert_note(product):
+        if any(b["stock"] > 0 and rules.is_expired(b["expiry"]) for b in product["batches"]):
+            return "Expired stock — return it"
+        if rules.is_low_stock(product):
+            return "Low stock"
+        return "Near expiry — return in time"
 
 
 class CustomerService:
