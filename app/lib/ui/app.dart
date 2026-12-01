@@ -3,12 +3,12 @@
 library;
 
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
 import '../domain/json.dart';
+import '../platform/window.dart';
 import 'activation.dart';
 import 'login.dart';
 import 'shell.dart';
@@ -32,18 +32,17 @@ class PhoebixApp extends StatefulWidget {
 
 class _PhoebixAppState extends State<PhoebixApp> {
   late final AppState _state = AppState(widget.api, onDisconnect: widget.onDisconnect, licence: widget.licence);
-  AppLifecycleListener? _lifecycle;
 
   @override
   void initState() {
     super.initState();
     unawaited(_state.startLicenceChecks());
-    if (!widget.api.isRemote) _lifecycle = AppLifecycleListener(onExitRequested: _closing);
+    if (!widget.api.isRemote) unawaited(runBeforeWindowCloses(_closing));
   }
 
   /// The window is closing: take the closing backup (when automatic backups are on), then let it close.
-  Future<AppExitResponse> _closing() async {
-    if (_state.closing) return AppExitResponse.exit;
+  Future<void> _closing() async {
+    if (_state.closing) return;
     _state.beginClosing();
     try {
       await widget.api.call('backup.auto', {'reason': 'close', 'force': true}).timeout(const Duration(minutes: 2));
@@ -51,12 +50,10 @@ class _PhoebixAppState extends State<PhoebixApp> {
       // The backup status in Settings records a failure; closing must never hang on it.
     }
     await widget.api.close();
-    return AppExitResponse.exit;
   }
 
   @override
   void dispose() {
-    _lifecycle?.dispose();
     _state.dispose();
     super.dispose();
   }

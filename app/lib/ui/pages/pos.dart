@@ -21,6 +21,7 @@ import '../../domain/text.dart';
 import '../invoice.dart';
 import '../medicine.dart';
 import '../people.dart';
+import '../scan.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -689,7 +690,7 @@ class _PosPageState extends State<PosPage> {
     _app.dataChanged();
     unawaited(_app.reloadShift());
     toast(context, '${sale.str('id')} saved · ${inr(sale.money('total'))} · billed by ${sale.obj('soldBy').str('username')}');
-    if (mode != 'save') await showInvoice(context, sale.str('id'));
+    if (mode != 'save') await showInvoice(context, sale.str('id'), print: mode == 'print');
     _focusSearch();
   }
 
@@ -821,7 +822,11 @@ class _PosPageState extends State<PosPage> {
                   controller: _search,
                   focusNode: _searchFocus,
                   autofocus: wide,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.qr_code_scanner), hintText: 'Search or scan'),
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), hintText: 'Search or scan',
+                      suffixIcon: cameraButton(context, (code) {
+                        _search.text = code;
+                        _searchEnter();
+                      })),
                   onChanged: (_) => setState(() {
                     _highlight = -1;
                     _filter();

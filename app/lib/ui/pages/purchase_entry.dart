@@ -1,4 +1,4 @@
-/// A distributor's bill, typed line by line or imported from their CSV, then saved into stock.
+/// A distributor's bill, typed line by line or imported from their Excel or CSV file, then saved into stock.
 library;
 
 import 'dart:async';
@@ -277,7 +277,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
 
   Future<void> importFile() async {
     final file = await FilePicker.pickFile(dialogTitle: 'Distributor bill (CSV)', type: FileType.custom,
-        allowedExtensions: const ['csv', 'tsv', 'txt', 'xlsx']);
+        allowedExtensions: const ['csv', 'tsv', 'txt', 'xlsx', 'xlsm']);
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     if (!mounted) return;
@@ -404,7 +404,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(onPressed: importFile, icon: const Icon(Icons.upload_file, size: 18),
-              label: Text('Import distributor bill (CSV)${wide ? '  Ctrl+O' : ''}')),
+              label: Text('Import distributor bill (Excel or CSV)${wide ? '  Ctrl+O' : ''}')),
           OutlinedButton(onPressed: _lines.isEmpty ? null : _clear, child: const Text('Clear all')),
         ]),
         const SizedBox(height: 8),

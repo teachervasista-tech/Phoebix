@@ -120,8 +120,9 @@ void main() {
     expect(lines.first['matched'], 'Paracetamol 650 mg');
     expect(lines.first['expiry'], '2029-03-31');
     expect(lines.last['productId'], isNull);
+    // Excel bills are read directly now (test/xlsx_test.dart); a file that is not one says so.
     final excel = await api.call('purchases.readBillData', {'filename': 'bill.xlsx', 'data': [1, 2, 3]})
         .then<String?>((_) => null, onError: (Object e) => (e as ApiError).message);
-    expect(excel, contains('save it as CSV'));
+    expect(excel, contains('not an Excel .xlsx file'));
   });
 }

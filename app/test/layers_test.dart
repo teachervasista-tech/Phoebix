@@ -4,6 +4,7 @@
 //   services use cases over domain + data; no Flutter, so the PC hub and tests run them headless
 //   api      the interface the UI talks to (local services or the remote PC)
 //   hub      PC-side server over services; no Flutter
+//   print    invoices and labels as PDF from plain records; no Flutter, so tests check the bytes
 //   ui       talks to api (and may use pure domain helpers such as money formatting)
 import 'dart:io';
 
@@ -17,6 +18,7 @@ const forbidden = <String, List<String>>{
   'services': ['package:flutter', 'api', 'hub', 'ui'],
   'api': ['ui', 'hub'],
   'hub': ['package:flutter', 'ui'],
+  'print': ['package:flutter', 'data', 'services', 'api', 'hub', 'ui', 'package:printing'],
   'ui': ['data', 'services', 'hub', 'package:drift', 'package:sqlite3'],
 };
 

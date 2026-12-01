@@ -11,6 +11,8 @@ import '../../domain/models.dart';
 import '../../domain/money.dart';
 import '../../domain/rules.dart' as rules;
 import '../medicine.dart';
+import '../printing.dart';
+import '../scan.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -282,6 +284,27 @@ class _InventoryPageState extends State<InventoryPage> {
     if (text is String && mounted) await saveCsv(context, 'phoebix-inventory.csv', text);
   }
 
+  /// Barcode labels for [product]: asks how many (one per pack by default), gives it an in-store barcode when it
+  /// has none, then prints the sheet.
+  Future<void> _printLabels(Json product) async {
+    final packs = product.integer('stock') ~/ product.integer('unitsPerPack', 1);
+    List<Json>? labels;
+    await showForm(context,
+        title: 'Labels for ${product.str('name')}',
+        note: product.str('barcode').isEmpty ? 'This product has no barcode yet: an in-store one is given to it.' : null,
+        submitText: 'Print',
+        fields: [FieldSpec('copies', 'Labels to print', initial: '${packs.clamp(1, 500)}')],
+        onSubmit: (values) async {
+          final copies = int.tryParse(values['copies']!.trim());
+          if (copies == null || copies < 1 || copies > 500) throw const ApiError('Enter how many labels to print (1 to 500).');
+          labels = await _app.api.records('purchases.labelsForProducts', {'productIds': [product.str('id')], 'copies': copies});
+        });
+    final ready = labels;
+    if (ready == null || !mounted) return;
+    _app.dataChanged();
+    await printLabels(context, ready);
+  }
+
   /// On a phone, tapping a product offers what can be done with it.
   Future<void> _productActions(Json product) async {
     setState(() => _selected = product.str('id'));
@@ -295,6 +318,8 @@ class _InventoryPageState extends State<InventoryPage> {
               onTap: () => Navigator.pop(context, 'info')),
           ListTile(leading: const Icon(Icons.add_box_outlined), title: const Text('Receive stock'),
               onTap: () => Navigator.pop(context, 'receive')),
+          ListTile(leading: const Icon(Icons.qr_code_2), title: const Text('Print labels'),
+              onTap: () => Navigator.pop(context, 'labels')),
           if (_app.isAdmin)
             ListTile(leading: const Icon(Icons.edit_outlined), title: const Text('Edit product'),
                 onTap: () => Navigator.pop(context, 'edit')),
@@ -309,6 +334,8 @@ class _InventoryPageState extends State<InventoryPage> {
         await _receive(product);
       case 'edit':
         await _edit();
+      case 'labels':
+        await _printLabels(product);
     }
   }
 
@@ -329,6 +356,7 @@ class _InventoryPageState extends State<InventoryPage> {
               icon: Icons.info_outline),
           if (_app.isAdmin) PageAction('Edit product', selected == null ? null : _edit, icon: Icons.edit_outlined),
           PageAction('Receive stock', selected == null ? null : () => _receive(selected), icon: Icons.add_box_outlined),
+          PageAction('Print labels', selected == null ? null : () => _printLabels(selected), icon: Icons.qr_code_2),
         ],
         PageAction('Add product', _add, primary: true),
       ],
@@ -343,8 +371,13 @@ class _InventoryPageState extends State<InventoryPage> {
                   controller: _scan,
                   focusNode: _scanFocus,
                   autofocus: wide,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.qr_code_scanner), hintText: 'Scan barcode',
-                      helperText: 'Scan a pack, or type its code + Enter'),
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), hintText: 'Scan barcode',
+                      helperText: cameraScanning ? 'Tap the camera to scan a pack, or type its code'
+                          : 'Scan a pack, or type its code + Enter',
+                      suffixIcon: cameraButton(context, (code) {
+                        _scan.text = code;
+                        _onScan();
+                      })),
                   onSubmitted: (_) => _onScan(),
                 ),
               ),

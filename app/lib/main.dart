@@ -38,7 +38,7 @@ Future<void> main() async {
   PhoebixApi api;
   try {
     api = await IsolateApi.spawn(await databasePath(), sample: sample, hub: HubController.create,
-        folder: (await appDir()).path, licensed: licensed);
+        folder: (await appDir()).path, backups: await backupPath(), licensed: licensed);
   } on ApiError catch (error) {
     runApp(StartupFailed(error.message));
     return;

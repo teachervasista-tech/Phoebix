@@ -8,6 +8,7 @@ import '../../api/api.dart';
 import '../../domain/json.dart';
 import '../../domain/money.dart';
 import '../../domain/trade.dart' as trade;
+import '../printing.dart';
 import '../state.dart';
 import '../tables.dart';
 import '../theme.dart';
@@ -158,6 +159,17 @@ class _PurchaseListState extends State<_PurchaseList> {
     Col('Payment', 80), Col('Status', 90), Col.right('GST', 90), Col.right('Total', 110), Col('Entered by', 100),
   ];
 
+  /// One label per pack received on the selected bill; products without a barcode get an in-store one.
+  Future<void> _labels() async {
+    final id = _selected;
+    if (id == null) return;
+    final app = AppScope.of(context, listen: false);
+    final labels = await guard(context, () => app.api.records('purchases.labelsForPurchase', {'purchaseId': id}));
+    if (labels == null || !mounted) return;
+    app.dataChanged();
+    await printLabels(context, labels);
+  }
+
   Future<void> _cancel(VoidCallback reload) async {
     final id = _selected;
     final app = AppScope.of(context, listen: false);
@@ -220,6 +232,7 @@ class _PurchaseListState extends State<_PurchaseList> {
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(onPressed: _selected == null ? null : () => showPurchase(context, _selected!),
                   child: const Text('View bill')),
+              OutlinedButton(onPressed: _selected == null ? null : _labels, child: const Text('Print labels')),
               if (app.isAdmin)
                 OutlinedButton(onPressed: _selected == null ? null : () => _cancel(reload), child: const Text('Cancel bill')),
               OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-purchases.csv', columns, rows),

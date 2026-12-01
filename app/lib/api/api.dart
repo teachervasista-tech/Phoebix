@@ -164,13 +164,15 @@ class IsolateApi implements PhoebixApi {
   var _closed = false;
 
   /// Opens (creating if needed) the database at [path]. [sample] seeds demo data into a new database.
-  /// [hub] starts the phones-and-tablets hub next to the services, keeping its certificate in [folder];
-  /// backups go to folder/backups. [licensed] requires this PC's Keygen licence (folder/license).
+  /// [hub] starts the phones-and-tablets hub next to the services, keeping its certificate in [folder].
+  /// Backups go to [backups] (folder/backups when not given). [licensed] requires this PC's Keygen licence,
+  /// kept in folder/license.
   static Future<IsolateApi> spawn(String path,
-      {Json? sample, HubFactory? hub, String folder = '.', bool licensed = false}) async {
+      {Json? sample, HubFactory? hub, String folder = '.', String? backups, bool licensed = false}) async {
     final replies = ReceivePort();
     final errors = ReceivePort();
-    final isolate = await Isolate.spawn(_worker, (replies.sendPort, path, sample, hub, folder, licensed),
+    final isolate = await Isolate.spawn(_worker,
+        (replies.sendPort, path, sample, hub, folder, backups ?? '$folder${Platform.pathSeparator}backups', licensed),
         onError: errors.sendPort, debugName: 'phoebix-services');
     final ready = Completer<SendPort>();
     late final IsolateApi api;
@@ -239,8 +241,8 @@ class IsolateApi implements PhoebixApi {
   }
 }
 
-Future<void> _worker((SendPort, String, Json?, HubFactory?, String, bool) start) async {
-  final (out, path, sample, startHub, folder, licensed) = start;
+Future<void> _worker((SendPort, String, Json?, HubFactory?, String, String, bool) start) async {
+  final (out, path, sample, startHub, folder, backups, licensed) = start;
   final Services services;
   HubControl? hub;
   final sep = Platform.pathSeparator;
@@ -250,7 +252,7 @@ Future<void> _worker((SendPort, String, Json?, HubFactory?, String, bool) start)
     final license = licensed ? await LicenseService.forThisDevice('$folder${sep}license') : null;
     // Checked offline here so the window opens at once; the app checks online right after.
     await license?.status();
-    services = Services(db, backupDir: '$folder${sep}backups', license: license);
+    services = Services(db, backupDir: backups, license: license);
     hub = startHub?.call(services, folder);
     // A hub that cannot start (port taken) reports it in Settings; the app itself still opens.
     if (license == null || license.ok) await hub?.apply();

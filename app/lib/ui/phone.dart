@@ -8,13 +8,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../api/api.dart';
 import '../api/protocol.dart';
 import '../api/remote.dart';
 import '../platform/link_store.dart';
 import 'app.dart';
+import 'scan.dart';
 import 'theme.dart';
 
 /// Loads and saves the pairing; [pair] is injectable for tests.
@@ -136,7 +136,7 @@ class _PairPageState extends State<PairPage> {
   }
 
   Future<void> _scan() async {
-    final scanned = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const _ScanPage()));
+    final scanned = await scanWithCamera(context, title: "Scan the PC's code", accept: (v) => v.startsWith(pairScheme));
     if (scanned == null || !mounted) return;
     _text.text = scanned;
     await _connect();
@@ -213,27 +213,3 @@ class _PairPageState extends State<PairPage> {
 }
 
 /// The camera, until it sees a Phoebix pairing code.
-class _ScanPage extends StatefulWidget {
-  const _ScanPage();
-
-  @override
-  State<_ScanPage> createState() => _ScanPageState();
-}
-
-class _ScanPageState extends State<_ScanPage> {
-  var _done = false;
-
-  void _found(BarcodeCapture capture) {
-    if (_done) return;
-    final value = capture.barcodes.map((b) => b.rawValue ?? '').where((v) => v.startsWith(pairScheme)).firstOrNull;
-    if (value == null) return;
-    _done = true;
-    Navigator.pop(context, value);
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text("Scan the PC's code")),
-        body: MobileScanner(onDetect: _found),
-      );
-}

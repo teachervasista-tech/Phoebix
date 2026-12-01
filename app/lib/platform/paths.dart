@@ -17,6 +17,13 @@ Future<Directory> appDir() async {
   return getApplicationSupportDirectory();
 }
 
+/// Where backups go unless Settings names another folder: next to the data, or next to PHOEBIX_DB_PATH's file.
+Future<String> backupPath() async {
+  final override = Platform.environment['PHOEBIX_DB_PATH'];
+  final base = override != null && override.isNotEmpty ? File(override).parent.path : (await appDir()).path;
+  return '$base${Platform.pathSeparator}backups';
+}
+
 Future<String> databasePath() async {
   final override = Platform.environment['PHOEBIX_DB_PATH'];
   if (override != null && override.isNotEmpty) return override;

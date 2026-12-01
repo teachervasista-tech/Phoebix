@@ -1,4 +1,5 @@
-/// The invoice of a bill, as the customer's copy shows it. Printing and PDF come with the print module (M5).
+/// The invoice of a bill, as the customer's copy shows it, with printing (A4 or an 80 mm receipt), PDF and
+/// sharing, and the prescription kept with the bill.
 library;
 
 import 'package:flutter/material.dart';
@@ -6,20 +7,27 @@ import 'package:flutter/material.dart';
 import '../api/api.dart';
 import '../domain/json.dart';
 import '../domain/money.dart';
+import '../platform/files.dart';
+import '../print/documents.dart';
+import 'printing.dart';
 import 'state.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-String qtyText(Json line) => '${line.integer('qty')} ${line.str('unitLabel')}'.trim();
+export '../print/documents.dart' show discText, qtyText;
 
-String discText(Json line) => line.bp('disc') == 0 ? '—' : '${_pct(line.bp('disc'))}%';
+/// The paper last printed on (Ctrl+P on New Sale uses it again).
+var lastInvoiceFormat = InvoiceFormat.a4;
 
-String _pct(int bp) => bp % 100 == 0 ? '${bp ~/ 100}' : (bp / 100).toStringAsFixed(bp % 10 == 0 ? 1 : 2);
-
-Future<void> showInvoice(BuildContext context, String saleId) async {
+/// Shows the invoice of [saleId]; [print] sends it to the printer first (Save and print on New Sale).
+Future<void> showInvoice(BuildContext context, String saleId, {bool print = false}) async {
   final api = AppScope.of(context, listen: false).api;
   final invoice = await guard(context, () => api.record('billing.invoice', {'saleId': saleId}));
   if (invoice == null || !context.mounted) return;
+  if (print) {
+    await printInvoice(context, invoice, format: lastInvoiceFormat);
+    if (!context.mounted) return;
+  }
   await showDialog<void>(context: context, builder: (_) => InvoiceDialog(invoice));
 }
 
@@ -97,13 +105,44 @@ class InvoiceDialog extends StatelessWidget {
               child: Row(children: [
                 const Icon(Icons.attach_file, size: 16, color: Palette.muted),
                 Expanded(child: Text('Prescription: ${a.str('filename')}', style: TextStyles.muted)),
+                TextButton(onPressed: () => openPrescription(context, a.integer('id')), child: const Text('Open')),
                 TextButton(onPressed: () => savePrescription(context, a.integer('id')), child: const Text('Save copy')),
               ]),
             ),
         ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+      actionsOverflowButtonSpacing: 8,
+      actions: [
+        TextButton(onPressed: () => shareInvoice(context, invoice), child: Text(isWide(context) ? 'Save PDF' : 'Share')),
+        OutlinedButton(
+          onPressed: () {
+            lastInvoiceFormat = InvoiceFormat.receipt;
+            printInvoice(context, invoice, format: InvoiceFormat.receipt);
+          },
+          child: const Text('Receipt (80 mm)'),
+        ),
+        FilledButton.icon(
+          onPressed: () {
+            lastInvoiceFormat = InvoiceFormat.a4;
+            printInvoice(context, invoice);
+          },
+          icon: const Icon(Icons.print_outlined, size: 18),
+          label: const Text('Print A4'),
+        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+      ],
     );
+  }
+}
+
+/// Opens a prescription kept with a bill in the device's photo or PDF viewer.
+Future<void> openPrescription(BuildContext context, int attachmentId) async {
+  final api = AppScope.of(context, listen: false).api;
+  final found = await guard(context, () => api.record('billing.attachment', {'attachmentId': attachmentId}));
+  if (found == null || !context.mounted) return;
+  final problem = await openBytes(found.str('name'), (found['data']! as List).cast<int>());
+  if (problem != null && context.mounted) {
+    await showMessage(context, 'Could not open the prescription', '$problem Use Save copy instead.');
   }
 }
 

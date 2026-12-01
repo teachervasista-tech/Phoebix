@@ -24,7 +24,7 @@ const shortcutGroups = [
     ('Alt+E', 'Attach prescription'), ('Alt+F', 'Hide / show bill summary'), ('Alt+C', 'Focus customer'),
     ('Alt+D', 'Focus doctor'), ('F3', 'Focus search / scan box'),
   ]),
-  ('Purchases', [('Ctrl+S', 'Save purchase bill'), ('Ctrl+O', 'Import distributor bill (CSV)'), ('Ctrl+Enter', 'Add line')]),
+  ('Purchases', [('Ctrl+S', 'Save purchase bill'), ('Ctrl+O', 'Import distributor bill (Excel or CSV)'), ('Ctrl+Enter', 'Add line')]),
 ];
 
 Future<void> showShortcuts(BuildContext context) => showDialog<void>(

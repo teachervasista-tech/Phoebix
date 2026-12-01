@@ -11,6 +11,7 @@ import '../domain/text.dart';
 import '../domain/trade.dart' as trade;
 import 'core.dart';
 import 'csv.dart';
+import 'xlsx.dart';
 
 const maxImportBytes = 5 * 1024 * 1024;
 
@@ -201,7 +202,9 @@ class PurchaseService {
     if (const ['.csv', '.txt', '.tsv'].contains(suffix)) {
       table = parseCsv(decodeText(data));
     } else if (const ['.xlsx', '.xlsm'].contains(suffix)) {
-      throw const ServiceError('To import an Excel bill, save it as CSV first (File → Save As → CSV).');
+      table = readXlsx(data);
+    } else if (suffix == '.xls') {
+      throw const ServiceError('This is an old Excel .xls file. Open it in Excel and save it as .xlsx or CSV.');
     } else {
       throw const ServiceError("Choose a CSV file (or Excel .xlsx) exported from the distributor's bill.");
     }
