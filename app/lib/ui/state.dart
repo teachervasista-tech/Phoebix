@@ -1,6 +1,8 @@
 /// What the whole window shares: the API, who is signed in, the store, the open shift and the visible page.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
@@ -20,8 +22,11 @@ typedef ShortcutHandler = bool Function(String action);
 /// Forgets the paired PC; [reason] is shown on the pairing screen (null when the user chose to disconnect).
 typedef Disconnect = void Function(String? reason);
 
+/// While Phoebix is open on a licensed PC it checks the licence online this often.
+const licenceRecheck = Duration(hours: 6);
+
 class AppState extends ChangeNotifier {
-  AppState(this.api, {this.onDisconnect});
+  AppState(this.api, {this.onDisconnect, this.licence});
 
   final PhoebixApi api;
 
@@ -44,7 +49,61 @@ class AppState extends ChangeNotifier {
 
   final _shortcuts = <String, ShortcutHandler>{};
 
+  /// This PC's licence status as last checked (null: not checked yet, treated as fine until the check says
+  /// otherwise; the PC refuses every call without a licence anyway). Phones are covered by the PC's licence.
+  Json? licence;
+
+  /// The window is closing (taking the closing backup).
+  bool closing = false;
+  Timer? _recheck;
+
+  bool get licensed => isRemote || (licence?.flag('ok') ?? true);
+
   bool get signedIn => user != null;
+
+  /// Checks the licence offline at once, then online in the background and every few hours after.
+  Future<void> startLicenceChecks() async {
+    if (isRemote) return;
+    await checkLicence();
+    if (!(licence?.flag('required') ?? false)) return;
+    unawaited(checkLicence(online: true));
+    _recheck = Timer.periodic(licenceRecheck, (_) => checkLicence(online: true));
+  }
+
+  /// [online] renews the licence file with Keygen first (when it can be reached).
+  Future<void> checkLicence({bool online = false}) async {
+    if (isRemote) return;
+    try {
+      licenceChanged(await api.record(online ? 'license.check' : 'license.status'));
+    } on ApiError catch (error) {
+      licenceChanged({'ok': false, 'required': true, 'message': error.message});
+    }
+  }
+
+  /// A new licence status (activated, checked, deactivated); without a valid one everyone is signed out.
+  void licenceChanged(Json status) {
+    licence = status;
+    if (!licensed) {
+      user = null;
+      shift = null;
+      request = null;
+    }
+    notifyListeners();
+  }
+
+  /// The PC refused a call because the licence stopped being valid: show the activation screen.
+  void licenceLost(String message) => licenceChanged({...?licence, 'ok': false, 'message': message});
+
+  void beginClosing() {
+    closing = true;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _recheck?.cancel();
+    super.dispose();
+  }
 
   bool get isAdmin => user?['role'] == 'admin';
 

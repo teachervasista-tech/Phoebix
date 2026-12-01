@@ -113,5 +113,8 @@ abstract class HubControl {
   /// A device was removed: drop its signed-in session at once.
   void forget(int deviceId);
 
+  /// The data was replaced (a backup restored): drop every device's session.
+  void forgetAll();
+
   Future<void> stop();
 }

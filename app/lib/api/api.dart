@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 
 import '../data/database.dart';
@@ -14,6 +15,7 @@ import '../domain/json.dart';
 import '../services/bootstrap.dart';
 import '../services/container.dart';
 import '../services/core.dart';
+import '../services/licensing.dart';
 import 'methods.dart';
 import 'protocol.dart';
 
@@ -30,6 +32,9 @@ class ApiError implements Exception {
 
   /// Nobody is signed in any more: show the sign-in screen.
   bool get needsSignIn => kind == 'signIn';
+
+  /// This PC's licence is missing or no longer valid: show the activation screen.
+  bool get needsLicence => kind == 'licence';
 
   @override
   String toString() => message;
@@ -90,6 +95,10 @@ Future<Object?> dispatch(Services services, String method, Json args, {bool remo
   if (!hubCall && (found == null || (remote && !found.remote))) {
     throw ApiError(remote ? 'This action is not available on phones and tablets.' : 'Unknown request: $method', 'internal');
   }
+  final license = services.license;
+  if (license != null && !license.ok && !method.startsWith('license.') && method != 'backup.auto') {
+    throw ApiError('${license.last['message'] ?? 'Phoebix is not licensed on this computer.'}', 'licence');
+  }
   try {
     if (hubCall) return await _hubCall(services, hub, method, args);
     if (!found!.signedOut) services.session.requireUser();
@@ -98,6 +107,10 @@ Future<Object?> dispatch(Services services, String method, Json args, {bool remo
     }
     final result = await found.run(services, args);
     if (method == 'devices.revoke') hub?.forget(args.integer('deviceId'));
+    // Restored data has its own users and devices: every phone signs in again.
+    if (method == 'backup.restore') hub?.forgetAll();
+    // The hub waits for the licence: start it once this PC is activated.
+    if (method == 'license.activate' && (license?.ok ?? false)) await hub?.apply();
     return result;
   } on SignInRequired catch (error) {
     throw ApiError(error.message, 'signIn');
@@ -151,11 +164,13 @@ class IsolateApi implements PhoebixApi {
   var _closed = false;
 
   /// Opens (creating if needed) the database at [path]. [sample] seeds demo data into a new database.
-  /// [hub] starts the phones-and-tablets hub next to the services, keeping its certificate in [folder].
-  static Future<IsolateApi> spawn(String path, {Json? sample, HubFactory? hub, String folder = '.'}) async {
+  /// [hub] starts the phones-and-tablets hub next to the services, keeping its certificate in [folder];
+  /// backups go to folder/backups. [licensed] requires this PC's Keygen licence (folder/license).
+  static Future<IsolateApi> spawn(String path,
+      {Json? sample, HubFactory? hub, String folder = '.', bool licensed = false}) async {
     final replies = ReceivePort();
     final errors = ReceivePort();
-    final isolate = await Isolate.spawn(_worker, (replies.sendPort, path, sample, hub, folder),
+    final isolate = await Isolate.spawn(_worker, (replies.sendPort, path, sample, hub, folder, licensed),
         onError: errors.sendPort, debugName: 'phoebix-services');
     final ready = Completer<SendPort>();
     late final IsolateApi api;
@@ -224,17 +239,22 @@ class IsolateApi implements PhoebixApi {
   }
 }
 
-Future<void> _worker((SendPort, String, Json?, HubFactory?, String) start) async {
-  final (out, path, sample, startHub, folder) = start;
+Future<void> _worker((SendPort, String, Json?, HubFactory?, String, bool) start) async {
+  final (out, path, sample, startHub, folder, licensed) = start;
   final Services services;
   HubControl? hub;
+  final sep = Platform.pathSeparator;
   try {
     final db = Database.open(path);
     await bootstrap(db, sample: sample);
-    services = Services(db);
+    final license = licensed ? await LicenseService.forThisDevice('$folder${sep}license') : null;
+    // Checked offline here so the window opens at once; the app checks online right after.
+    await license?.status();
+    services = Services(db, backupDir: '$folder${sep}backups', license: license);
     hub = startHub?.call(services, folder);
     // A hub that cannot start (port taken) reports it in Settings; the app itself still opens.
-    await hub?.apply();
+    if (license == null || license.ok) await hub?.apply();
+    unawaited(services.backup.autoBackup('startup'));
   } catch (error) {
     out.send(['failed', '$error']);
     return;

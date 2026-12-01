@@ -4,20 +4,24 @@ library;
 import '../data/database.dart';
 import '../domain/security.dart';
 import 'accounts.dart';
+import 'backup.dart';
 import 'billing.dart';
 import 'catalog.dart';
 import 'core.dart';
 import 'devices.dart';
+import 'licensing.dart';
 import 'payments.dart';
+import 'phonepe.dart';
 import 'purchasing.dart';
 import 'reports.dart';
 import 'search.dart';
 import 'shifts.dart';
 
 class Services {
-  Services(this.db, {Session? session, this.gateway = const NoGateway(), Map<String, (int, DateTime?)>? loginFailures,
-      this.backupWarning, this.hasher = hashPassword})
+  Services(this.db, {Session? session, PaymentGateway? gateway, Map<String, (int, DateTime?)>? loginFailures,
+      this.backupDir = '', this.license, this.hasher = hashPassword})
       : session = session ?? Session(),
+        gateway = gateway ?? PhonePeGateway.forDatabase(db),
         loginFailures = loginFailures ?? {} {
     auth = AuthService(db, this.session, failures: this.loginFailures, hasher: hasher);
     users = UserService(db, this.session, hasher: hasher);
@@ -31,8 +35,9 @@ class Services {
     purchases = PurchaseService(db, this.session);
     shifts = ShiftService(db, this.session);
     search = SearchService(db, this.session);
-    payments = PaymentService(db, this.session, gateway);
-    reports = ReportService(db, this.session, backupWarning: backupWarning);
+    payments = PaymentService(db, this.session, this.gateway);
+    backup = BackupService(db, this.session, backupDir);
+    reports = ReportService(db, this.session, backupWarning: backup.warning);
     devices = DeviceService(db, this.session);
   }
 
@@ -42,7 +47,12 @@ class Services {
 
   /// Failed sign-ins per username: shared by every session on this PC, so a lockout holds on all devices.
   final Map<String, (int, DateTime?)> loginFailures;
-  final String? Function()? backupWarning;
+
+  /// Where backups go unless Settings names another folder (empty: this database has no backups, as in tests).
+  final String backupDir;
+
+  /// This PC's licence; null where none is needed (development builds, tests). Phones never have one.
+  final LicenseService? license;
 
   /// How new passwords are hashed (tests use fewer rounds).
   final PasswordHasher hasher;
@@ -62,8 +72,9 @@ class Services {
   late final PaymentService payments;
   late final ReportService reports;
   late final DeviceService devices;
+  late final BackupService backup;
 
   /// Another set of services over the same database with its own signed-in user (one per paired device).
   Services forSession([Session? session]) => Services(db, session: session ?? Session(), gateway: gateway,
-      loginFailures: loginFailures, backupWarning: backupWarning, hasher: hasher);
+      loginFailures: loginFailures, backupDir: backupDir, license: license, hasher: hasher);
 }

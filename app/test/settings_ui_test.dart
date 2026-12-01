@@ -39,6 +39,7 @@ void main() {
     await settle(tester);
     expect(api.services.settings.bank()['ifsc'], 'HDFC0001234');
 
+    await tester.ensureVisible(find.widgetWithText(TextField, 'Port'));
     await fill(tester, 'Port', '80');
     await tester.tap(find.widgetWithText(OutlinedButton, 'Save'));
     await settle(tester);
@@ -59,8 +60,10 @@ void main() {
     api.services.devices.completePairing(code, 'Counter tablet');
     await openPage(tester, 'Settings');
     expect(find.text('Counter tablet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Counter tablet'));
     await tester.tap(find.text('Counter tablet'));
     await settle(tester);
+    await tester.ensureVisible(find.text('Remove device'));
     await tester.tap(find.text('Remove device'));
     await settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Remove'));

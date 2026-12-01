@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api/api.dart';
+import 'domain/json.dart';
 import 'hub/server.dart';
 import 'platform/paths.dart';
 import 'ui/app.dart';
@@ -17,6 +19,9 @@ const demo = bool.fromEnvironment('PHOEBIX_DEMO');
 /// 'pc' keeps the shop's data and serves phones; 'phone' works on a paired PC's data. Android is a phone and
 /// Windows a PC unless --dart-define=PHOEBIX_MODE says otherwise (a second window on one PC, for trying it out).
 const _mode = String.fromEnvironment('PHOEBIX_MODE');
+
+/// Release builds need this PC's Keygen licence; debug builds only with --dart-define=PHOEBIX_ENFORCE_LICENSE=true.
+const licensed = kReleaseMode || bool.fromEnvironment('PHOEBIX_ENFORCE_LICENSE');
 
 bool get phoneMode => _mode.isEmpty ? (Platform.isAndroid || Platform.isIOS) : _mode == 'phone';
 
@@ -33,12 +38,18 @@ Future<void> main() async {
   PhoebixApi api;
   try {
     api = await IsolateApi.spawn(await databasePath(), sample: sample, hub: HubController.create,
-        folder: (await appDir()).path);
+        folder: (await appDir()).path, licensed: licensed);
   } on ApiError catch (error) {
     runApp(StartupFailed(error.message));
     return;
   }
-  runApp(PhoebixApp(api: api));
+  Json? licence;
+  try {
+    licence = await api.record('license.status');
+  } on ApiError catch (error) {
+    licence = {'ok': false, 'required': true, 'message': error.message};
+  }
+  runApp(PhoebixApp(api: api, licence: licence));
 }
 
 /// Shown instead of the app when the database cannot be opened (a locked or damaged file, a full disk).

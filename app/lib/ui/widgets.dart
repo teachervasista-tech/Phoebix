@@ -58,6 +58,10 @@ Future<T?> guard<T>(BuildContext context, Future<T> Function() action) async {
     if (!context.mounted) return null;
     final state = AppScope.of(context, listen: false);
     if (state.unpaired(error)) return null;
+    if (error.needsLicence && !state.isRemote) {
+      state.licenceLost(error.message);
+      return null;
+    }
     if (error.needsSignIn) {
       await state.signOut();
       return null;

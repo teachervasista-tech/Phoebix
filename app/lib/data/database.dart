@@ -103,6 +103,46 @@ class Database {
   /// A consistent copy of the whole database in a new file (for backups); safe while Phoebix is in use.
   void copyTo(String target) => _db.execute('VACUUM INTO ?', [target]);
 
+  /// Throws [DataError] unless the file at [path] is an intact Phoebix database.
+  static void inspectFile(String path) {
+    final sql.Database file;
+    try {
+      file = sql.sqlite3.open(path, mode: sql.OpenMode.readOnly);
+    } on sql.SqliteException catch (error) {
+      throw DataError('This file is not a readable database: ${error.message}');
+    }
+    try {
+      if (file.select('PRAGMA integrity_check').first.columnAt(0) != 'ok') {
+        throw const DataError('The backup file is damaged (integrity check failed).');
+      }
+      final tables = {for (final row in file.select("SELECT name FROM sqlite_master WHERE type='table'")) row['name']};
+      if (!const {'products', 'batches', 'sales', 'settings', 'users'}.every(tables.contains)) {
+        throw const DataError('This file is not a Phoebix database backup.');
+      }
+      final version = file.select('PRAGMA user_version').first.columnAt(0) as int;
+      if (version > schemaVersion) {
+        throw DataError('This backup was made by a newer Phoebix (version $version). Update Phoebix to restore it.');
+      }
+    } on sql.SqliteException catch (error) {
+      throw DataError('This file is not a readable database: ${error.message}');
+    } finally {
+      file.close();
+    }
+  }
+
+  /// Replaces every row of this database with the database file at [path] (checked with [inspectFile]
+  /// first), then brings its tables up to this version of Phoebix.
+  Future<void> restoreFrom(String path) async {
+    final source = sql.sqlite3.open(path, mode: sql.OpenMode.readOnly);
+    try {
+      await source.backup(_db, nPage: -1).drain<void>();
+    } finally {
+      source.close();
+    }
+    _db.execute('PRAGMA foreign_keys=ON');
+    _migrate();
+  }
+
   void close() => _db.close();
 }
 

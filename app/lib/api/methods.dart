@@ -109,6 +109,8 @@ final Map<String, Method> methods = {
   'payments.isConfigured': Method((s, a) => s.payments.isConfigured()),
   'payments.start': Method((s, a) => s.payments.start(a.obj('request'), a.str('method'))),
   'payments.check': Method((s, a) => s.payments.check(a.str('orderId'))),
+  'payments.settings': Method((s, a) => s.payments.settings(), remote: false),
+  'payments.saveSettings': Method((s, a) => s.payments.saveSettings(a.obj('data')), remote: false),
 
   // ---- purchases ----------------------------------------------------------------------------------------
   'purchases.distributors': Method((s, a) => s.purchases.distributors()),
@@ -166,4 +168,27 @@ final Map<String, Method> methods = {
   'devices.cancelPairing': Method((s, a) => s.devices.cancelPairing(), remote: false),
   'devices.list': Method((s, a) => s.devices.list(), remote: false),
   'devices.revoke': Method((s, a) => s.devices.revoke(a.integer('deviceId')), remote: false),
+
+  // ---- this PC only: backups, which read and write folders on the PC ---------------------------------------
+  'backup.settings': Method((s, a) => s.backup.settings(), remote: false),
+  'backup.saveSettings': Method((s, a) => s.backup.saveSettings(a.obj('data')), remote: false),
+  'backup.now': Method((s, a) => s.backup.backupNow(), remote: false),
+  'backup.list': Method((s, a) => s.backup.listBackups(), remote: false),
+  'backup.cloudSuggestions': Method((s, a) => s.backup.cloudSuggestions(), remote: false),
+  'backup.restore': Method((s, a) => s.backup.restore(a.str('path')), remote: false),
+  // The closing backup runs whoever is signed in (or nobody), as the Python app's did.
+  'backup.auto': Method((s, a) => s.backup.autoBackup(a.str('reason', 'close'), force: a.flag('force')),
+      remote: false, signedOut: true),
+
+  // ---- this PC only: its licence (phones are covered by the PC's) -------------------------------------------
+  'license.status': Method((s, a) => s.license?.status() ?? _unlicensed, remote: false, signedOut: true),
+  'license.check': Method((s, a) => s.license?.check() ?? _unlicensed, remote: false, signedOut: true),
+  'license.activate': Method((s, a) => s.license?.activate(_opt(a, 'key')) ?? _unlicensed, remote: false, signedOut: true),
+  'license.deactivate': Method((s, a) {
+    s.session.requireAdmin();
+    return s.license?.deactivate() ?? _unlicensed;
+  }, remote: false),
 };
+
+/// The licence status where none is needed (development builds and tests).
+const _unlicensed = {'ok': true, 'required': false, 'message': 'No licence needed for this build.'};

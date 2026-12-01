@@ -5,6 +5,7 @@ import '../data/database.dart';
 import '../domain/rules.dart' as rules;
 import 'billing.dart';
 import 'core.dart';
+import 'phonepe.dart' show defaultPhonePeSettings, phonePeConfig;
 
 /// An online payment provider (PhonePe). Amounts are paise.
 abstract class PaymentGateway {
@@ -41,11 +42,45 @@ class PaymentService {
 
   bool isConfigured() => gateway.isConfigured;
 
+  /// The PhonePe keys for Settings, without the secret (only whether one is saved).
+  Rec settings() {
+    session.requireAdmin();
+    final c = phonePeConfig(db.read((r) => r.settings.get('phonepe', defaultPhonePeSettings)));
+    return {'environment': c['environment'], 'clientId': c['clientId'], 'clientVersion': c['clientVersion'],
+        'hasSecret': '${c['clientSecret']}'.isNotEmpty, 'configured': c['configured']};
+  }
+
+  /// Saves the PhonePe keys. An empty secret keeps the saved one; clearing the client ID turns PhonePe off.
+  Rec saveSettings(Rec data) {
+    session.requireAdmin();
+    final environment = '${data['environment'] ?? 'sandbox'}';
+    if (environment != 'sandbox' && environment != 'production') {
+      throw const ServiceError('Choose Test (sandbox) or Live (production) for PhonePe.');
+    }
+    String field(String key, String label) {
+      final value = '${data[key] ?? ''}'.trim();
+      if (value.length > 200 || value.contains(RegExp(r'\s'))) throw ServiceError('$label looks wrong: no spaces allowed.');
+      return value;
+    }
+
+    final clientId = field('clientId', 'Client ID');
+    final clientVersion = field('clientVersion', 'Client version');
+    final secret = field('clientSecret', 'Client secret');
+    db.write((r) {
+      final current = r.settings.get('phonepe', defaultPhonePeSettings);
+      r.settings.put('phonepe', {
+        'environment': environment, 'clientId': clientId, 'clientVersion': clientVersion,
+        'clientSecret': clientId.isEmpty ? '' : secret.isNotEmpty ? secret : current['clientSecret'],
+      });
+    });
+    return settings();
+  }
+
   Future<Rec> start(Rec request, String method) async {
     final soldBy = session.soldBy();
     if (!rules.onlineMethods.contains(method)) throw const ServiceError('Choose UPI or Card for online payment.');
     if (!gateway.isConfigured) {
-      throw const PaymentGatewayError('PhonePe is not set up. Add the PhonePe keys in Settings, then try again.');
+      throw const PaymentGatewayError('PhonePe is not set up. An administrator can add the PhonePe keys in Settings.');
     }
     // The prescription is checked now (not after the customer has paid) and kept with the order, so the
     // stored request stays small.

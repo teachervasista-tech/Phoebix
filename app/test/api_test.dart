@@ -53,10 +53,14 @@ void main() {
     expect((returnable['lines']! as List).length, 1);
   });
 
-  test('the hub allowlist leaves out the device list and pairing', () {
-    expect(methods.entries.where((e) => !e.value.remote).map((e) => e.key), everyElement(startsWith('devices.')));
+  test('the hub allowlist leaves out the device list, pairing, backups, the licence and the PhonePe keys', () {
+    expect(methods.entries.where((e) => !e.value.remote).map((e) => e.key),
+        everyElement(anyOf(startsWith('devices.'), startsWith('backup.'), startsWith('license.'),
+            'payments.settings', 'payments.saveSettings')));
+    expect(methods['backup.restore']!.remote, isFalse);
     expect(methods['billing.checkout']!.remote, isTrue);
-    expect(methods.entries.where((e) => e.value.signedOut).map((e) => e.key).toSet(), {'auth.login', 'auth.currentUser'});
+    expect(methods.entries.where((e) => e.value.signedOut).map((e) => e.key).toSet(),
+        {'auth.login', 'auth.currentUser', 'license.status', 'license.check', 'license.activate', 'backup.auto'});
   });
 
   test('the worker isolate opens a database file and serves calls', () async {

@@ -1,8 +1,5 @@
-/// Settings (administrators): the store profile printed on invoices, the bank account shown as "Pay to", and
-/// phones & tablets (ported from phx/ui/page_settings.py).
-///
-/// Still to come: backup & restore and the licence (M5, with their services), and pairing a phone by QR code
-/// (M4, with the hub server). The device list and the hub switch already work.
+/// Settings (administrators): the store profile printed on invoices, the bank account shown as "Pay to", and on
+/// the PC itself backups, the licence, PhonePe and phones & tablets (ported from phx/ui/page_settings.py).
 library;
 
 import 'dart:async';
@@ -17,6 +14,7 @@ import '../state.dart';
 import '../tables.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'settings_pc.dart';
 
 const storeFields = [
   ('name', 'Store name'), ('branch', 'Branch'), ('address', 'Address'), ('city', 'City'), ('state', 'State'),
@@ -164,7 +162,9 @@ class _SettingsPageState extends State<SettingsPage> {
           _show(data);
           return PageFrame(
             title: 'Settings',
-            subtitle: 'Store profile, bank account for payments, and phones & tablets · administrators only',
+            subtitle: _app.isRemote
+                ? 'Store profile and bank account for payments · administrators only'
+                : 'Store, bank, backups, licence, online payments and phones & tablets · administrators only',
             scroll: true,
             child: _body(data.$4, data.$5),
           );
@@ -280,7 +280,15 @@ class _SettingsPageState extends State<SettingsPage> {
           Expanded(child: bank),
         ])
       else ...[store, const SizedBox(height: 12), bank],
-      if (!_app.isRemote) ...[const SizedBox(height: 12), phones],
+      if (!_app.isRemote) ...[
+        const SizedBox(height: 12),
+        const BackupPanel(),
+        if (_app.licence?.flag('required') ?? false) ...[const SizedBox(height: 12), const LicencePanel()],
+        const SizedBox(height: 12),
+        const PaymentsPanel(),
+        const SizedBox(height: 12),
+        phones,
+      ],
     ]);
   }
 }

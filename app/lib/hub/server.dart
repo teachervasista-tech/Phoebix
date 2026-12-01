@@ -113,6 +113,8 @@ class Hub {
 
   void forget(int deviceId) => _sessions.remove(deviceId);
 
+  void forgetAll() => _sessions.clear();
+
   void _answer(RawDatagramSocket socket, RawSocketEvent event) {
     if (event != RawSocketEvent.read) return;
     final packet = socket.receive();
@@ -248,6 +250,9 @@ class HubController implements HubControl {
 
   @override
   void forget(int deviceId) => hub?.forget(deviceId);
+
+  @override
+  void forgetAll() => hub?.forgetAll();
 
   @override
   Future<void> stop() async {
