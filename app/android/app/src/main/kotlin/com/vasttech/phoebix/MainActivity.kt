@@ -1,4 +1,4 @@
-package `in`.phoebix.phoebix
+package com.vasttech.phoebix
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -13,7 +13,7 @@ val uploadKey = Properties().apply {
 }
 
 android {
-    namespace = "in.phoebix.phoebix"
+    namespace = "com.vasttech.phoebix"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         // The Play Store ID: never change it after the first upload.
-        applicationId = "in.phoebix.pos"
+        applicationId = "com.vasttech.phoebix"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

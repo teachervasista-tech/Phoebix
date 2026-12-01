@@ -45,7 +45,7 @@ The installer has the same app ID as the Python 1.x releases, so it upgrades the
 | Default language | English (India) – en-IN |
 | App or game | App |
 | Free or paid | Free. The licence is sold with the Windows program, and phones are covered by it. There are no in-app purchases. |
-| Package name | `in.phoebix.pos` (set by the first upload; it can never change) |
+| Package name | `com.vasttech.phoebix` (set by the first upload; it can never change) |
 
 Turn on **Play App Signing** when you upload the first bundle. Google keeps the app-signing key, and your
 `.jks` file is only the upload key.
