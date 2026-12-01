@@ -2,6 +2,8 @@
 and barcode labels for what came in."""
 import csv
 import io
+import os
+import tempfile
 from pathlib import Path
 
 from ..domain import rules, trade
@@ -209,6 +211,22 @@ class PurchaseService:
             raise ServiceError("The file has no item rows.")
         header_at = next((i for i, row in enumerate(table[:15]) if len(trade.guess_mapping(row)) >= 3), 0)
         return {"headers": [str(h).strip() for h in table[header_at]], "rows": table[header_at + 1:]}
+
+    @staticmethod
+    def read_bill_data(filename, data):
+        """read_bill_file for a file sent by a mobile device: its name (for the type) and its bytes."""
+        if not isinstance(data, (bytes, bytearray)):
+            raise ServiceError("The bill file could not be read.")
+        if len(data) > MAX_IMPORT_BYTES:
+            raise ServiceError("This file is too large to be a bill (over 5 MB).")
+        suffix = Path(str(filename or "")).suffix.lower()
+        handle, temp = tempfile.mkstemp(suffix=suffix, prefix="phoebix-bill-")
+        try:
+            with os.fdopen(handle, "wb") as stream:
+                stream.write(data)
+            return PurchaseService.read_bill_file(temp)
+        finally:
+            os.unlink(temp)
 
     def import_lines(self, table, mapping):
         """Turn the file's rows into purchase lines, matched to the shop's products where possible."""

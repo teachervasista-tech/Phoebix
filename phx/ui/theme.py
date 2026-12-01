@@ -2,31 +2,12 @@
 import tkinter as tk
 from tkinter import ttk
 
+from ..services.printing import inr, inr0  # noqa: F401 - re-exported for the pages
+
 INK, MUTED, LINE = "#202b35", "#87919c", "#e9edf0"
 GREEN, GREEN_LIGHT, CORAL, ORANGE = "#287b68", "#e9f4f0", "#df7f69", "#ce904a"
 BG, CARD = "#f7f8fa", "#ffffff"
 FONT = "Segoe UI"
-
-
-def inr(value):
-    """Rupee amount with Indian digit grouping (12,34,567.50)."""
-    negative = value < 0
-    whole, frac = f"{abs(value):.2f}".split(".")
-    if len(whole) > 3:
-        head, tail = whole[:-3], whole[-3:]
-        groups = []
-        while len(head) > 2:
-            groups.insert(0, head[-2:])
-            head = head[:-2]
-        if head:
-            groups.insert(0, head)
-        whole = ",".join(groups + [tail])
-    return f"{'-' if negative else ''}₹{whole}.{frac}"
-
-
-def inr0(value):
-    text = inr(value)
-    return text[:-3] if text.endswith(".00") else text
 
 
 def apply_theme(root):

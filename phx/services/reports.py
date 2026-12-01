@@ -1,9 +1,11 @@
 """Dashboard, reports (sales, purchases, returns, stock, GST, payments, profit) and CSV exports."""
 import csv
+import io
 from datetime import date, timedelta
 
 from ..domain import rules, trade
 from .catalog import InventoryService
+from .core import ServiceError
 
 
 def _in_range(day, start, end):
@@ -212,6 +214,13 @@ class ReportService:
                 "paid": round(sum(p["amount"] for p in ledger if p["partyType"] == "distributor"), 2)}
 
     # ---- CSV --------------------------------------------------------------
+    def csv_text(self, kind):
+        """An export as CSV text instead of a file, for devices that save or share it themselves."""
+        exports = {"inventory": self.export_inventory, "customers": self.export_customers, "sales": self.export_sales}
+        if kind not in exports:
+            raise ServiceError("Unknown export.")
+        return exports[kind](None)
+
     def export_inventory(self, path):
         products, _, _ = self._load()
         rows = [["Product", "Barcode", "Manufacturer", "Composition", "Category", "HSN", "GST %", "Batch", "Expiry",
@@ -223,17 +232,17 @@ class ReportService:
                 rows.append([p["name"], p["barcode"], p["manufacturer"], p["composition"], p["category"], p["hsn"],
                              p["gst"], b["batch"], b["expiry"], per_pack, b["stock"], rules.format_stock(b["stock"], per_pack),
                              p["reorder"], b["purchaseRate"], p["price"], p["mrp"], "Yes" if p.get("allowLoose") else "No"])
-        self._write(path, rows)
+        return self._write(path, rows)
 
     def export_customers(self, path):
         _, customers, _ = self._load()
-        self._write(path, [["Name", "Phone", "Email", "Tier", "Points", "Spent INR", "Visits", "Joined"]] + [
+        return self._write(path, [["Name", "Phone", "Email", "Tier", "Points", "Spent INR", "Visits", "Joined"]] + [
             [c["name"], c["phone"], c["email"], c["tier"], c["points"], c["spent"], c["visits"], c["joined"]]
             for c in customers])
 
     def export_sales(self, path):
         _, _, sales = self._load()
-        self._write(path, [["Invoice", "Date", "Customer", "Doctor", "Items", "Payment", "Status", "Total INR",
+        return self._write(path, [["Invoice", "Date", "Customer", "Doctor", "Items", "Payment", "Status", "Total INR",
                             "Sold by (login ID)"]] + [
             [s["id"], s["date"], s["customerName"], s.get("doctorName") or "", s["items"], s["payment"], s["status"],
              s["total"], (s["soldBy"] or {}).get("username", "")] for s in sales])
@@ -244,5 +253,10 @@ class ReportService:
 
     @staticmethod
     def _write(path, rows):
+        """Write rows to a CSV file, or return them as CSV text when path is None."""
+        if path is None:
+            buffer = io.StringIO()
+            csv.writer(buffer).writerows(rows)
+            return buffer.getvalue()
         with open(path, "w", newline="", encoding="utf-8-sig") as handle:
             csv.writer(handle).writerows(rows)

@@ -13,26 +13,15 @@ from tkinter import messagebox
 FROZEN = getattr(sys, "frozen", False)
 # ROOT holds bundled read-only files; APP_DIR holds the user's database and .env.
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-if FROZEN:
-    localappdata = os.environ.get("LOCALAPPDATA", "")
-    if localappdata:
-        APP_DIR = Path(localappdata) / "Phoebix"
-    else:
-        APP_DIR = Path.home() / "AppData" / "Local" / "Phoebix"
-else:
-    APP_DIR = ROOT
 sys.path.insert(0, str(ROOT))
+
+from phx.platform import paths  # noqa: E402 - needs ROOT on sys.path first
+
+APP_DIR = paths.app_dir(FROZEN, ROOT)
 
 
 def load_environment_file():
-    env_path = APP_DIR / ".env"
-    if not env_path.is_file():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+    paths.load_env_file(APP_DIR)
 
 
 def use_own_taskbar_identity():
@@ -54,8 +43,7 @@ def acquire_single_instance():
 
 def backup_directory():
     """Default local backup folder; PHOEBIX_BACKUP_DIR overrides it (the Settings page can too)."""
-    override = os.environ.get("PHOEBIX_BACKUP_DIR")
-    return Path(override) if override else APP_DIR / "backups"
+    return paths.backup_dir(APP_DIR)
 
 
 def demo_data_path():
@@ -83,13 +71,8 @@ def init_database():
     debug_info.append(f"LOCALAPPDATA env: {os.environ.get('LOCALAPPDATA', '<not set>')}")
     debug_info.append(f"APP_DIR: {APP_DIR}")
 
-    db_path_str = os.environ.get("PHOEBIX_DB_PATH")
-    if db_path_str:
-        database_path = Path(db_path_str)
-        debug_info.append(f"Using PHOEBIX_DB_PATH: {db_path_str}")
-    else:
-        database_path = APP_DIR / "data" / "phoebix_desktop.sqlite3"
-        debug_info.append(f"Using default path: {database_path}")
+    database_path = paths.database_path(APP_DIR)
+    debug_info.append(f"Database path: {database_path} (PHOEBIX_DB_PATH={os.environ.get('PHOEBIX_DB_PATH', '<not set>')})")
 
     database_path = database_path.resolve()
     debug_info.append(f"Resolved path: {database_path}")
@@ -137,6 +120,15 @@ def init_database():
         raise RuntimeError(f"Database initialization failed at {database_path}: {error}") from error
 
 
+def start_hub(services):
+    """The LAN hub for the Android app; it only listens when switched on in Settings → Phones & tablets."""
+    from phx.hub.server import HubController
+
+    controller = HubController(services, APP_DIR / "hub")
+    controller.apply()  # a port already in use is reported in Settings, never stops the app from starting
+    return controller
+
+
 def licence_required():
     """The built exe always checks its licence; running from source only when asked to (for testing)."""
     return FROZEN or os.environ.get("PHOEBIX_ENFORCE_LICENSE") == "1"
@@ -147,7 +139,7 @@ def require_licence():
     from phx.services.licensing import LicenseService
     from phx.ui.activation import ActivationWindow
 
-    licence = LicenseService(APP_DIR / "license")
+    licence = LicenseService(paths.license_dir(APP_DIR))
     result = licence.check(online=True)
     if result["ok"]:
         return licence
@@ -199,7 +191,11 @@ def main():
         services = Services(database, backup_dir=backup_directory())
         services.license = licence
         services.backup.auto_backup_async("startup")
-        PhoebixApp(services, assets_dir=ROOT / "assets").mainloop()
+        services.hub = start_hub(services)
+        try:
+            PhoebixApp(services, assets_dir=ROOT / "assets").mainloop()
+        finally:
+            services.hub.stop()
         return 0
     except Exception as error:
         root = tk.Tk()

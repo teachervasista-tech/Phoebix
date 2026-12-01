@@ -1,0 +1,5 @@
+cryptography>=42
+openpyxl>=3.1
+# Phones & tablets: QR code for pairing, and finding the PC on the shop network
+segno>=1.6
+zeroconf>=0.132

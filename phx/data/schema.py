@@ -90,6 +90,10 @@ CREATE TABLE IF NOT EXISTS attachments (
   id INTEGER PRIMARY KEY AUTOINCREMENT, owner_type TEXT NOT NULL, owner_id TEXT NOT NULL,
   filename TEXT NOT NULL, content BLOB NOT NULL, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS devices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL, last_seen TEXT, revoked_at TEXT
+);
 """
 
 # Columns a database must have. CREATE TABLE IF NOT EXISTS never adds columns to an existing table, so a

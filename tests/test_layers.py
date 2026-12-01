@@ -483,6 +483,9 @@ class LayeringTests(unittest.TestCase):
         "data": ("phx.services", "phx.ui", "phx.domain", "tkinter"),
         "services": ("phx.ui", "tkinter", "sqlite3"),
         "ui": ("phx.data", "phx.domain", "sqlite3"),
+        "platform": ("phx.data", "phx.domain", "phx.services", "phx.ui", "sqlite3", "tkinter"),
+        "hub": ("phx.data", "phx.ui", "sqlite3", "tkinter"),
+        "client": ("phx.data", "phx.domain", "phx.ui", "sqlite3", "tkinter"),
     }
 
     def imports(self, path, package):
@@ -506,6 +509,55 @@ class LayeringTests(unittest.TestCase):
                     for bad in banned:
                         self.assertFalse(name == bad or name.startswith(bad + "."),
                                          f"{path.name} ({package}) must not import {name}")
+
+
+class SharedFoundationTests(ServiceTestCase):
+    """Phase 0 of the mobile app: code that both the desktop and the Android UI share."""
+
+    def test_for_session_has_its_own_signed_in_user_over_the_same_database(self):
+        self.admin()
+        other = self.svc.for_session()
+        self.assertIs(other.db, self.svc.db)
+        self.assertIsNone(other.session.user)
+        with self.assertRaises(AuthError):
+            other.session.require_user()
+        self.assertEqual(self.svc.session.user["username"], "admin")
+        self.assertIs(other.auth._failures, self.svc.auth._failures)
+        self.assertIs(other.backup._lock, self.svc.backup._lock)
+
+    def test_printing_builders_need_no_tkinter(self):
+        from phx.services import printing
+        self.assertEqual(printing.inr(1234567.5), "₹12,34,567.50")
+        self.assertEqual(printing.inr0(100), "₹100")
+        sheet = printing.labels_html("Shop", [{"name": "Para 500", "barcode": "", "batch": "B1",
+                                                "expiry": "2027-01", "mrp": 12.5, "copies": 2}])
+        self.assertEqual(sheet.count("class=label"), 2)
+
+    def test_platform_paths_honour_overrides(self):
+        from phx.platform import paths
+        base = Path(self.tmp.name)
+        self.assertEqual(paths.app_dir(False, base), base)
+        old = {k: os.environ.pop(k, None) for k in ("PHOEBIX_DB_PATH", "PHOEBIX_BACKUP_DIR")}
+        self.addCleanup(lambda: [os.environ.__setitem__(k, v) for k, v in old.items() if v is not None])
+        self.assertEqual(paths.database_path(base), base / "data" / "phoebix_desktop.sqlite3")
+        os.environ["PHOEBIX_BACKUP_DIR"] = str(base / "bk")
+        self.assertEqual(paths.backup_dir(base), base / "bk")
+        del os.environ["PHOEBIX_BACKUP_DIR"]
+
+    def test_android_install_id_is_stable_per_storage_folder(self):
+        from phx.platform import device
+        first = device._install_id(self.tmp.name)
+        self.assertEqual(first, device._install_id(self.tmp.name))
+        self.assertEqual(len(first), 32)
+
+    def test_open_path_uses_registered_opener(self):
+        from phx.platform import files
+        opened = []
+        files.set_opener(opened.append)
+        self.addCleanup(files.set_opener, None)
+        self.assertTrue(files.open_path("x.pdf"))
+        self.assertEqual(opened, ["x.pdf"])
+
 
 if __name__ == "__main__":
     unittest.main()

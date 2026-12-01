@@ -582,6 +582,37 @@ class AttachmentRepo:
                                                 (owner_type,))}
 
 
+class DeviceRepo:
+    """Mobile devices paired with this PC's hub. Only a hash of each device's token is stored."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    @staticmethod
+    def _dict(row):
+        return {"id": row["id"], "name": row["name"], "createdAt": row["created_at"], "lastSeen": row["last_seen"],
+                "revokedAt": row["revoked_at"]} if row else None
+
+    def add(self, name, token_hash, created_at):
+        cursor = self.conn.execute("INSERT INTO devices (name,token_hash,created_at) VALUES (?,?,?)",
+                                   (name, token_hash, created_at))
+        return cursor.lastrowid
+
+    def active_by_token_hash(self, token_hash):
+        return self._dict(self.conn.execute("SELECT * FROM devices WHERE token_hash=? AND revoked_at IS NULL",
+                                            (token_hash,)).fetchone())
+
+    def all(self):
+        return [self._dict(r) for r in self.conn.execute("SELECT * FROM devices ORDER BY revoked_at IS NOT NULL, id DESC")]
+
+    def touch(self, device_id, seen_at):
+        self.conn.execute("UPDATE devices SET last_seen=? WHERE id=?", (seen_at, device_id))
+
+    def revoke(self, device_id, revoked_at):
+        return self.conn.execute("UPDATE devices SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
+                                 (revoked_at, device_id)).rowcount
+
+
 class Repositories:
     """Repositories bound to one connection, i.e. one unit of work."""
 
@@ -593,6 +624,7 @@ class Repositories:
         self.purchases, self.purchase_returns = PurchaseRepo(conn), PurchaseReturnRepo(conn)
         self.sale_returns, self.ledger = SaleReturnRepo(conn), LedgerRepo(conn)
         self.shifts, self.attachments = ShiftRepo(conn), AttachmentRepo(conn)
+        self.devices = DeviceRepo(conn)
 
 
 class Database:

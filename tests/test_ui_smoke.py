@@ -1,5 +1,6 @@
 import tempfile
 import tkinter as tk
+import tkinter.ttk  # noqa: F401 - tk.ttk in tests
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,36 @@ class UiSmokeTests(unittest.TestCase):
         scroller.canvas.yview_moveto(1.0)
         self.app.update()
         self.assertGreater(scroller.canvas.yview()[0], 0)
+
+    def test_settings_pairs_a_phone(self):
+        import socket
+        from phx.client.remote import HubConnection
+        from phx.hub.server import HubController
+        from phx.ui.page_settings import PairingDialog
+
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        self.sign_in("admin", "admin123")
+        self.services.devices.save_hub_settings({"enabled": True, "port": port})
+        self.services.hub = HubController(self.services, Path(self.tmp.name) / "hub")
+        self.addCleanup(self.services.hub.stop)
+        self.services.hub.announce = False
+        self.assertTrue(self.services.hub.apply()["running"])
+        self.app.navigate("settings")
+        self.app.update()
+        page = self.app._pages["settings"]
+        page.pair_device()
+        self.app.update()
+        dialog = next(w for w in self.app.winfo_children() + page.winfo_children() if isinstance(w, PairingDialog))
+        link = next(w for w in dialog.winfo_children() if isinstance(w, tk.ttk.Entry)).get()
+        conn, code = HubConnection.from_pairing_link(link)
+        conn.host, conn.discover = "127.0.0.1", False
+        conn.pair(code, "Test phone")
+        dialog.poll()
+        self.app.update()
+        self.assertTrue(dialog.paired)
+        self.assertEqual(page.device_table.tree.set(page.device_table.tree.get_children()[0], "name"), "Test phone")
 
     def test_pos_checkout_flow(self):
         self.sign_in("cashier", "cashier123")

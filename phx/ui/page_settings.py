@@ -2,10 +2,11 @@ import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+from ..platform.files import open_path
 from ..services import lookups
 from . import theme
-from .theme import card
-from .widgets import Page, ScrollFrame, guarded
+from .theme import DataTable, card
+from .widgets import Modal, Page, ScrollFrame, guarded
 
 STORE_FIELDS = [("name", "Store name"), ("branch", "Branch"), ("address", "Address"), ("city", "City"),
                 ("state", "State"), ("pincode", "PIN code"), ("phone", "Phone"), ("gstin", "GSTIN"),
@@ -33,6 +34,9 @@ class SettingsPage(Page):
         self.licence_text = None
         if self.svc.license:
             self.licence_panel(body)
+        self.devices_box = None
+        if self.svc.hub:
+            self.devices_panel(body)
 
     # ---- licence ---------------------------------------------------------
     def licence_panel(self, parent):
@@ -84,6 +88,94 @@ class SettingsPage(Page):
             messagebox.showinfo("Phoebix", "This computer has been deactivated. Phoebix will now close.",
                                 parent=self.winfo_toplevel())
             self.app.on_close()
+
+    # ---- mobile devices (LAN hub) ----------------------------------------
+    def devices_panel(self, parent):
+        box = self.devices_box = card(parent)
+        box.grid(row=3, column=0, columnspan=2, sticky="new", pady=(12, 0))
+        box.columnconfigure(0, weight=1)
+        ttk.Label(box, text="Phones & tablets", style="CardH2.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(box, text="Let the Phoebix Android app work on this shop's data over the shop Wi-Fi. This PC stays "
+                            "the master copy: bills made on a phone appear here at once. Keep Phoebix open on this PC "
+                            "while phones are in use.", style="CardMuted.TLabel", wraplength=760,
+                  justify="left").grid(row=1, column=0, sticky="w", pady=(2, 6))
+        row = ttk.Frame(box, style="Card.TFrame")
+        row.grid(row=2, column=0, sticky="w")
+        self.hub_enabled = tk.BooleanVar(value=False)
+        self.hub_port = tk.StringVar()
+        ttk.Checkbutton(row, text="Allow phones and tablets", variable=self.hub_enabled).pack(side="left")
+        ttk.Label(row, text="Port", style="Card.TLabel").pack(side="left", padx=(16, 6))
+        ttk.Entry(row, textvariable=self.hub_port, width=7).pack(side="left")
+        ttk.Button(row, text="Save", command=self.save_hub).pack(side="left", padx=(10, 0))
+        self.hub_status = ttk.Label(box, text="", style="Card.TLabel", wraplength=760, justify="left")
+        self.hub_status.grid(row=3, column=0, sticky="w", pady=(6, 6))
+        self.device_table = DataTable(box, [("name", "Device", 220, "w"), ("paired", "Paired", 140, "w"),
+                                            ("seen", "Last used", 140, "w"), ("state", "Status", 100, "w")], height=4)
+        self.device_table.grid(row=4, column=0, sticky="ew")
+        buttons = ttk.Frame(box, style="Card.TFrame")
+        buttons.grid(row=5, column=0, sticky="e", pady=(10, 0))
+        ttk.Button(buttons, text="Remove device", command=self.remove_device).pack(side="left", padx=(0, 6))
+        ttk.Button(buttons, text="Pair a phone or tablet…", style="Primary.TButton",
+                   command=self.pair_device).pack(side="left")
+
+    def refresh_devices(self):
+        if not self.devices_box:
+            return
+        settings = self.svc.devices.hub_settings()
+        self.hub_enabled.set(settings["enabled"])
+        self.hub_port.set(str(settings["port"]))
+        status = self.svc.hub.status()
+        if status["running"]:
+            text = (f"✔ Ready for phones at {status['address']}:{status['port']}. If Windows asks, allow Phoebix "
+                    f"on private networks.")
+        elif status["error"]:
+            text = "✖ " + status["error"]
+        else:
+            text = "Off. Phones and tablets cannot connect."
+        self.hub_status.configure(text=text)
+
+        def stamp(value):
+            return (value or "—")[:16].replace("T", " ")
+
+        self.device_table.set_rows([
+            (str(d["id"]), (d["name"], stamp(d["createdAt"]), stamp(d["lastSeen"]),
+                            "Removed" if d["revokedAt"] else "Active"), "muted" if d["revokedAt"] else None)
+            for d in self.svc.devices.list()])
+
+    def save_hub(self):
+        ok, _ = guarded(self, lambda: self.svc.devices.save_hub_settings(
+            {"enabled": self.hub_enabled.get(), "port": self.hub_port.get()}))
+        if ok:
+            status = self.svc.hub.apply()
+            self.app.toast("Phones & tablets are on." if status["running"] else
+                           status["error"] or "Phones & tablets are off.")
+            self.refresh_devices()
+
+    def remove_device(self):
+        selected = self.device_table.selected()
+        if not selected:
+            self.app.toast("Select a device first.")
+            return
+        if not messagebox.askyesno("Remove device", "Remove this device? It stops working at once and must be "
+                                   "paired again to use Phoebix.", parent=self.winfo_toplevel()):
+            return
+        ok, _ = guarded(self, lambda: self.svc.devices.revoke(int(selected)))
+        if ok:
+            self.svc.hub.forget_device(int(selected))
+            self.refresh_devices()
+
+    def pair_device(self):
+        if not self.svc.hub.status()["running"]:
+            self.app.toast("Tick 'Allow phones and tablets' and Save first.")
+            return
+        ok, pairing = guarded(self, self.svc.devices.start_pairing)
+        if ok:
+            PairingDialog(self, pairing, self.svc.hub.pairing_link(pairing["code"]), self.on_paired)
+
+    def on_paired(self, paired):
+        self.refresh_devices()
+        if paired:
+            self.app.toast("Device paired.")
 
     # ---- backup & restore ----------------------------------------------
     def backup_panel(self, parent):
@@ -169,8 +261,8 @@ class SettingsPage(Page):
 
     def open_backup_folder(self):
         folder = self.svc.backup.settings()["effectiveLocalDir"]
-        if os.path.isdir(folder) and hasattr(os, "startfile"):
-            os.startfile(folder)  # noqa: S606 - opens Explorer on a local folder
+        if os.path.isdir(folder):
+            open_path(folder)
         else:
             self.app.toast("No backups have been saved yet.")
 
@@ -229,6 +321,7 @@ class SettingsPage(Page):
                 self.bank_vars[key].set(value)
         self.refresh_backup()
         self.refresh_licence()
+        self.refresh_devices()
         self.bank_note.configure(text="Shown on invoices as 'Pay to'.")
 
     def save_store(self):
@@ -241,3 +334,65 @@ class SettingsPage(Page):
         if ok:
             self.app.toast("Bank details saved.")
             self.refresh()
+
+
+class PairingDialog(Modal):
+    """Shows the one-time pairing QR code and closes by itself once a device has used it."""
+
+    def __init__(self, page, pairing, link, on_done):
+        super().__init__(page, "Pair a phone or tablet")
+        self.page, self.on_done, self.paired, self.closed = page, on_done, False, False
+        self.known = {d["id"] for d in page.svc.devices.list()}
+        ttk.Label(self, text="Pair a phone or tablet", style="CardH2.TLabel").pack(anchor="w")
+        ttk.Label(self, text="1. Connect the phone to this shop's Wi-Fi.\n2. Open the Phoebix app and tap "
+                             "'Pair with PC'.\n3. Scan this code.", style="Card.TLabel",
+                  justify="left").pack(anchor="w", pady=(6, 10))
+        self.image = qr_image(link)
+        if self.image:
+            ttk.Label(self, image=self.image, style="Card.TLabel").pack(pady=(0, 8))
+        else:
+            ttk.Label(self, text="Install the 'segno' package to show a QR code. Meanwhile, paste this into the app:",
+                      style="CardMuted.TLabel", wraplength=420).pack(anchor="w")
+        link_box = ttk.Entry(self, width=60)
+        link_box.insert(0, link)
+        link_box.configure(state="readonly")
+        link_box.pack(fill="x")
+        ttk.Label(self, text=f"The code works once, until {pairing['expiresAt'][11:16]}.",
+                  style="CardMuted.TLabel").pack(anchor="w", pady=(6, 10))
+        ttk.Button(self, text="Close", command=self.close).pack(anchor="e")
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        self.bind("<Escape>", lambda _e: self.close())
+        self.show()
+        self._timer = self.after(2000, self.poll)
+
+    def poll(self):
+        if self.closed:
+            return
+        if {d["id"] for d in self.page.svc.devices.list()} - self.known:
+            self.paired = True
+            self.close()
+            return
+        self._timer = self.after(2000, self.poll)
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        self.after_cancel(self._timer)
+        if not self.paired:
+            guarded(self.page, self.page.svc.devices.cancel_pairing)
+        self.destroy()
+        self.on_done(self.paired)
+
+
+def qr_image(text, scale=6):
+    """A Tk image of a QR code for text, or None when segno is not installed."""
+    try:
+        import segno
+    except ImportError:
+        return None
+    import base64
+    import io
+    buffer = io.BytesIO()
+    segno.make(text, error="m").save(buffer, kind="png", scale=scale, border=2)
+    return tk.PhotoImage(data=base64.b64encode(buffer.getvalue()))

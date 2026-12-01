@@ -98,18 +98,27 @@ def bill_date(session, request):
     return wrap(lambda: rules.validate_bill_date(wanted))
 
 
-def read_attachment(path):
-    """(filename, bytes) of a prescription file, checked for type and size."""
-    if not path:
+def read_attachment(source):
+    """(filename, bytes) of a prescription, checked for type and size.
+
+    source is a file path on this computer (desktop), or {"name": ..., "data": bytes} sent by a mobile device."""
+    if not source:
         return None
-    path = Path(path)
-    if not path.is_file():
-        raise ServiceError(f"Prescription file not found: {path}")
-    if path.suffix.lower() not in ATTACHMENT_TYPES:
+    if isinstance(source, dict):
+        name, data = Path(str(source.get("name") or "")).name, source.get("data")
+        if not isinstance(data, (bytes, bytearray)):
+            raise ServiceError("The prescription file could not be read.")
+        size = len(data)
+    else:
+        path = Path(source)
+        if not path.is_file():
+            raise ServiceError(f"Prescription file not found: {path}")
+        name, data, size = path.name, None, path.stat().st_size
+    if Path(name).suffix.lower() not in ATTACHMENT_TYPES:
         raise ServiceError("Attach a prescription image (JPG, PNG…) or PDF.")
-    if path.stat().st_size > MAX_ATTACHMENT_BYTES:
+    if size > MAX_ATTACHMENT_BYTES:
         raise ServiceError("Prescription file is larger than 10 MB; scan it at a lower resolution.")
-    return path.name, path.read_bytes()
+    return name, bytes(data) if data is not None else path.read_bytes()
 
 
 def record_sale(repos, draft, payment, status, sold_by, extra=None, on=None, attachment=None):

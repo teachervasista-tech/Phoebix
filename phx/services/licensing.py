@@ -66,28 +66,10 @@ def _parse_time(value):
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
 
 
-def machine_fingerprint():
-    """Stable per-Windows-install ID, hashed so the raw machine GUID never leaves the PC."""
-    raw = ""
-    if os.name == "nt":
-        try:
-            import winreg
-            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography", 0,
-                                winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
-                raw = winreg.QueryValueEx(key, "MachineGuid")[0]
-        except OSError:
-            raw = ""
-    if not raw:
-        for path in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
-            try:
-                raw = Path(path).read_text().strip()
-                break
-            except OSError:
-                continue
-    if not raw:
-        import uuid
-        raw = f"{uuid.getnode():012x}-{platform.node()}"
-    return hmac.new(APP_SALT, raw.encode(), hashlib.sha256).hexdigest()
+def machine_fingerprint(storage_dir=None):
+    """Stable per-device ID, hashed so the raw machine GUID / install ID never leaves the device."""
+    from ..platform.device import raw_device_id
+    return hmac.new(APP_SALT, raw_device_id(storage_dir).encode(), hashlib.sha256).hexdigest()
 
 
 def urllib_transport(method, url, headers, body=None, timeout=license_config.HTTP_TIMEOUT):
@@ -187,7 +169,7 @@ class LicenseService:
                  clock=None, ttl=None):
         self.folder = Path(folder)
         self.transport = transport or urllib_transport
-        self.fingerprint = fingerprint or machine_fingerprint()
+        self.fingerprint = fingerprint or machine_fingerprint(self.folder)
         self.account_id = account_id if account_id is not None else license_config.ACCOUNT_ID.strip()
         self.public_key_hex = public_key_hex if public_key_hex is not None else license_config.PUBLIC_KEY_HEX.strip()
         self.clock = clock or _now

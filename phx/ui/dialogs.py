@@ -2,9 +2,9 @@
 import os
 import tempfile
 import tkinter as tk
-import webbrowser
 from tkinter import ttk
 
+from ..platform.files import open_path
 from ..services import lookups
 from ..services.core import ServiceError
 from . import theme
@@ -35,10 +35,7 @@ def open_attachment(widget, svc, attachment_id):
     handle, path = tempfile.mkstemp(suffix=suffix, prefix="phoebix-rx-")
     with os.fdopen(handle, "wb") as stream:
         stream.write(content)
-    if hasattr(os, "startfile"):
-        os.startfile(path)  # noqa: S606 - opens the prescription in the default viewer
-    else:
-        webbrowser.open(f"file:///{path}")
+    open_path(path)
 
 
 class ShortcutsDialog(Modal):
