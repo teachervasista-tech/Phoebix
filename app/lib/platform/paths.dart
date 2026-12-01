@@ -29,5 +29,7 @@ Future<String> databasePath() async {
   if (override != null && override.isNotEmpty) return override;
   final data = Directory('${(await appDir()).path}${Platform.pathSeparator}data');
   await data.create(recursive: true);
-  return '${data.path}${Platform.pathSeparator}phoebix.sqlite3';
+  // Its own name: data\phoebix.sqlite3 and data\phoebix_desktop.sqlite3 are earlier Phoebix apps' databases,
+  // which this app does not open (they are left as they are).
+  return '${data.path}${Platform.pathSeparator}shop.sqlite3';
 }

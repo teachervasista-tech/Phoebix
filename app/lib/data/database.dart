@@ -24,6 +24,7 @@ class DataError implements Exception {
 
 class Database {
   Database._(this._db, this.path) {
+    _refuseForeign();
     _db.execute('PRAGMA foreign_keys=ON');
     if (path != ':memory:') _db.execute('PRAGMA journal_mode=WAL');
     _db.execute('PRAGMA busy_timeout=15000');
@@ -40,6 +41,10 @@ class Database {
   static Database _guarded(sql.Database connection, String path) {
     try {
       return Database._(connection, path);
+    } on sql.SqliteException catch (error) {
+      connection.close();
+      // Its own text includes the whole failing statement; the message is what the user can act on.
+      throw DataError('The database could not be opened: ${error.message}');
     } catch (_) {
       connection.close();
       rethrow;
@@ -49,6 +54,16 @@ class Database {
   final sql.Database _db;
   final String path;
   int _depth = 0;
+
+  /// Before changing anything (even the journal mode): a file with tables but no version belongs to an earlier
+  /// Phoebix (the Python app), whose data this version does not convert. A new database has no tables yet.
+  void _refuseForeign() {
+    final version = _db.select('PRAGMA user_version').first.columnAt(0) as int;
+    if (version == 0 && _db.select("SELECT 1 FROM sqlite_master WHERE type='table' LIMIT 1").isNotEmpty) {
+      throw const DataError('This database file was made by an earlier version of Phoebix and cannot be opened '
+          'by Phoebix 2. It has not been changed.');
+    }
+  }
 
   void _migrate() {
     final version = _db.select('PRAGMA user_version').first.columnAt(0) as int;
@@ -120,6 +135,10 @@ class Database {
         throw const DataError('This file is not a Phoebix database backup.');
       }
       final version = file.select('PRAGMA user_version').first.columnAt(0) as int;
+      if (version == 0) {
+        throw const DataError('This backup was made by an earlier version of Phoebix and cannot be restored by '
+            'Phoebix 2.');
+      }
       if (version > schemaVersion) {
         throw DataError('This backup was made by a newer Phoebix (version $version). Update Phoebix to restore it.');
       }
