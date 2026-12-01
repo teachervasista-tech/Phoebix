@@ -18,49 +18,82 @@ Json _j(Object? value) => value is Map ? value.cast<String, Object?>() : <String
 List<Json> _js(Object? value) => value is List ? [for (final v in value) _j(v)] : const [];
 List<Object?> _list(Object? value) => value is List ? value : const [];
 Map<String, int> _reserved(Object? value) => {for (final e in _j(value).entries) e.key: (e.value! as num).toInt()};
-BillDiscount? _discount(String kind, Object? amount) => BillDiscount.fromJson(kind, amount);
+
+// Python's dicts hold rupees and percentages; Dart records hold paise and basis points. These bridge the two
+// by field name, for arguments that are records and for results that are records.
+const _moneyKeys = {'price', 'mrp', 'rate', 'purchaseRate', 'spent', 'lineDiscount', 'subtotal', 'discount',
+    'taxable', 'tax', 'gross', 'total', 'amount', 'cgst', 'sgst', 'igst', 'cashDiscount', 'extraDiscount',
+    'creditNote', 'openingBalance', 'creditUsed'};
+const _percentKeys = {'disc', 'maxDiscount', 'cashDiscountPct'};
+
+Object? toRecord(Object? value) {
+  if (value is List) return [for (final v in value) toRecord(v)];
+  if (value is! Map) return value;
+  return {
+    for (final e in value.entries)
+      e.key as String: e.value is num && _moneyKeys.contains(e.key)
+          ? paiseFromRupees(e.value)
+          : e.value is num && _percentKeys.contains(e.key)
+              ? basisPoints(e.value)
+              : toRecord(e.value),
+  };
+}
+
+Object? toPython(Object? value) {
+  if (value is List) return [for (final v in value) toPython(v)];
+  if (value is! Map) return value;
+  return {
+    for (final e in value.entries)
+      e.key as String: e.value is int && (_moneyKeys.contains(e.key) || _percentKeys.contains(e.key))
+          ? (e.value! as int) / 100
+          : toPython(e.value),
+  };
+}
+
+Json _r(Object? value) => _j(toRecord(value));
+List<Json> _rs(Object? value) => _js(toRecord(value));
 
 Future<Object?> run(String fn, List<Object?> a) async {
   switch (fn) {
     case 'rules.cart_totals':
-      final offer = a[3] == null ? null : _discount(_j(a[3]).str('type'), _j(a[3])['discount']);
-      final manual = a[4] == null ? null : _discount(_list(a[4])[0]! as String, _list(a[4])[1]);
-      return cartTotals([for (final l in _js(a[0])) CartLine.fromJson(l)], LoyaltyRules.fromJson(_j(a[1])),
-          customer: a[2] == null ? null : Customer.fromJson(_j(a[2])), offer: offer, manual: manual,
-          redeemInput: (a[5]! as num).toInt()).toJson();
+      final offer = a[3] == null ? null : BillDiscount.typed(_j(a[3]).str('type'), _j(a[3])['discount']);
+      final manual = a[4] == null ? null : BillDiscount.typed(_list(a[4])[0]! as String, _list(a[4])[1]);
+      return toPython(cartTotals([for (final l in _rs(a[0])) CartLine.fromJson(l)], LoyaltyRules.fromJson(_j(a[1])),
+          customer: a[2] == null ? null : Customer.fromJson(_r(a[2])), offer: offer, manual: manual,
+          redeemInput: (a[5]! as num).toInt()).toJson());
     case 'rules.points_earned':
-      return pointsEarned(CartTotals.fromJson(_j(a[0])), LoyaltyRules.fromJson(_j(a[1])),
-          a[2] == null ? null : Customer.fromJson(_j(a[2])));
+      return pointsEarned(CartTotals.fromJson(_r(a[0])), LoyaltyRules.fromJson(_j(a[1])),
+          a[2] == null ? null : Customer.fromJson(_r(a[2])));
     case 'rules.invoice_lines':
-      return [
-        for (final l in invoiceLines([for (final l in _js(a[0])) CartLine.fromJson(l)], CartTotals.fromJson(_j(a[1])),
+      return toPython([
+        for (final l in invoiceLines([for (final l in _rs(a[0])) CartLine.fromJson(l)], CartTotals.fromJson(_r(a[1])),
             intra: a[2]! as bool))
           l.toJson(),
-      ];
+      ]);
     case 'rules.tier_for':
       return tierFor(paiseFromRupees(a[0]));
     case 'rules.is_intra_state':
-      return isIntraState(StoreProfile.fromJson(_j(a[0])), a[1] == null ? null : Customer.fromJson(_j(a[1])));
+      return isIntraState(StoreProfile.fromJson(_j(a[0])), a[1] == null ? null : Customer.fromJson(_r(a[1])));
     case 'rules.format_stock':
       return formatStock(a[0]! as int, a[1]! as int);
     case 'rules.unit_price':
-      return rupees(unitPrice(Product.fromJson(_j(a[0])), a[1]! as String));
+      return rupees(unitPrice(Product.fromJson(_r(a[0])), a[1]! as String));
     case 'rules.base_qty':
-      return baseQty(Product.fromJson(_j(a[0])), a[1]! as String, a[2]! as int);
+      return baseQty(Product.fromJson(_r(a[0])), a[1]! as String, a[2]! as int);
     case 'rules.unit_label':
       return unitLabel(a[0]! as String, a[1]! as int);
     case 'rules.parse_units_per_pack':
       return parseUnitsPerPack(a[0]);
     case 'rules.allocate':
-      final plan = allocate(Product.fromJson(_j(a[0])), _reserved(a[1]), a[2]! as String, a[3]! as int,
+      final plan = allocate(Product.fromJson(_r(a[0])), _reserved(a[1]), a[2]! as String, a[3]! as int,
           on: a[4]! as String);
-      return plan == null ? null : [for (final (batch, qty) in plan) [batch.toJson(), qty]];
+      return plan == null ? null : toPython([for (final (batch, qty) in plan) [batch.toJson(), qty]]);
     case 'rules.free_units':
-      final (units, packs) = freeUnits(Product.fromJson(_j(a[0])), _reserved(a[1]), on: a[2]! as String);
+      final (units, packs) = freeUnits(Product.fromJson(_r(a[0])), _reserved(a[1]), on: a[2]! as String);
       return [units, packs];
     case 'rules.available_batch':
-      return availableBatch(Product.fromJson(_j(a[0])), _reserved(a[1]), on: a[2]! as String, need: a[3]! as int)
-          ?.toJson();
+      return toPython(availableBatch(Product.fromJson(_r(a[0])), _reserved(a[1]), on: a[2]! as String,
+          need: a[3]! as int)?.toJson());
     case 'rules.is_low_stock':
       final j = _j(a[0]);
       return isLowStock(Product(reorder: j.integer('reorder'), unitsPerPack: j.integer('unitsPerPack', 1),
@@ -76,25 +109,26 @@ Future<Object?> run(String fn, List<Object?> a) async {
     case 'trade.ean13_check':
       return ean13Check(a[0]! as String);
     case 'rules.validate_customer':
-      return validateCustomer(_j(a[0]), existingPhones: _list(a[1]).cast<String>()).toJson();
+      return toPython(validateCustomer(_j(a[0]), existingPhones: _list(a[1]).cast<String>()).toJson());
     case 'rules.validate_prices':
       final (price, mrp) = validatePrices(a[0], a[1]);
       return [rupees(price), rupees(mrp)];
     case 'rules.validate_product':
-      return validateProduct(_j(a[0])).toJson();
+      return toPython(validateProduct(_j(a[0])).toJson());
     case 'rules.validate_receive':
       final (batch, total) = validateReceive(a[0], a[1], a[2], _js(a[3]), unitsPerPack: a[4]! as int, loose: a[5]);
       return [batch, total];
     case 'rules.validate_rules':
       return validateRules(_j(a[0])).toJson();
     case 'rules.validate_offer':
-      return validateOffer(a[0], a[1], a[2], a[3]).toJson();
+      final offer = validateOffer(a[0], a[1], a[2], a[3]);
+      return [offer.name, offer.discount.value / 100, offer.discount.kind, offer.end];
     case 'rules.validate_store':
       return validateStore(_j(a[0])).toJson();
     case 'rules.validate_bank':
       return validateBank(_j(a[0])).toJson();
     case 'rules.validate_line_discount':
-      return percent(validateLineDiscount(a[0], basisPoints(a[1]), a[2]! as String));
+      return validateLineDiscount(a[0], basisPoints(a[1]), a[2]! as String) / 100;
     case 'rules.validate_bill_date':
       return validateBillDate(a[0], on: a[1]! as String);
     case 'rules.validate_password':
@@ -106,26 +140,27 @@ Future<Object?> run(String fn, List<Object?> a) async {
     case 'rules.is_near_expiry':
       return isNearExpiry(a[0]! as String, on: a[1]! as String);
     case 'trade.validate_purchase_line':
-      return validatePurchaseLine(_j(a[0]), _j(a[1]), on: a[2]! as String).toJson();
+      return toPython(validatePurchaseLine(_j(a[0]), _r(a[1]), on: a[2]! as String).toJson());
     case 'trade.purchase_totals':
-      return purchaseTotals(_js(a[0]), cashDiscountPct: a[1], extraDiscount: a[2], creditNote: a[3]).toJson();
+      return toPython(purchaseTotals([for (final l in _rs(a[0])) PurchaseLine.fromJson(l)], cashDiscountPct: a[1],
+          extraDiscount: a[2], creditNote: a[3]).toJson());
     case 'trade.landed_rate':
-      final j = _j(a[0]);
-      return landedRate(j.integer('qty'), j.integer('free'), j.paise('taxable'));
+      final j = _r(a[0]);
+      return rupees(landedRate(j.integer('qty'), j.integer('free'), j.money('taxable')));
     case 'trade.return_value':
       final (taxable, tax) = returnValue(a[0]! as int, a[1]! as int, paiseFromRupees(a[2]), a[3]! as int);
       return [rupees(taxable), rupees(tax)];
     case 'trade.distributor_balance':
-      return rupees(distributorBalance(paiseFromRupees(a[0]), _js(a[1]), _js(a[2])));
+      return rupees(distributorBalance(paiseFromRupees(a[0]), _rs(a[1]), _rs(a[2])));
     case 'trade.credit_note_balance':
-      return rupees(creditNoteBalance(_js(a[0]), _js(a[1])));
+      return rupees(creditNoteBalance(_rs(a[0]), _rs(a[1])));
     case 'trade.customer_balance':
-      return rupees(customerBalance(_js(a[0]), _js(a[1]), _js(a[2])));
+      return rupees(customerBalance(_rs(a[0]), _rs(a[1]), _rs(a[2])));
     case 'trade.validate_payment':
       final (amount, mode, note) = validatePayment(a[0], a[1], a[2]);
       return [rupees(amount), mode, note];
     case 'trade.validate_distributor':
-      return validateDistributor(_j(a[0]), existingNames: _list(a[1]).cast<String>()).toJson();
+      return toPython(validateDistributor(_j(a[0]), existingNames: _list(a[1]).cast<String>()).toJson());
     case 'trade.validate_doctor':
       return validateDoctor(_j(a[0])).toJson();
     case 'trade.parse_expiry':
@@ -189,7 +224,7 @@ void main() {
   for (final entry in byFn.entries) {
     test(entry.key, () async {
       final problems = <String>[];
-      final tolerance = const {'trade.calculate', 'trade.landed_rate'}.contains(entry.key) ? 0.0001 : 0.01;
+      final tolerance = entry.key == 'trade.calculate' ? 0.0001 : 0.01;
       for (final (index, c) in entry.value) {
         final args = (c['args']! as List).cast<Object?>();
         // A distributor bill's totals add up its rounded lines, and each line may round a half paisa the

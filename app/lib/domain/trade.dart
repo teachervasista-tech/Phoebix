@@ -22,7 +22,7 @@ class Distributor {
 
   factory Distributor.fromJson(Json j) => Distributor(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
       email: j.str('email'), gstin: j.str('gstin'), drugLicense: j.str('drugLicense'), address: j.str('address'),
-      state: j.str('state'), openingBalance: j.paise('openingBalance'));
+      state: j.str('state'), openingBalance: j.money('openingBalance'));
 
   final String id;
   final String name;
@@ -37,7 +37,7 @@ class Distributor {
   final int openingBalance;
 
   Json toJson() => {if (id.isNotEmpty) 'id': id, 'name': name, 'phone': phone, 'email': email, 'gstin': gstin,
-      'drugLicense': drugLicense, 'address': address, 'state': state, 'openingBalance': rupees(openingBalance)};
+      'drugLicense': drugLicense, 'address': address, 'state': state, 'openingBalance': openingBalance};
 }
 
 Distributor validateDistributor(Json data, {Iterable<String> existingNames = const []}) {
@@ -120,7 +120,7 @@ class PurchaseLine {
 
   factory PurchaseLine.fromJson(Json j) => PurchaseLine(productId: j.str('productId'), name: j.str('name'),
       batch: j.str('batch'), expiry: j.str('expiry'), qty: j.integer('qty'), free: j.integer('free'),
-      rate: j.paise('rate'), mrp: j.paise('mrp'), price: j.paise('price'), disc: j.bp('disc'), gst: j.integer('gst'),
+      rate: j.money('rate'), mrp: j.money('mrp'), price: j.money('price'), disc: j.bp('disc'), gst: j.integer('gst'),
       hsn: j.str('hsn'));
 
   final String productId;
@@ -137,7 +137,7 @@ class PurchaseLine {
   final String hsn;
 
   Json toJson() => {'productId': productId, 'name': name, 'batch': batch, 'expiry': expiry, 'qty': qty,
-      'free': free, 'rate': rupees(rate), 'mrp': rupees(mrp), 'price': rupees(price), 'disc': percent(disc),
+      'free': free, 'rate': rate, 'mrp': mrp, 'price': price, 'disc': disc,
       'gst': gst, 'hsn': hsn};
 }
 
@@ -151,8 +151,9 @@ PurchaseLine validatePurchaseLine(Json raw, Json product, {String? on}) {
   final free = _whole(raw['free'], '$name free quantity');
   if (qty + free < 1) throw RuleError('$name: quantity must be at least 1.');
   final rate = moneyInput(raw['rate'], '$name purchase rate');
-  final mrp = moneyInput(isTruthy(raw['mrp']) ? raw['mrp'] : product['mrp'], '$name MRP');
-  final price = moneyInput(isTruthy(raw['price']) ? raw['price'] : product['price'], '$name selling price');
+  // Typed values are rupees; when left blank, the product's own (paise) apply.
+  final mrp = isTruthy(raw['mrp']) ? moneyInput(raw['mrp'], '$name MRP') : product.money('mrp');
+  final price = isTruthy(raw['price']) ? moneyInput(raw['price'], '$name selling price') : product.money('price');
   if (mrp <= 0 || price <= 0) throw RuleError('$name: MRP and selling price must be greater than zero.');
   if (price > mrp) throw RuleError('$name: selling price cannot be higher than MRP.');
   if (rate > mrp) throw RuleError('$name: purchase rate is higher than MRP; check the bill.');
@@ -173,14 +174,18 @@ PurchaseLine validatePurchaseLine(Json raw, Json product, {String? on}) {
 class PurchaseLineTotals {
   const PurchaseLineTotals(this.line, {required this.taxable, required this.tax, required this.amount});
 
-  final Json line;
+  final PurchaseLine line;
 
   /// Paise.
   final int taxable;
   final int tax;
   final int amount;
 
-  Json toJson() => {...line, 'taxable': rupees(taxable), 'tax': rupees(tax), 'amount': rupees(amount)};
+  /// Cost per pack after line and cash discounts (GST excluded), counting free packs, paise: used for margins
+  /// and as the batch's purchase rate.
+  int get landed => landedRate(line.qty, line.free, taxable);
+
+  Json toJson() => {...line.toJson(), 'taxable': taxable, 'tax': tax, 'amount': amount};
 }
 
 class PurchaseTotals {
@@ -204,19 +209,21 @@ class PurchaseTotals {
   /// GST slab ('5', '12'…) -> (taxable, tax) in paise.
   final Map<String, (int, int)> byRate;
 
-  Json toJson() => {'lines': [for (final l in lines) l.toJson()], 'gross': rupees(gross),
-      'lineDiscount': rupees(lineDiscount), 'cashDiscountPct': percent(cashDiscountPct),
-      'cashDiscount': rupees(cashDiscount), 'taxable': rupees(taxable), 'tax': rupees(tax),
-      'extraDiscount': rupees(extraDiscount), 'creditNote': rupees(creditNote), 'total': rupees(total),
-      'byRate': {for (final e in byRate.entries) e.key: {'taxable': rupees(e.value.$1), 'tax': rupees(e.value.$2)}}};
+  /// The bill's totals without its lines, as stored with a purchase.
+  Json summary() => {'gross': gross, 'lineDiscount': lineDiscount, 'cashDiscountPct': cashDiscountPct,
+      'cashDiscount': cashDiscount, 'taxable': taxable, 'tax': tax, 'extraDiscount': extraDiscount,
+      'creditNote': creditNote, 'total': total,
+      'byRate': {for (final e in byRate.entries) e.key: {'taxable': e.value.$1, 'tax': e.value.$2}}};
+
+  Json toJson() => {'lines': [for (final l in lines) l.toJson()], ...summary()};
 }
 
 /// Distributor-bill maths. Per line: qty × rate less the line discount; the cash discount (%) applies to the
-/// whole bill before GST; the extra discount and any credit note (₹) come off the total. [lines] are maps with
-/// qty, rate (₹), disc (%) and gst; other keys pass through.
-PurchaseTotals purchaseTotals(List<Json> lines, {Object? cashDiscountPct = 0, Object? extraDiscount = 0,
+/// whole bill before GST; the extra discount and any credit note (₹) come off the total. The three bill-level
+/// amounts are as typed on the form (a percentage and rupees).
+PurchaseTotals purchaseTotals(List<PurchaseLine> lines, {Object? cashDiscountPct = 0, Object? extraDiscount = 0,
     Object? creditNote = 0}) {
-  final cashBp = moneyInput(cashDiscountPct, 'Cash discount');
+  final cashBp = moneyInput(cashDiscountPct, 'Cash discount'); // a percentage with 2 decimals, scaled by 100
   if (cashBp > 10000) throw const RuleError('Cash discount must be 100% or less.');
   final extra = moneyInput(extraDiscount, 'Extra discount');
   final credit = moneyInput(creditNote, 'Credit note');
@@ -225,17 +232,16 @@ PurchaseTotals purchaseTotals(List<Json> lines, {Object? cashDiscountPct = 0, Ob
   final slabs = <String, (Exact, Exact)>{};
   final computed = <PurchaseLineTotals>[];
   for (final l in lines) {
-    final amount = rupeesExact(l['rate'] ?? 0).times(100).times(l.integer('qty'));
-    final disc = rupeesExact(l['disc'] ?? 0).over(100);
-    final gst = l.integer('gst');
+    final amount = Exact.integer(l.rate).times(l.qty);
+    final disc = Exact.integer(l.disc).over(10000);
     gross += amount;
     lineDiscount += amount * disc;
     final taxable = amount * (Exact.one - disc) * (Exact.one - Exact.integer(cashBp).over(10000));
-    final tax = taxable * Exact.integer(gst).over(100);
+    final tax = taxable * Exact.integer(l.gst).over(100);
     computed.add(PurchaseLineTotals(l, taxable: taxable.roundHalfUp(), tax: tax.roundHalfUp(),
         amount: (taxable + tax).roundHalfUp()));
-    final slab = slabs['$gst'] ?? (Exact.zero, Exact.zero);
-    slabs['$gst'] = (slab.$1 + taxable, slab.$2 + tax);
+    final slab = slabs['${l.gst}'] ?? (Exact.zero, Exact.zero);
+    slabs['${l.gst}'] = (slab.$1 + taxable, slab.$2 + tax);
   }
   // As on the printed bill: the totals add up the rounded line figures.
   final taxable = computed.fold<int>(0, (sum, c) => sum + c.taxable);
@@ -248,12 +254,10 @@ PurchaseTotals purchaseTotals(List<Json> lines, {Object? cashDiscountPct = 0, Ob
       byRate: {for (final e in slabs.entries) e.key: (e.value.$1.roundHalfUp(), e.value.$2.roundHalfUp())});
 }
 
-/// Cost per pack after line and cash discounts (GST excluded), counting free packs: used for margins.
-/// [taxablePaise] is the line's taxable value. Returns rupees with 4 decimals, as margins need.
-double landedRate(int qty, int free, int taxablePaise) {
+/// Cost per pack (paise) of a bill line: its taxable value spread over paid and free packs.
+int landedRate(int qty, int free, int taxablePaise) {
   final packs = qty + free;
-  if (packs == 0) return 0;
-  return Exact.integer(taxablePaise).times(100).over(packs).roundHalfUp() / 10000; // paise*100/packs = ₹ x 10^4
+  return packs == 0 ? 0 : Exact.integer(taxablePaise).over(packs).roundHalfUp();
 }
 
 /// Credit-note value of returning [units] base units at [ratePaise] per pack: (taxable, GST) in paise.
@@ -264,25 +268,25 @@ double landedRate(int qty, int free, int taxablePaise) {
 
 /// What the shop owes a distributor (paise): opening balance + credit bills - payments made.
 int distributorBalance(int opening, List<Json> purchases, List<Json> payments) {
-  final owed = opening + purchases.where((p) => p.str('status') == 'Credit').fold<int>(0, (s, p) => s + p.paise('total'));
-  return owed - payments.fold<int>(0, (s, p) => s + p.paise('amount'));
+  final owed = opening + purchases.where((p) => p.str('status') == 'Credit').fold<int>(0, (s, p) => s + p.money('total'));
+  return owed - payments.fold<int>(0, (s, p) => s + p.money('amount'));
 }
 
 /// Unused credit from goods returned to a distributor (paise).
 int creditNoteBalance(List<Json> returns, List<Json> purchases) {
-  final used = purchases.where((p) => p.str('status') != 'Cancelled').fold<int>(0, (s, p) => s + p.paise('creditUsed'));
-  return returns.fold<int>(0, (s, r) => s + r.paise('total')) - used;
+  final used = purchases.where((p) => p.str('status') != 'Cancelled').fold<int>(0, (s, p) => s + p.money('creditUsed'));
+  return returns.fold<int>(0, (s, r) => s + r.money('total')) - used;
 }
 
 /// What a customer owes (paise): credit bills - goods returned against them - payments received.
 int customerBalance(List<Json> sales, List<Json> returns, List<Json> payments) {
   final credit = sales.where((s) => s.str('status') == 'Credit').toList();
   final creditIds = {for (final s in credit) s.str('id')};
-  var owed = credit.fold<int>(0, (s, sale) => s + sale.paise('total'));
+  var owed = credit.fold<int>(0, (s, sale) => s + sale.money('total'));
   owed -= returns
       .where((r) => creditIds.contains(r.str('saleId')) && r.str('refundMode') == 'Adjust in credit')
-      .fold<int>(0, (s, r) => s + r.paise('total'));
-  return owed - payments.fold<int>(0, (s, p) => s + p.paise('amount'));
+      .fold<int>(0, (s, r) => s + r.money('total'));
+  return owed - payments.fold<int>(0, (s, p) => s + p.money('amount'));
 }
 
 // ---- distributor bill import (CSV / Excel) ------------------------------------------

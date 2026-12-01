@@ -22,10 +22,11 @@ Future<List<int>> _derive(String password, List<int> salt, int rounds) async {
   return key.extractBytes();
 }
 
-Future<String> hashPassword(String password, {Random? random}) async {
+/// A new hash for [password]. [rounds] is lowered only by tests; verification reads it from the stored value.
+Future<String> hashPassword(String password, {Random? random, int rounds = iterations}) async {
   final source = random ?? Random.secure();
   final salt = [for (var i = 0; i < 16; i++) source.nextInt(256)];
-  return 'pbkdf2_sha256\$$iterations\$${_hex(salt)}\$${_hex(await _derive(password, salt, iterations))}';
+  return 'pbkdf2_sha256\$$rounds\$${_hex(salt)}\$${_hex(await _derive(password, salt, rounds))}';
 }
 
 /// True when [password] matches [stored]. A malformed stored value never matches.

@@ -217,16 +217,20 @@ class BillDiscount {
   const BillDiscount.percent(this.value) : isPercent = true;
   const BillDiscount.fixed(this.value) : isPercent = false;
 
-  factory BillDiscount.fromJson(String kind, Object? amount) =>
+  /// From a record: kind 'percent' with basis points, or 'fixed' with paise.
+  factory BillDiscount.of(String kind, int value) =>
+      kind == 'percent' ? BillDiscount.percent(value) : BillDiscount.fixed(value);
+
+  /// From what was typed: a percentage, or rupees.
+  factory BillDiscount.typed(String kind, Object? amount) =>
       kind == 'percent' ? BillDiscount.percent(basisPoints(amount)) : BillDiscount.fixed(paiseFromRupees(amount));
 
   final bool isPercent;
+
+  /// Basis points for a percent discount, paise for a fixed one.
   final int value;
 
   String get kind => isPercent ? 'percent' : 'fixed';
-
-  /// The number as typed: a percentage, or rupees.
-  double get amount => isPercent ? percent(value) : rupees(value);
 }
 
 class OfferInput {
@@ -236,8 +240,8 @@ class OfferInput {
   final BillDiscount discount;
   final String end;
 
-  /// [name, discount, kind, end] as the Python rule returned it.
-  List<Object?> toJson() => [name, discount.amount, discount.kind, end];
+  /// [name, discount (basis points or paise), kind, end].
+  List<Object?> toJson() => [name, discount.value, discount.kind, end];
 }
 
 OfferInput validateOffer(Object? name, Object? discount, Object? kind, Object? end) {
@@ -369,7 +373,7 @@ List<(Batch, int)>? allocate(Product product, Map<String, int> reserved, String 
 class CartLine {
   const CartLine({required this.qty, required this.price, required this.gst, this.disc = 0, this.details = const {}});
 
-  factory CartLine.fromJson(Json j) => CartLine(qty: j.integer('qty'), price: j.paise('price'),
+  factory CartLine.fromJson(Json j) => CartLine(qty: j.integer('qty'), price: j.money('price'),
       gst: j.integer('gst'), disc: j.bp('disc'), details: Map.of(j)..removeWhere((k, _) => _own.contains(k)));
 
   static const _own = {'qty', 'price', 'gst', 'disc'};
@@ -385,7 +389,7 @@ class CartLine {
   /// Amount after the line's own discount, before the bill discount and GST.
   Exact get net => gross * Exact.integer(10000 - disc).over(10000);
 
-  Json toJson() => {...details, 'qty': qty, 'price': rupees(price), 'gst': gst, 'disc': percent(disc)};
+  Json toJson() => {...details, 'qty': qty, 'price': price, 'gst': gst, 'disc': disc};
 }
 
 class CartTotals {
@@ -393,9 +397,9 @@ class CartTotals {
       required this.taxable, required this.tax, required this.gross, required this.maxRedeem, required this.redeem,
       required this.total});
 
-  factory CartTotals.fromJson(Json j) => CartTotals(lineDiscount: j.paise('lineDiscount'), subtotal: j.paise('subtotal'),
-      discount: j.paise('discount'), taxable: j.paise('taxable'), tax: j.paise('tax'), gross: j.paise('gross'),
-      maxRedeem: j.integer('maxRedeem'), redeem: j.integer('redeem'), total: j.paise('total'));
+  factory CartTotals.fromJson(Json j) => CartTotals(lineDiscount: j.money('lineDiscount'), subtotal: j.money('subtotal'),
+      discount: j.money('discount'), taxable: j.money('taxable'), tax: j.money('tax'), gross: j.money('gross'),
+      maxRedeem: j.integer('maxRedeem'), redeem: j.integer('redeem'), total: j.money('total'));
 
   /// Paise.
   final int lineDiscount;
@@ -410,9 +414,9 @@ class CartTotals {
   final int redeem;
   final int total;
 
-  Json toJson() => {'lineDiscount': rupees(lineDiscount), 'subtotal': rupees(subtotal), 'discount': rupees(discount),
-      'taxable': rupees(taxable), 'tax': rupees(tax), 'gross': rupees(gross), 'maxRedeem': maxRedeem,
-      'redeem': redeem, 'total': rupees(total)};
+  Json toJson() => {'lineDiscount': lineDiscount, 'subtotal': subtotal, 'discount': discount,
+      'taxable': taxable, 'tax': tax, 'gross': gross, 'maxRedeem': maxRedeem,
+      'redeem': redeem, 'total': total};
 }
 
 /// Totals for a bill. An offer overrides a manual bill discount. Each line's own discount comes first; the
@@ -467,8 +471,8 @@ class InvoiceLine {
   final int sgst;
   final int igst;
 
-  Json toJson() => {...line.toJson(), 'amount': rupees(amount), 'taxable': rupees(taxable), 'tax': rupees(tax),
-      'cgst': rupees(cgst), 'sgst': rupees(sgst), 'igst': rupees(igst)};
+  Json toJson() => {...line.toJson(), 'amount': amount, 'taxable': taxable, 'tax': tax,
+      'cgst': cgst, 'sgst': sgst, 'igst': igst};
 }
 
 /// GST breakup per line for the invoice, from the bill's rounded totals.

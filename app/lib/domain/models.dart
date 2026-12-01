@@ -3,14 +3,13 @@
 library;
 
 import 'json.dart';
-import 'money.dart';
 
 class Batch {
   const Batch({required this.id, required this.batch, required this.expiry, required this.stock,
       this.purchaseRate = 0, this.distributorId});
 
   factory Batch.fromJson(Json j) => Batch(id: j.str('id'), batch: j.str('batch'), expiry: j.str('expiry'),
-      stock: j.integer('stock'), purchaseRate: j.paise('purchaseRate'), distributorId: j.strOrNull('distributorId'));
+      stock: j.integer('stock'), purchaseRate: j.money('purchaseRate'), distributorId: j.strOrNull('distributorId'));
 
   final String id;
   final String batch;
@@ -24,7 +23,7 @@ class Batch {
   final String? distributorId;
 
   Json toJson() => {'id': id, 'batch': batch, 'expiry': expiry, 'stock': stock,
-      'purchaseRate': rupees(purchaseRate), 'distributorId': distributorId};
+      'purchaseRate': purchaseRate, 'distributorId': distributorId};
 }
 
 class Product {
@@ -35,7 +34,7 @@ class Product {
 
   factory Product.fromJson(Json j) => Product(id: j.str('id'), name: j.str('name'), brand: j.str('brand'),
       manufacturer: j.str('manufacturer'), composition: j.str('composition'),
-      category: j.str('category', 'Others'), hsn: j.str('hsn'), price: j.paise('price'), mrp: j.paise('mrp'),
+      category: j.str('category', 'Others'), hsn: j.str('hsn'), price: j.money('price'), mrp: j.money('mrp'),
       gst: j.integer('gst'), reorder: j.integer('reorder'), emoji: j.str('emoji'), tone: j.str('tone'),
       unitsPerPack: j.integer('unitsPerPack', 1), allowLoose: j.flag('allowLoose'), barcode: j.str('barcode'),
       minStock: j.integer('minStock'), maxStock: j.integer('maxStock'), maxDiscount: j.bp('maxDiscount', 10000),
@@ -74,10 +73,10 @@ class Product {
   int get stock => batches.fold(0, (sum, b) => sum + b.stock);
 
   Json toJson() => {'id': id, 'name': name, 'brand': brand, 'manufacturer': manufacturer,
-      'composition': composition, 'category': category, 'hsn': hsn, 'price': rupees(price), 'mrp': rupees(mrp),
+      'composition': composition, 'category': category, 'hsn': hsn, 'price': price, 'mrp': mrp,
       'gst': gst, 'reorder': reorder, 'emoji': emoji, 'tone': tone, 'unitsPerPack': unitsPerPack,
       'allowLoose': allowLoose, 'barcode': barcode, 'minStock': minStock, 'maxStock': maxStock,
-      'maxDiscount': percent(maxDiscount), 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
+      'maxDiscount': maxDiscount, 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first.batch, 'expiry': batches.isEmpty ? '' : batches.first.expiry};
 }
 
@@ -89,7 +88,7 @@ class Customer {
   factory Customer.fromJson(Json j) => Customer(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
       email: j.str('email', '—'), address: j.str('address'), state: j.str('state'), gstin: j.str('gstin'),
       drugLicense: j.str('drugLicense'), points: j.integer('points'), tier: j.str('tier', 'Member'),
-      spent: j.paise('spent'), visits: j.integer('visits'), joined: j.str('joined'), initials: j.str('initials'));
+      spent: j.money('spent'), visits: j.integer('visits'), joined: j.str('joined'), initials: j.str('initials'));
 
   final String id;
   final String name;
@@ -109,7 +108,7 @@ class Customer {
   final String initials;
 
   Json toJson() => {'id': id, 'name': name, 'phone': phone, 'email': email, 'address': address, 'state': state,
-      'gstin': gstin, 'drugLicense': drugLicense, 'points': points, 'tier': tier, 'spent': rupees(spent),
+      'gstin': gstin, 'drugLicense': drugLicense, 'points': points, 'tier': tier, 'spent': spent,
       'visits': visits, 'joined': joined, 'initials': initials};
 }
 

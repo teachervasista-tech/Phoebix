@@ -1,7 +1,6 @@
-/// Reading typed values out of JSON maps (database rows, hub messages, parity fixtures).
+/// Reading typed values out of records: database rows, hub messages and stored JSON. In a record, money is
+/// whole paise and a percentage is basis points.
 library;
-
-import 'money.dart';
 
 typedef Json = Map<String, Object?>;
 
@@ -19,7 +18,7 @@ extension JsonRead on Json {
   int integer(String key, [int fallback = 0]) {
     final value = this[key];
     if (value is int) return value;
-    if (value is num) return value.toInt();
+    if (value is num) return value.round();
     if (value is String) return int.tryParse(value.trim()) ?? fallback;
     if (value is bool) return value ? 1 : 0;
     return fallback;
@@ -32,17 +31,11 @@ extension JsonRead on Json {
     return fallback;
   }
 
-  /// A rupee amount stored in JSON, as paise.
-  int paise(String key, [int fallback = 0]) {
-    final value = this[key];
-    return value == null || value == '' ? fallback : paiseFromRupees(value);
-  }
+  /// Money in a record: whole paise.
+  int money(String key, [int fallback = 0]) => integer(key, fallback);
 
-  /// A percentage stored in JSON, as basis points.
-  int bp(String key, [int fallback = 0]) {
-    final value = this[key];
-    return value == null || value == '' ? fallback : basisPoints(value);
-  }
+  /// A percentage in a record: basis points (12.5% is 1250).
+  int bp(String key, [int fallback = 0]) => integer(key, fallback);
 
   Json obj(String key) {
     final value = this[key];
