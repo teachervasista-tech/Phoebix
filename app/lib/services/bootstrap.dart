@@ -8,8 +8,6 @@ import '../domain/text.dart';
 import 'catalog.dart';
 import 'core.dart';
 
-typedef PasswordHasher = Future<String> Function(String password);
-
 /// '@offset:30' in demo data means 30 days from [on] (today by default); other values are kept as they are.
 String resolveDate(Object? value, {String? on}) {
   final match = RegExp(r'^@offset:(-?\d+)$').firstMatch('${value ?? ''}');

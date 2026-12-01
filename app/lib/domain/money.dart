@@ -66,3 +66,12 @@ int moneyInput(Object? value, String label, {bool allowNegative = false}) {
   if (amount < 0 && !allowNegative) throw RuleError('$label cannot be negative.');
   return amount;
 }
+
+/// Paise as a form would show the rupees: '32', '32.5', '32.05'.
+String typedRupees(int paise) {
+  final whole = paise ~/ 100;
+  final fraction = (paise % 100).abs();
+  if (fraction == 0) return '$whole';
+  final cents = fraction.toString().padLeft(2, '0');
+  return '$whole.${cents.endsWith('0') ? cents[0] : cents}';
+}

@@ -18,7 +18,8 @@ const _dummyHash = r'pbkdf2_sha256$240000$d3b37f24d84b869d3d2f83c48b5cabbb$'
 Rec publicUser(Rec user) => Map.of(user)..remove('passwordHash');
 
 class AuthService {
-  AuthService(this.db, this.session, {Map<String, (int, DateTime?)>? failures, DateTime Function()? clock})
+  AuthService(this.db, this.session,
+      {Map<String, (int, DateTime?)>? failures, DateTime Function()? clock, this.hasher = hashPassword})
       : failures = failures ?? {},
         clock = clock ?? DateTime.now;
 
@@ -28,6 +29,7 @@ class AuthService {
   /// Failed attempts per username, and when a lock ends. Shared by every session on this PC.
   final Map<String, (int, DateTime?)> failures;
   final DateTime Function() clock;
+  final PasswordHasher hasher;
 
   Future<Rec> login(String? username, String? password) async {
     final key = (username ?? '').trim().toLowerCase();
@@ -60,7 +62,7 @@ class AuthService {
     if (!await verifyPassword(current ?? '', row['passwordHash']! as String)) {
       throw const AuthError('Current password is incorrect.');
     }
-    final hash = await hashPassword(next!);
+    final hash = await hasher(next!);
     final updated = db.write((r) {
       r.users.update(row['id']! as int, row['name']! as String, row['role']! as String, row['active'] == true, hash, false);
       return publicUser(r.users.get(row['id']! as int)!);
@@ -71,10 +73,11 @@ class AuthService {
 }
 
 class UserService {
-  UserService(this.db, this.session);
+  UserService(this.db, this.session, {this.hasher = hashPassword});
 
   final Database db;
   final Session session;
+  final PasswordHasher hasher;
 
   List<Rec> list() {
     session.requireAdmin();
@@ -91,7 +94,7 @@ class UserService {
     if (fullName.isEmpty) throw const ServiceError("Enter the user's full name.");
     if (role != 'admin' && role != 'staff') throw const ServiceError('Role must be admin or staff.');
     wrap(() => rules.validatePassword(password));
-    final hash = await hashPassword(password!);
+    final hash = await hasher(password!);
     return db.write((r) {
       final id = wrap(() => r.users.add(login, fullName, role!, hash, true, utcStamp()));
       return publicUser(r.users.get(id)!);
@@ -109,7 +112,7 @@ class UserService {
     String? newHash;
     if (newPassword != null && newPassword.isNotEmpty) {
       wrap(() => rules.validatePassword(newPassword));
-      newHash = await hashPassword(newPassword);
+      newHash = await hasher(newPassword);
     }
     return db.write((r) {
       final row = r.users.get(userId);

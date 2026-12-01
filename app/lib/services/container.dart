@@ -2,6 +2,7 @@
 library;
 
 import '../data/database.dart';
+import '../domain/security.dart';
 import 'accounts.dart';
 import 'billing.dart';
 import 'catalog.dart';
@@ -15,11 +16,11 @@ import 'shifts.dart';
 
 class Services {
   Services(this.db, {Session? session, this.gateway = const NoGateway(), Map<String, (int, DateTime?)>? loginFailures,
-      this.backupWarning})
+      this.backupWarning, this.hasher = hashPassword})
       : session = session ?? Session(),
         loginFailures = loginFailures ?? {} {
-    auth = AuthService(db, this.session, failures: this.loginFailures);
-    users = UserService(db, this.session);
+    auth = AuthService(db, this.session, failures: this.loginFailures, hasher: hasher);
+    users = UserService(db, this.session, hasher: hasher);
     settings = SettingsService(db, this.session);
     inventory = InventoryService(db, this.session);
     customers = CustomerService(db, this.session);
@@ -43,6 +44,9 @@ class Services {
   final Map<String, (int, DateTime?)> loginFailures;
   final String? Function()? backupWarning;
 
+  /// How new passwords are hashed (tests use fewer rounds).
+  final PasswordHasher hasher;
+
   late final AuthService auth;
   late final UserService users;
   late final SettingsService settings;
@@ -61,5 +65,5 @@ class Services {
 
   /// Another set of services over the same database with its own signed-in user (one per paired device).
   Services forSession([Session? session]) => Services(db, session: session ?? Session(), gateway: gateway,
-      loginFailures: loginFailures, backupWarning: backupWarning);
+      loginFailures: loginFailures, backupWarning: backupWarning, hasher: hasher);
 }

@@ -38,14 +38,14 @@ class FakeGateway implements PaymentGateway {
 Future<Services> demoShop({PaymentGateway? gateway}) async {
   final db = Database.memory();
   await bootstrap(db, sample: sampleData(), hasher: fastHash);
-  return Services(db, gateway: gateway ?? FakeGateway());
+  return Services(db, gateway: gateway ?? FakeGateway(), hasher: fastHash);
 }
 
 /// A new shop: sign-in accounts and default settings only.
 Future<Services> emptyShop() async {
   final db = Database.memory();
   await bootstrap(db, hasher: fastHash);
-  return Services(db);
+  return Services(db, hasher: fastHash);
 }
 
 extension SignIn on Services {

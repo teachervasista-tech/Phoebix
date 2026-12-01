@@ -9,6 +9,9 @@ import 'package:cryptography/cryptography.dart';
 
 const iterations = 240000;
 
+/// Makes a stored hash from a password (tests pass a faster one).
+typedef PasswordHasher = Future<String> Function(String password);
+
 String _hex(List<int> bytes) => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
 List<int> _unhex(String text) {

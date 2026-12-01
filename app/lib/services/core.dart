@@ -20,6 +20,11 @@ class AuthError extends ServiceError {
   const AuthError(super.message);
 }
 
+/// Nobody is signed in (or the session ended): the user has to sign in again.
+class SignInRequired extends AuthError {
+  const SignInRequired() : super('Sign in to continue.');
+}
+
 class PaymentGatewayError extends ServiceError {
   const PaymentGatewayError(super.message);
 }
@@ -32,7 +37,7 @@ class Session {
 
   Rec requireUser() {
     final current = user;
-    if (current == null) throw const AuthError('Sign in to continue.');
+    if (current == null) throw const SignInRequired();
     return current;
   }
 
