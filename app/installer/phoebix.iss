@@ -1,5 +1,5 @@
-; Phoebix installer (Inno Setup 6). Built by package_release.bat, which passes:
-;   /DAppVersion=1.1.0   /DOutDir=<release folder>
+; Phoebix installer (Inno Setup 6). Built by tool\release_windows.ps1, which passes:
+;   /DAppVersion=2.0.0   /DSourceDir=<folder with Phoebix.exe, its DLLs and data\>   /DOutDir=<release folder>
 ; Installs per user by default (no admin rights needed); an administrator can choose "all users".
 ; The pharmacy's data, backups and licence live in %LOCALAPPDATA%\Phoebix and are never removed by
 ; uninstall or upgrade.
@@ -7,12 +7,16 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+#ifndef SourceDir
+  #define SourceDir "..\build\release\stage"
+#endif
 #ifndef OutDir
-  #define OutDir "..\release"
+  #define OutDir "..\build\release"
 #endif
 
 [Setup]
-; Never change AppId: it is how Windows recognises an upgrade of the same program.
+; Never change AppId: it is how Windows recognises an upgrade of the same program (the Python 1.x
+; releases used it too, so 2.0 installs over them).
 AppId={{C77BB540-CA3D-4124-8563-553648379E95}
 AppName=Phoebix Pharmacy
 AppVersion={#AppVersion}
@@ -36,13 +40,11 @@ UninstallDisplayIcon={app}\Phoebix.exe
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName=Phoebix Pharmacy
 VersionInfoDescription=Phoebix Pharmacy setup
-; Close a running Phoebix before replacing it (Phoebix holds this mutex while open).
+; Close a running Phoebix before replacing it (Phoebix holds this mutex while open: windows/runner/main.cpp).
 AppMutex=Local\PhoebixDesktopApp
 CloseApplications=yes
 RestartApplications=no
-#ifexist "..\assets\phoebix.ico"
-SetupIconFile=..\assets\phoebix.ico
-#endif
+SetupIconFile=..\windows\runner\resources\app_icon.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -50,8 +52,12 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
+[InstallDelete]
+; The Flutter app's files are replaced as a set: drop the previous version's data folder first.
+Type: filesandordirs; Name: "{app}\data"
+
 [Files]
-Source: "..\dist\Phoebix.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "README-client.txt"; DestDir: "{app}"; DestName: "README.txt"; Flags: ignoreversion isreadme
 
 [Icons]

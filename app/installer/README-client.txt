@@ -17,7 +17,7 @@ If Windows shows "Windows protected your PC", click "More info" and then "Run an
 (If you downloaded Phoebix, check that it came from your supplier's website.)
 
 Portable copy (no installer): unzip the portable zip into a folder such as
-C:\Phoebix and double-click Phoebix.exe.
+C:\Phoebix and double-click Phoebix.exe. Keep all the files together.
 
 
 2. Activate your licence
@@ -44,15 +44,33 @@ Then open Settings and enter your pharmacy's name, address, GSTIN and drug
 licence number. These are printed on bills.
 
 Phoebix starts empty. Add your medicines by entering your distributors' bills
-in Purchases (F2) - you can import their CSV files - or one by one in
-Inventory -> Add product. Customers and doctors can be added while billing.
+in Purchases (F2) - you can import their Excel (.xlsx) or CSV files - or one by
+one in Inventory -> Add product. Customers and doctors can be added while billing.
+
+Printing: open a bill and choose Print A4 or Receipt (80 mm). Barcode labels
+print from Inventory (Print labels) and from a purchase bill.
+
+For online UPI and card payments, an administrator enters the PhonePe keys in
+Settings -> Online payments.
+
+
+4. Phones and tablets (optional)
+--------------------------------
+Install "Phoebix" from Google Play on an Android phone or tablet. It works on
+this computer's data over the shop Wi-Fi, so keep Phoebix open here.
+- On this computer: Settings -> Phones & tablets, switch on "Allow phones and
+  tablets", Save, then "Pair a phone or tablet". If Windows asks, allow
+  Phoebix on private networks.
+- On the phone: scan the code shown, give the phone a name, and sign in.
+Phones need no licence of their own. Remove a lost phone in the same place.
 
 
 Your data
 ---------
 All data (bills, stock, customers), backups and the licence are kept in:
     %LOCALAPPDATA%\Phoebix
-Phoebix backs up automatically every day and when it closes. In Settings you can
+Phoebix backs up automatically every day and when it closes. Settings -> Backups
+shows the last backup and can restore one. In Settings you can
 also choose a Google Drive or OneDrive folder for a cloud copy - recommended.
 
 Uninstalling or upgrading Phoebix never deletes this data.

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoebix privacy policy</title>
+<style>
+  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; max-width: 46rem;
+         margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.8rem; margin-bottom: .25rem; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  .muted { color: #616e7c; }
+  .fill { background: #fff3c4; padding: 0 .25rem; }
+  li { margin: .3rem 0; }
+</style>
+</head>
+<body>
+<!-- Before publishing: replace every highlighted [ ... ] with your details, and remove this comment. -->
+<h1>Phoebix privacy policy</h1>
+<p class="muted">Last updated: <span class="fill">[date]</span></p>
+
+<p>Phoebix is billing, stock and GST software for pharmacies. It has a Windows program for the shop's
+computer and an Android app for the shop's phones and tablets. This policy explains what information Phoebix
+handles, where it is kept, and what leaves the shop. It is published by <span class="fill">[legal name of the
+business or developer]</span> ("we").</p>
+
+<h2>In short</h2>
+<ul>
+  <li>The pharmacy's data (bills, stock, customers, doctors, prescriptions, staff accounts) is stored on the
+    pharmacy's own Windows computer. We do not receive it and do not run a server that stores it.</li>
+  <li>The Android app talks only to that computer, over the shop's own network, with an encrypted connection.</li>
+  <li>Phoebix has no advertising, no analytics and no tracking.</li>
+</ul>
+
+<h2>Who controls the data</h2>
+<p>The pharmacy that uses Phoebix decides what is entered and is responsible for it, including the personal
+information of its customers and staff. Phoebix is a tool the pharmacy runs on its own devices. Questions about
+the information a pharmacy holds about you should go to that pharmacy.</p>
+
+<h2>What Phoebix stores, and where</h2>
+<p>On the pharmacy's Windows computer, in the folder <code>%LOCALAPPDATA%\Phoebix</code>:</p>
+<ul>
+  <li>products, batches, purchases, distributors and stock;</li>
+  <li>bills, returns and payments, and the name of the staff member who made each one;</li>
+  <li>customers (name, phone number, and optionally email, address, GSTIN and loyalty points) and doctors;</li>
+  <li>prescription images or PDFs that staff attach to bills;</li>
+  <li>staff sign-in names, with passwords stored only as salted hashes;</li>
+  <li>settings: the store profile, bank details printed on invoices, and, if the pharmacy uses online payments,
+    its PhonePe merchant keys;</li>
+  <li>backups of all of the above, in folders the pharmacy chooses.</li>
+</ul>
+<p>On each paired Android phone or tablet the app keeps only what it needs to reach the shop computer: the
+computer's network address, the fingerprint of its security certificate, and a device token. The phone does not
+keep a copy of bills, customers or prescriptions; it shows them from the shop computer while connected.</p>
+
+<h2>What leaves the shop</h2>
+<ul>
+  <li><strong>Licence check (Windows program only).</strong> To activate and renew its licence, the Windows
+    program contacts Keygen (keygen.sh), our licensing provider. It sends the licence key, an identifier of the
+    computer made by one-way hashing its Windows machine ID, the Windows version and the computer's name. No
+    pharmacy data is sent.</li>
+  <li><strong>Online payments (only if the pharmacy turns them on).</strong> When a customer pays by UPI or card
+    through PhonePe, the shop computer sends PhonePe the amount and an order number, and receives the payment's
+    status. The customer pays on PhonePe's own pages, under PhonePe's privacy policy. Phoebix never sees card or
+    UPI details.</li>
+  <li><strong>Cloud backup (only if the pharmacy chooses it).</strong> The pharmacy can choose a folder that its
+    own Google Drive or OneDrive desktop app keeps in sync. Phoebix only copies backup files into that folder;
+    storing them online is done by that app, under the pharmacy's own account.</li>
+  <li><strong>Sharing a bill.</strong> When staff choose Share on a phone, the bill's PDF goes to the app they
+    pick (for example WhatsApp or email), as they direct.</li>
+</ul>
+
+<h2>Android permissions</h2>
+<ul>
+  <li><strong>Camera:</strong> to scan barcodes on medicine packs and the shop computer's pairing code. Camera
+    images are read on the phone to find the code; they are not saved or sent anywhere.</li>
+  <li><strong>Network access:</strong> to reach the shop computer on the shop's Wi-Fi.</li>
+</ul>
+
+<h2>Security</h2>
+<p>The phone and the shop computer talk over TLS. The phone trusts only the computer it was paired with,
+identified by its certificate's fingerprint. Each phone needs a staff sign-in, is signed out after 8 hours
+unused, and can be removed from the shop computer at any time. Staff passwords are stored as salted
+PBKDF2-SHA256 hashes. The security of the shop computer itself (Windows sign-in, disk encryption, antivirus) is
+in the pharmacy's hands.</p>
+
+<h2>Keeping and deleting data</h2>
+<p>Data stays on the shop computer until the pharmacy deletes it. Uninstalling the Windows program keeps the data
+folder so that reinstalling restores everything; deleting <code>%LOCALAPPDATA%\Phoebix</code> removes it
+completely. Uninstalling the Android app removes everything the app stored on that phone. We hold no copy, so we
+cannot recover or delete a pharmacy's data for it.</p>
+
+<h2>Children</h2>
+<p>Phoebix is a business tool for pharmacy staff and is not meant for children.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, we will update it here and change the date at the top.</p>
+
+<h2>Contact</h2>
+<p><span class="fill">[legal name]</span><br>
+<span class="fill">[postal address]</span><br>
+Email: <span class="fill">[support email address]</span></p>
+</body>
+</html>

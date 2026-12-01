@@ -12,7 +12,9 @@ import 'dart:typed_data';
 
 import '../domain/json.dart';
 
-const appVersion = '1.0.0';
+/// Phoebix's version (the same as pubspec.yaml; a test checks they agree). 2.0.0 is the Flutter app, after the
+/// Python app's 1.x releases.
+const appVersion = '2.0.0';
 const defaultHubPort = 8765;
 
 /// The hub answers discovery broadcasts on this UDP port (the phone looks for a PC that moved address).

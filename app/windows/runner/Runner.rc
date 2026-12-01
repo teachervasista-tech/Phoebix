@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Phoebix" "\0"
-            VALUE "FileDescription", "Phoebix" "\0"
+            VALUE "FileDescription", "Phoebix Pharmacy" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "phoebix" "\0"
+            VALUE "InternalName", "Phoebix" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Phoebix. All rights reserved." "\0"
-            VALUE "OriginalFilename", "phoebix.exe" "\0"
-            VALUE "ProductName", "Phoebix" "\0"
+            VALUE "OriginalFilename", "Phoebix.exe" "\0"
+            VALUE "ProductName", "Phoebix Pharmacy" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
