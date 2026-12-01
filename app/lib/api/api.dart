@@ -15,6 +15,7 @@ import '../services/bootstrap.dart';
 import '../services/container.dart';
 import '../services/core.dart';
 import 'methods.dart';
+import 'protocol.dart';
 
 /// What went wrong, in words the user can act on. [kind] lets the UI react: 'signIn' sends the user back to
 /// sign in, 'auth' is a refusal, 'unavailable' means the PC cannot be reached, 'internal' is a bug.
@@ -38,6 +39,9 @@ abstract class PhoebixApi {
   /// Run [method] ('service.method') with [args]. Throws [ApiError].
   Future<Object?> call(String method, [Json args = const {}]);
 
+  /// A phone working on the PC's data (some PC-only screens are hidden).
+  bool get isRemote => false;
+
   Future<void> close();
 }
 
@@ -59,13 +63,42 @@ extension ApiCalls on PhoebixApi {
   }
 }
 
-/// Runs one call against [services], turning every failure into an [ApiError].
-Future<Object?> dispatch(Services services, String method, Json args, {bool remote = false}) async {
+/// Starts the hub next to the services in the worker isolate (see hub/server.dart); [folder] holds its
+/// certificate.
+typedef HubFactory = HubControl Function(Services services, String folder);
+
+/// The PC's own controls over its hub (administrators, never from a phone).
+Future<Object?> _hubCall(Services services, HubControl? hub, String method, Json args) async {
+  services.session.requireAdmin();
+  switch (method) {
+    case 'hub.status':
+      return hub?.status() ?? {'running': false, 'available': false, 'error': ''};
+    case 'hub.apply':
+      return await hub?.apply() ?? {'running': false, 'available': false, 'error': ''};
+    case 'hub.pairingLink':
+      if (hub == null || hub.status()['running'] != true) throw const ServiceError('Turn on phones and tablets first.');
+      return hub.pairingLink(args.str('code'));
+  }
+  throw ApiError('Unknown request: $method', 'internal');
+}
+
+/// Runs one call against [services], turning every failure into an [ApiError]. [remote] calls come from a
+/// paired phone and may use only the methods marked remote.
+Future<Object?> dispatch(Services services, String method, Json args, {bool remote = false, HubControl? hub}) async {
   final found = methods[method];
-  if (found == null || (remote && !found.remote)) throw ApiError('Unknown request: $method', 'internal');
+  final hubCall = !remote && method.startsWith('hub.');
+  if (!hubCall && (found == null || (remote && !found.remote))) {
+    throw ApiError(remote ? 'This action is not available on phones and tablets.' : 'Unknown request: $method', 'internal');
+  }
   try {
-    if (!found.signedOut) services.session.requireUser();
-    return await found.run(services, args);
+    if (hubCall) return await _hubCall(services, hub, method, args);
+    if (!found!.signedOut) services.session.requireUser();
+    if (remote && args['prescription'] is String) {
+      throw const ServiceError('Send the prescription file itself, not a file path.');
+    }
+    final result = await found.run(services, args);
+    if (method == 'devices.revoke') hub?.forget(args.integer('deviceId'));
+    return result;
   } on SignInRequired catch (error) {
     throw ApiError(error.message, 'signIn');
   } on AuthError catch (error) {
@@ -80,14 +113,18 @@ Future<Object?> dispatch(Services services, String method, Json args, {bool remo
 }
 
 class LocalApi implements PhoebixApi {
-  LocalApi(this.services);
+  LocalApi(this.services, {this.hub});
 
   final Services services;
+  final HubControl? hub;
+
+  @override
+  bool get isRemote => false;
 
   @override
   Future<Object?> call(String method, [Json args = const {}]) async {
     try {
-      return await dispatch(services, method, args);
+      return await dispatch(services, method, args, hub: hub);
     } on ApiError {
       rethrow;
     } catch (error) {
@@ -96,7 +133,10 @@ class LocalApi implements PhoebixApi {
   }
 
   @override
-  Future<void> close() async => services.db.close();
+  Future<void> close() async {
+    await hub?.stop();
+    services.db.close();
+  }
 }
 
 /// Services in a background isolate over the database file at [path].
@@ -111,10 +151,11 @@ class IsolateApi implements PhoebixApi {
   var _closed = false;
 
   /// Opens (creating if needed) the database at [path]. [sample] seeds demo data into a new database.
-  static Future<IsolateApi> spawn(String path, {Json? sample}) async {
+  /// [hub] starts the phones-and-tablets hub next to the services, keeping its certificate in [folder].
+  static Future<IsolateApi> spawn(String path, {Json? sample, HubFactory? hub, String folder = '.'}) async {
     final replies = ReceivePort();
     final errors = ReceivePort();
-    final isolate = await Isolate.spawn(_worker, (replies.sendPort, path, sample),
+    final isolate = await Isolate.spawn(_worker, (replies.sendPort, path, sample, hub, folder),
         onError: errors.sendPort, debugName: 'phoebix-services');
     final ready = Completer<SendPort>();
     late final IsolateApi api;
@@ -155,6 +196,9 @@ class IsolateApi implements PhoebixApi {
   }
 
   @override
+  bool get isRemote => false;
+
+  @override
   Future<Object?> call(String method, [Json args = const {}]) {
     if (_closed) return Future.error(const ApiError('Phoebix is closing.', 'unavailable'));
     final id = _next++;
@@ -180,13 +224,17 @@ class IsolateApi implements PhoebixApi {
   }
 }
 
-Future<void> _worker((SendPort, String, Json?) start) async {
-  final (out, path, sample) = start;
+Future<void> _worker((SendPort, String, Json?, HubFactory?, String) start) async {
+  final (out, path, sample, startHub, folder) = start;
   final Services services;
+  HubControl? hub;
   try {
     final db = Database.open(path);
     await bootstrap(db, sample: sample);
     services = Services(db);
+    hub = startHub?.call(services, folder);
+    // A hub that cannot start (port taken) reports it in Settings; the app itself still opens.
+    await hub?.apply();
   } catch (error) {
     out.send(['failed', '$error']);
     return;
@@ -196,19 +244,20 @@ Future<void> _worker((SendPort, String, Json?) start) async {
   await for (final message in inbox) {
     final call = message as List<Object?>;
     if (call[0] == 'close') {
+      await hub?.stop();
       services.db.close();
       (call[1]! as SendPort).send(true);
       inbox.close();
       break;
     }
-    unawaited(_serve(services, out, call));
+    unawaited(_serve(services, hub, out, call));
   }
 }
 
-Future<void> _serve(Services services, SendPort out, List<Object?> call) async {
+Future<void> _serve(Services services, HubControl? hub, SendPort out, List<Object?> call) async {
   final id = call[0]! as int;
   try {
-    final result = await dispatch(services, call[1]! as String, (call[2]! as Map).cast<String, Object?>());
+    final result = await dispatch(services, call[1]! as String, (call[2]! as Map).cast<String, Object?>(), hub: hub);
     out.send([id, true, result]);
   } on ApiError catch (error) {
     out.send([id, false, error.kind, error.message]);

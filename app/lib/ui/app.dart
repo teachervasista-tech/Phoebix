@@ -10,16 +10,19 @@ import 'state.dart';
 import 'theme.dart';
 
 class PhoebixApp extends StatefulWidget {
-  const PhoebixApp({required this.api, super.key});
+  const PhoebixApp({required this.api, this.onDisconnect, super.key});
 
   final PhoebixApi api;
+
+  /// On a phone: unpair and go back to the pairing screen.
+  final Disconnect? onDisconnect;
 
   @override
   State<PhoebixApp> createState() => _PhoebixAppState();
 }
 
 class _PhoebixAppState extends State<PhoebixApp> {
-  late final AppState _state = AppState(widget.api);
+  late final AppState _state = AppState(widget.api, onDisconnect: widget.onDisconnect);
 
   @override
   void dispose() {

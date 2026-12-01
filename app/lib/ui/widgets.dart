@@ -56,8 +56,10 @@ Future<T?> guard<T>(BuildContext context, Future<T> Function() action) async {
     return await action();
   } on ApiError catch (error) {
     if (!context.mounted) return null;
+    final state = AppScope.of(context, listen: false);
+    if (state.unpaired(error)) return null;
     if (error.needsSignIn) {
-      await AppScope.of(context, listen: false).signOut();
+      await state.signOut();
       return null;
     }
     await showMessage(context, 'Phoebix', error.message);
@@ -407,8 +409,10 @@ class _LoaderState<T> extends State<Loader<T>> {
       }
     } on ApiError catch (error) {
       if (!mounted) return;
+      final state = AppScope.of(context, listen: false);
+      if (state.unpaired(error)) return;
       if (error.needsSignIn) {
-        await AppScope.of(context, listen: false).signOut();
+        await state.signOut();
         return;
       }
       setState(() => _error = error);

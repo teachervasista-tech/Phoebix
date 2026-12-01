@@ -1,25 +1,39 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api/api.dart';
+import 'hub/server.dart';
 import 'platform/paths.dart';
 import 'ui/app.dart';
+import 'ui/phone.dart';
 
 /// Build with --dart-define=PHOEBIX_DEMO=true to start a new database with demo products, customers and bills
 /// (for demos and screenshots). A real shop starts empty.
 const demo = bool.fromEnvironment('PHOEBIX_DEMO');
 
+/// 'pc' keeps the shop's data and serves phones; 'phone' works on a paired PC's data. Android is a phone and
+/// Windows a PC unless --dart-define=PHOEBIX_MODE says otherwise (a second window on one PC, for trying it out).
+const _mode = String.fromEnvironment('PHOEBIX_MODE');
+
+bool get phoneMode => _mode.isEmpty ? (Platform.isAndroid || Platform.isIOS) : _mode == 'phone';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (phoneMode) {
+    runApp(const PhoneRoot());
+    return;
+  }
   Map<String, Object?>? sample;
   if (demo) {
     sample = (jsonDecode(await rootBundle.loadString('assets/demo/sample_state.json')) as Map).cast<String, Object?>();
   }
   PhoebixApi api;
   try {
-    api = await IsolateApi.spawn(await databasePath(), sample: sample);
+    api = await IsolateApi.spawn(await databasePath(), sample: sample, hub: HubController.create,
+        folder: (await appDir()).path);
   } on ApiError catch (error) {
     runApp(StartupFailed(error.message));
     return;

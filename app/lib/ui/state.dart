@@ -17,10 +17,19 @@ class PageRequest {
 
 typedef ShortcutHandler = bool Function(String action);
 
+/// Forgets the paired PC; [reason] is shown on the pairing screen (null when the user chose to disconnect).
+typedef Disconnect = void Function(String? reason);
+
 class AppState extends ChangeNotifier {
-  AppState(this.api);
+  AppState(this.api, {this.onDisconnect});
 
   final PhoebixApi api;
+
+  /// On a phone: forget the paired PC and go back to the pairing screen, saying why. Null on the PC.
+  final Disconnect? onDisconnect;
+
+  /// A phone or tablet working on the PC's data.
+  bool get isRemote => api.isRemote;
 
   Json? user;
   Json store = const {};
@@ -76,6 +85,15 @@ class AppState extends ChangeNotifier {
   Future<void> reloadStore() async {
     store = await api.record('settings.store');
     notifyListeners();
+  }
+
+  /// The PC no longer knows this phone (it was removed in Settings there): say so, then go back to pairing.
+  /// True when handled.
+  bool unpaired(ApiError error) {
+    if (error.kind != 'notPaired' || onDisconnect == null) return false;
+    user = null;
+    onDisconnect!(error.message);
+    return true;
   }
 
   Future<void> signOut() async {

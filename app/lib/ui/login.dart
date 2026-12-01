@@ -68,6 +68,7 @@ class _LoginPageState extends State<LoginPage> {
       await AppScope.of(context, listen: false).login(_username.text, _password.text);
     } on ApiError catch (error) {
       if (!mounted) return;
+      if (AppScope.of(context, listen: false).unpaired(error)) return;
       setState(() => _error = error.message);
       _password.clear();
       _passwordFocus.requestFocus();

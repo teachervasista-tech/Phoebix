@@ -18,6 +18,7 @@ import 'pages/settings.dart';
 import 'pages/users.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 /// Key -> action. Global actions are handled here; the rest go to the visible page.
 final shortcutActions = <SingleActivator, String>{
@@ -199,6 +200,18 @@ class _Menu extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: state.signOut, child: const Text('Sign out')),
+            if (state.onDisconnect != null)
+              TextButton(
+                onPressed: () async {
+                  if (await confirm(context, 'Disconnect from PC',
+                      'Stop using this device with the Phoebix PC? To use it again, pair it from Settings on the PC.',
+                      action: 'Disconnect')) {
+                    await state.signOut();
+                    state.onDisconnect!(null);
+                  }
+                },
+                child: const Text('Disconnect from PC'),
+              ),
           ]),
         ),
       ),

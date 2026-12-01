@@ -5,7 +5,10 @@
 /// (M4, with the hub server). The device list and the hub switch already work.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../api/api.dart';
 import '../../domain/json.dart';
@@ -60,10 +63,10 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Fills the forms from what is saved, once per load, so a reload does not undo typing in progress.
-  void _show((Json, Json, Json, List<Json>) data) {
+  void _show((Json, Json, Json, List<Json>, Json) data) {
     if (identical(data, _shown)) return;
     _shown = data;
-    final (store, bank, hub, _) = data;
+    final (store, bank, hub, _, _) = data;
     for (final e in _store.entries) {
       e.value.text = store.str(e.key);
     }
@@ -106,8 +109,30 @@ class _SettingsPageState extends State<SettingsPage> {
       setState(() => _hubError = error.message);
       return;
     }
-    setState(() => _hubError = null);
-    if (mounted) toast(context, 'Phones & tablets setting saved.');
+    if (!mounted) return;
+    final status = await guard(context, () => _app.api.record('hub.apply'));
+    if (!mounted) return;
+    final problem = status?.str('error') ?? '';
+    setState(() => _hubError = problem.isEmpty ? null : problem);
+    _app.dataChanged();
+    toast(context, status?.flag('running') ?? false ? 'Phones and tablets can connect now.' : 'Phones & tablets setting saved.');
+  }
+
+  Future<void> _pair() async {
+    final paired = await showDialog<String>(context: context, barrierDismissible: false, builder: (_) => const _PairingDialog());
+    if (!mounted) return;
+    _app.dataChanged();
+    if (paired != null) toast(context, '$paired is paired. Sign in on it to start billing.');
+  }
+
+  /// One line on whether phones can connect now.
+  static String _hubLine(Json status) {
+    if (status.flag('running')) {
+      return 'Ready for phones at ${status.str('address')}:${status.integer('port')}. If Windows asks, allow Phoebix on '
+          'private networks.';
+    }
+    if (status.str('error').isNotEmpty) return status.str('error');
+    return 'Off. Phones and tablets cannot connect.';
   }
 
   Future<void> _removeDevice() async {
@@ -126,12 +151,14 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Loader<(Json, Json, Json, List<Json>)>(
+  Widget build(BuildContext context) => Loader<(Json, Json, Json, List<Json>, Json)>(
         load: () async => (
           await _app.api.record('settings.store'),
           await _app.api.record('settings.bank'),
-          await _app.api.record('devices.hubSettings'),
-          await _app.api.records('devices.list'),
+          // The device list and the hub belong to the PC; a phone does not see them.
+          _app.isRemote ? <String, Object?>{} : await _app.api.record('devices.hubSettings'),
+          _app.isRemote ? <Json>[] : await _app.api.records('devices.list'),
+          _app.isRemote ? <String, Object?>{} : await _app.api.record('hub.status'),
         ),
         builder: (context, data, reload) {
           _show(data);
@@ -139,7 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
             title: 'Settings',
             subtitle: 'Store profile, bank account for payments, and phones & tablets · administrators only',
             scroll: true,
-            child: _body(data.$4),
+            child: _body(data.$4, data.$5),
           );
         },
       );
@@ -153,7 +180,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
       ]);
 
-  Widget _body(List<Json> devices) {
+  Widget _body(List<Json> devices, Json hubStatus) {
     final wide = isWide(context);
     final store = Panel(
       title: 'Store profile',
@@ -180,6 +207,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child: DropdownButtonFormField<String>(
             key: ValueKey('account-$_accountType'),
             initialValue: _accountType,
+            isExpanded: true,
             decoration: const InputDecoration(labelText: 'Account type'),
             items: [for (final t in rules.accountTypes) DropdownMenuItem(value: t, child: Text(t))],
             onChanged: (t) => setState(() => _accountType = t ?? rules.accountTypes.first),
@@ -214,7 +242,11 @@ class _SettingsPageState extends State<SettingsPage> {
           OutlinedButton(onPressed: _saveHub, child: const Text('Save')),
         ]),
         if (_hubError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_hubError!, style: TextStyles.error)),
-        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(_hubLine(hubStatus), key: const Key('hub-status'),
+              style: TextStyle(color: hubStatus.flag('running') ? Palette.green : Palette.muted)),
+        ),
         SimpleTable(
           shrinkWrap: true,
           columns: const [Col('Device'), Col('Paired', 150), Col('Last used', 150), Col('Status', 100)],
@@ -232,9 +264,10 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
           OutlinedButton(onPressed: _selectedDevice == null ? null : _removeDevice, child: const Text('Remove device')),
-          const Tooltip(
-            message: 'Pairing by QR code arrives with the phone app.',
-            child: FilledButton(onPressed: null, child: Text('Pair a phone or tablet…')),
+          Tooltip(
+            message: hubStatus.flag('running') ? '' : "Turn on 'Allow phones and tablets' and Save first.",
+            child: FilledButton(onPressed: hubStatus.flag('running') ? _pair : null,
+                child: const Text('Pair a phone or tablet…')),
           ),
         ]),
       ]),
@@ -247,8 +280,114 @@ class _SettingsPageState extends State<SettingsPage> {
           Expanded(child: bank),
         ])
       else ...[store, const SizedBox(height: 12), bank],
-      const SizedBox(height: 12),
-      phones,
+      if (!_app.isRemote) ...[const SizedBox(height: 12), phones],
     ]);
+  }
+}
+
+/// Shows the one-time pairing QR code, and closes by itself once a phone has used it.
+class _PairingDialog extends StatefulWidget {
+  const _PairingDialog();
+
+  @override
+  State<_PairingDialog> createState() => _PairingDialogState();
+}
+
+class _PairingDialogState extends State<_PairingDialog> {
+  late final AppState _app = AppScope.of(context, listen: false);
+  String? _link;
+  String _expires = '';
+  String? _error;
+  Set<Object?> _known = {};
+  Timer? _poll;
+  var _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    try {
+      _known = {for (final d in await _app.api.records('devices.list')) d['id']};
+      final pairing = await _app.api.record('devices.startPairing');
+      final link = await _app.api.call('hub.pairingLink', {'code': pairing.str('code')});
+      if (!mounted) return;
+      setState(() {
+        _link = '$link';
+        final expires = pairing.str('expiresAt');
+        _expires = expires.length >= 16 ? expires.substring(11, 16) : expires;
+      });
+      _poll = Timer.periodic(const Duration(seconds: 2), (_) => _check());
+    } on ApiError catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    }
+  }
+
+  Future<void> _check() async {
+    if (_done) return;
+    try {
+      final added = (await _app.api.records('devices.list')).where((d) => !_known.contains(d['id'])).firstOrNull;
+      if (added != null && mounted && !_done) {
+        _done = true;
+        Navigator.pop(context, added.str('name'));
+      }
+    } on ApiError {
+      // Keep waiting; the next check may succeed.
+    }
+  }
+
+  Future<void> _close() async {
+    _done = true;
+    _poll?.cancel();
+    try {
+      await _app.api.call('devices.cancelPairing');
+    } on ApiError {
+      // The code expires by itself anyway.
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final link = _link;
+    // A plain dialog that scrolls (short laptop screens); the QR image cannot be measured the way AlertDialog asks.
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('Pair a phone or tablet', style: TextStyles.h2),
+            const SizedBox(height: 12),
+            const Text("1. Connect the phone to this shop's Wi-Fi.\n2. Open the Phoebix app and tap 'Scan the PC's code'.\n"
+                '3. Point the camera at this code.'),
+            const SizedBox(height: 14),
+            if (_error != null)
+              Text(_error!, style: TextStyles.error)
+            else if (link == null)
+              const Center(child: Padding(padding: EdgeInsets.all(40), child: CircularProgressIndicator()))
+            else ...[
+              Center(child: QrImageView(data: link, size: 240, backgroundColor: Colors.white)),
+              const SizedBox(height: 10),
+              const Text('No camera? Copy this text into the app instead:', style: TextStyles.small),
+              SelectableText(link, key: const Key('pairing-link'), style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 8),
+              Text('The code works once, until $_expires.', style: TextStyles.small),
+            ],
+            const SizedBox(height: 8),
+            Align(alignment: Alignment.centerRight,
+                child: TextButton(onPressed: _close, child: const Text('Close'))),
+          ]),
+        ),
+      ),
+    );
   }
 }
