@@ -1,5 +1,4 @@
-/// Users (administrators): sign-in accounts for staff. Every sale is stamped with who made it
-/// (ported from phx/ui/page_users.py).
+/// Users (administrators): sign-in accounts for staff. Every sale is stamped with who made it.
 library;
 
 import 'package:flutter/material.dart';

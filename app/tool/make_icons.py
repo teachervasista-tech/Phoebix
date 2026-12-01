@@ -1,4 +1,4 @@
-"""Makes the app icons from assets/phoebix.png (the house-and-flask logo on navy):
+"""Makes the app icons from assets/brand/phoebix.png (the house-and-flask logo on navy):
 
 * Android launcher icons, legacy and adaptive, into android/app/src/main/res
 * the Windows icon, into windows/runner/resources/app_icon.ico
@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 APP = Path(__file__).resolve().parents[1]
-LOGO = APP.parent / "assets" / "phoebix.png"
+LOGO = APP / "assets" / "brand" / "phoebix.png"
 RES = APP / "android" / "app" / "src" / "main" / "res"
 STORE = APP / "store"
 FONT_BOLD = APP / "assets" / "fonts" / "Roboto-Bold.ttf"

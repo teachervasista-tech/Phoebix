@@ -1,5 +1,5 @@
 /// Purchases: enter (or import) distributor bills, list them, return stock, and manage distributors and what
-/// is owed to them (ported from phx/ui/page_purchases.py). F2 opens a new bill, Ctrl+F2 the list.
+/// is owed to them. F2 opens a new bill, Ctrl+F2 the list.
 library;
 
 import 'package:flutter/material.dart';

@@ -1,4 +1,4 @@
-/// The Settings panels that belong to the PC alone (ported from phx/ui/page_settings.py): backups and
+/// The Settings panels that belong to the PC alone: backups and
 /// restore, the licence, and the PhonePe keys for online payments. A phone working on the PC's data does
 /// not show them.
 library;

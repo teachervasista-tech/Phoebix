@@ -1,5 +1,5 @@
 /// The signed-in window: the menu (a sidebar on wide screens, a drawer on phones), the visible page, the
-/// user's shift, and the desktop keyboard shortcuts (copied from phx/ui/app.py).
+/// user's shift, and the desktop keyboard shortcuts.
 library;
 
 import 'package:flutter/material.dart';

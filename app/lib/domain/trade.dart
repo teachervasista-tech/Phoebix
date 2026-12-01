@@ -1,5 +1,5 @@
 /// Pure rules for purchases, returns, party accounts, bill import and search helpers.
-/// Ported from phx/domain/trade.py; test/domain_parity_test.dart checks every result against it.
+/// test/domain_parity_test.dart checks every result against cases recorded from the Python app's rules.
 library;
 
 import 'errors.dart';

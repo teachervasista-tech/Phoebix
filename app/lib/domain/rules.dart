@@ -1,5 +1,5 @@
 /// Pure business rules for sales: validation, packs and loose units, batch allocation, bill and GST maths.
-/// Ported from phx/domain/rules.py; test/domain_parity_test.dart checks every result against it.
+/// test/domain_parity_test.dart checks every result against cases recorded from the Python app's rules.
 library;
 
 import 'barcodes.dart';

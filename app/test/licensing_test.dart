@@ -1,5 +1,4 @@
-// Keygen licensing against a fake Keygen that signs real machine files with a test Ed25519 key (ported from
-// tests/test_licensing.py).
+// Keygen licensing against a fake Keygen that signs real machine files with a test Ed25519 key.
 import 'dart:convert';
 import 'dart:io';
 

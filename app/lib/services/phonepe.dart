@@ -1,4 +1,4 @@
-/// PhonePe Standard Checkout over HTTPS (ported from phx/services/phonepe.py). No persistence here: the
+/// PhonePe Standard Checkout over HTTPS. No persistence here: the
 /// payment service keeps the orders.
 ///
 /// The merchant keys are entered in Settings by an administrator and kept in the shop's database (the Python

@@ -1,7 +1,8 @@
-# Phoebix (Flutter)
+# Phoebix
 
-One Dart codebase for the Windows desktop app and the Android app (Google Play). It replaces the Python app in
-the repository root, which stays as the reference spec until this app passes the same tests.
+Pharmacy billing, stock and GST for Indian pharmacies. One Dart codebase for the Windows desktop app and the
+Android app (Google Play). The Windows PC keeps the shop's data; phones and tablets pair with it and work on it
+over the shop Wi-Fi. Phoebix 2.0 replaced an earlier Python app.
 
 ## Layers
 
@@ -20,12 +21,14 @@ the repository root, which stays as the reference spec until this app passes the
 
 ## Parity with the Python app
 
-`tools/parity/export_fixtures.py` (repository root) runs fixed cases through the Python rules and writes
-`test/fixtures/domain_parity.json`. The Dart tests must give the same results and error messages; money may
-differ by at most 1 paisa because Dart works in whole paise.
+`test/fixtures/domain_parity.json` holds cases recorded from the Python app's business rules before it was
+removed. `test/domain_parity_test.dart` checks the Dart rules give the same results and error messages (money
+may differ by at most 1 paisa, because Dart works in whole paise). The fixtures are fixed now: when a rule
+changes on purpose, update its case by hand.
+
+## Working on it
 
 ```powershell
-python tools/parity/export_fixtures.py   # from the repository root, after changing a Python rule
 cd app
 flutter analyze
 flutter test

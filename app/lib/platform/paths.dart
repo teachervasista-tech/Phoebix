@@ -1,4 +1,4 @@
-/// Where Phoebix keeps its database, backups and licence on each platform (ported from phx/platform/paths.py).
+/// Where Phoebix keeps its database, backups and licence on each platform.
 ///
 /// * Windows: %LOCALAPPDATA%\Phoebix.
 /// * Android: the app's private storage.

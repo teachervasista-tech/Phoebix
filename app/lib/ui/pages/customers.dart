@@ -1,5 +1,5 @@
 /// Customers: patients and their loyalty, credit dues and payments received, and doctors
-/// (ported from phx/ui/page_customers.py). Opening a customer shows their bills, which can be billed again.
+///. Opening a customer shows their bills, which can be billed again.
 library;
 
 import 'dart:async';

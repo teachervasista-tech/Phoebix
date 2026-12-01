@@ -1,5 +1,5 @@
 /// Inventory: every batch with its expiry and stock, barcode scanning, adding and editing products,
-/// receiving stock, and a CSV export (ported from phx/ui/page_inventory.py).
+/// receiving stock, and a CSV export.
 library;
 
 import 'package:flutter/material.dart';

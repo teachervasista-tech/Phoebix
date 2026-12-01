@@ -1,4 +1,4 @@
-// Layer rules, as tests/test_layers.py enforces them for the Python app:
+// Layer rules:
 //   domain   pure Dart business rules: no I/O, no Flutter, no other layer
 //   data     database only
 //   services use cases over domain + data; no Flutter, so the PC hub and tests run them headless

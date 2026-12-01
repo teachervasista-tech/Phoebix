@@ -1,5 +1,4 @@
-/// Backups: zipped snapshots in a local folder, plus an optional copy into a cloud-synced folder (ported
-/// from phx/services/backup.py).
+/// Backups: zipped snapshots in a local folder, plus an optional copy into a cloud-synced folder.
 ///
 /// Cloud upload is left to the Google Drive or OneDrive desktop app: Phoebix copies each backup into a folder
 /// that app syncs, so no cloud credentials are kept here.

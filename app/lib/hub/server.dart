@@ -1,4 +1,4 @@
-/// The HTTPS server inside the PC app that serves paired phones and tablets (ported from phx/hub/server.py).
+/// The HTTPS server inside the PC app that serves paired phones and tablets.
 ///
 /// Each paired device gets its own signed-in session over the PC's database (Services.forSession), so a phone
 /// signs in as its own user. Only methods marked remote in api/methods.dart can be called; see api/protocol.dart

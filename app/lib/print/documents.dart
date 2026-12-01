@@ -1,4 +1,4 @@
-/// Printable documents as PDF (ported from phx/services/printing.py, which made HTML): the invoice on A4 or an
+/// Printable documents as PDF: the invoice on A4 or an
 /// 80 mm receipt roll, and a sheet of barcode labels. Pure Dart, so phones, the PC and tests build the same
 /// bytes; the screens print, save or share them.
 library;

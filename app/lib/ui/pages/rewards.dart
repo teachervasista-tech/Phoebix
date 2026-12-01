@@ -1,5 +1,4 @@
-/// Rewards & Offers (administrators): how points are earned and redeemed, bonus rules, and bill offers
-/// (ported from phx/ui/page_rewards.py).
+/// Rewards & Offers (administrators): how points are earned and redeemed, bonus rules, and bill offers.
 library;
 
 import 'package:flutter/material.dart';

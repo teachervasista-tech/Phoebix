@@ -1,16 +1,9 @@
+# The app has its own app/.gitignore. These folders were made by the earlier Python app's builds and may
+# still be on a developer's PC; keep them out of git.
 __pycache__/
-.env
-data/*.sqlite3
-data/*.sqlite3-shm
-data/*.sqlite3-wal
 dist/
-build/
-*.spec
-window-profile/
-
-# Database backups (contain customer and sales data)
-backups/
-data/backups/
-
-# Customer release packages (built by package_release.bat)
 release/
+data/
+backups/
+window-profile/
+.env

@@ -1,4 +1,4 @@
-// Backups and restore over a real database file (ported from BackupTests in tests/test_layers.py).
+// Backups and restore over a real database file .
 import 'dart:io';
 
 import 'package:archive/archive.dart';

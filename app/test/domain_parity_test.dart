@@ -1,5 +1,6 @@
-// Parity with the Python app: every case in fixtures/domain_parity.json (written by
-// tools/parity/export_fixtures.py from phx/domain) must give the same result or the same error message here.
+// Parity with the Python app: every case in fixtures/domain_parity.json was recorded from its business rules
+// (before it was removed) and must give the same result or the same error message here. The fixtures are now
+// fixed: when a rule changes on purpose, update its case by hand.
 // Money may differ by at most 1 paisa: Dart does exact arithmetic and rounds halves up; Python used floats.
 import 'dart:convert';
 import 'dart:io';

@@ -1,4 +1,4 @@
-/// Activating this PC with its Phoebix licence key (ported from phx/ui/activation.py). Shown instead of the
+/// Activating this PC with its Phoebix licence key. Shown instead of the
 /// sign-in screen while the PC has no valid licence; phones are covered by the PC's licence and never see it.
 library;
 

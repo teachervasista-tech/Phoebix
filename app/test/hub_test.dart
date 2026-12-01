@@ -1,4 +1,4 @@
-// The PC hub and a paired phone, over real HTTPS on the loopback address (ported from tests/test_hub.py).
+// The PC hub and a paired phone, over real HTTPS on the loopback address.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';

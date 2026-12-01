@@ -1,5 +1,5 @@
 // A fake Keygen that signs real machine files with a test Ed25519 key: validate-key, machine create,
-// check-out and delete, with licence-key authorisation (ported from tests/test_licensing.py).
+// check-out and delete, with licence-key authorisation.
 import 'dart:convert';
 import 'dart:math';
 

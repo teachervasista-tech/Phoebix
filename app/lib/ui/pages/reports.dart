@@ -1,5 +1,5 @@
 /// Reports: overview, sales bills (open, return, repeat, cancel, prescription), returns, stock, GST, payments
-/// and shifts (ported from phx/ui/page_reports.py). Ctrl+F1 opens the sales bills.
+/// and shifts. Ctrl+F1 opens the sales bills.
 library;
 
 import 'package:flutter/material.dart';

@@ -1,4 +1,4 @@
-/// Opening files and folders with the device's own apps (ported from phx/platform/files.py): a backup folder in
+/// Opening files and folders with the device's own apps: a backup folder in
 /// Explorer, a prescription in the photo or PDF viewer.
 library;
 

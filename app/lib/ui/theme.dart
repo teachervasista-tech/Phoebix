@@ -1,4 +1,4 @@
-/// Colours and the Material theme, taken from the desktop app's look (phx/ui/theme.py).
+/// Colours and the Material theme, taken from the Python desktop app's look.
 library;
 
 import 'package:flutter/material.dart';

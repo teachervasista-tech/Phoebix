@@ -1,5 +1,5 @@
 /// Settings (administrators): the store profile printed on invoices, the bank account shown as "Pay to", and on
-/// the PC itself backups, the licence, PhonePe and phones & tablets (ported from phx/ui/page_settings.py).
+/// the PC itself backups, the licence, PhonePe and phones & tablets.
 library;
 
 import 'dart:async';

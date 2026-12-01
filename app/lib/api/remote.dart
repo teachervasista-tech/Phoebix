@@ -1,5 +1,4 @@
-/// A paired phone's API: the same calls as on the PC, sent to the PC's hub over the shop Wi-Fi
-/// (ported from phx/client/remote.py).
+/// A paired phone's API: the same calls as on the PC, sent to the PC's hub over the shop Wi-Fi.
 ///
 /// The connection trusts exactly one certificate, the one whose SHA-256 came in the pairing QR code, so the
 /// phone only ever talks to that PC. When the PC's address changes, the phone finds it again by broadcasting

@@ -1,4 +1,4 @@
-/// Keygen.sh licensing settings, built into Phoebix (ported from phx/services/license_config.py).
+/// Keygen.sh licensing settings, built into Phoebix.
 ///
 /// Neither value is secret: the account ID is part of every API URL, and the public key can only check
 /// signatures. They are kept in code so a copied app cannot be pointed at someone else's Keygen account.

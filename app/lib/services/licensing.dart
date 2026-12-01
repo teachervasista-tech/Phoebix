@@ -1,5 +1,4 @@
-/// Keygen.sh licensing: activate this PC, keep a signed machine file, and refuse to work without one (ported
-/// from phx/services/licensing.py).
+/// Keygen.sh licensing: activate this PC, keep a signed machine file, and refuse to work without one.
 ///
 /// * Activation (online, once per PC): validate the licence key scoped to this PC's fingerprint, register the
 ///   PC as a Keygen "machine" if needed, then check out a machine file.

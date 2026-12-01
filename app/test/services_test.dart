@@ -1,4 +1,4 @@
-// Service tests, ported from the Python app's tests/test_layers.py and tests/test_features.py.
+// Service tests, ported from the Python app's tests.
 // Money is in paise throughout; form inputs (prices typed in rupees) stay as people type them.
 import 'dart:convert';
 import 'dart:io';
