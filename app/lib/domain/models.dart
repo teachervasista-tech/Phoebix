@@ -1,0 +1,183 @@
+/// The shop's records as the rules see them. Money fields are whole paise; percentages are basis points.
+/// JSON keys match the Python app's dicts, so fixtures, the hub and exports line up.
+library;
+
+import 'json.dart';
+import 'money.dart';
+
+class Batch {
+  const Batch({required this.id, required this.batch, required this.expiry, required this.stock,
+      this.purchaseRate = 0, this.distributorId});
+
+  factory Batch.fromJson(Json j) => Batch(id: j.str('id'), batch: j.str('batch'), expiry: j.str('expiry'),
+      stock: j.integer('stock'), purchaseRate: j.paise('purchaseRate'), distributorId: j.strOrNull('distributorId'));
+
+  final String id;
+  final String batch;
+  final String expiry;
+
+  /// Base units (tablets for strip medicines).
+  final int stock;
+
+  /// Purchase rate per pack, paise.
+  final int purchaseRate;
+  final String? distributorId;
+
+  Json toJson() => {'id': id, 'batch': batch, 'expiry': expiry, 'stock': stock,
+      'purchaseRate': rupees(purchaseRate), 'distributorId': distributorId};
+}
+
+class Product {
+  const Product({this.id = '', this.name = '', this.brand = '', this.manufacturer = '', this.composition = '',
+      this.category = 'Others', this.hsn = '', this.price = 0, this.mrp = 0, this.gst = 0, this.reorder = 0,
+      this.emoji = '', this.tone = '', this.unitsPerPack = 1, this.allowLoose = false, this.barcode = '',
+      this.minStock = 0, this.maxStock = 0, this.maxDiscount = 10000, this.batches = const []});
+
+  factory Product.fromJson(Json j) => Product(id: j.str('id'), name: j.str('name'), brand: j.str('brand'),
+      manufacturer: j.str('manufacturer'), composition: j.str('composition'),
+      category: j.str('category', 'Others'), hsn: j.str('hsn'), price: j.paise('price'), mrp: j.paise('mrp'),
+      gst: j.integer('gst'), reorder: j.integer('reorder'), emoji: j.str('emoji'), tone: j.str('tone'),
+      unitsPerPack: j.integer('unitsPerPack', 1), allowLoose: j.flag('allowLoose'), barcode: j.str('barcode'),
+      minStock: j.integer('minStock'), maxStock: j.integer('maxStock'), maxDiscount: j.bp('maxDiscount', 10000),
+      batches: [for (final b in j.objects('batches')) Batch.fromJson(b)]);
+
+  final String id;
+  final String name;
+  final String brand;
+  final String manufacturer;
+  final String composition;
+  final String category;
+  final String hsn;
+
+  /// Selling price and MRP per pack, paise.
+  final int price;
+  final int mrp;
+  final int gst;
+
+  /// Reorder level, min and max stock: in packs.
+  final int reorder;
+  final String emoji;
+  final String tone;
+  final int unitsPerPack;
+  final bool allowLoose;
+  final String barcode;
+  final int minStock;
+  final int maxStock;
+
+  /// Highest line discount allowed at the counter, basis points.
+  final int maxDiscount;
+
+  /// Batches, earliest expiry first.
+  final List<Batch> batches;
+
+  int get packSize => unitsPerPack < 1 ? 1 : unitsPerPack;
+  int get stock => batches.fold(0, (sum, b) => sum + b.stock);
+
+  Json toJson() => {'id': id, 'name': name, 'brand': brand, 'manufacturer': manufacturer,
+      'composition': composition, 'category': category, 'hsn': hsn, 'price': rupees(price), 'mrp': rupees(mrp),
+      'gst': gst, 'reorder': reorder, 'emoji': emoji, 'tone': tone, 'unitsPerPack': unitsPerPack,
+      'allowLoose': allowLoose, 'barcode': barcode, 'minStock': minStock, 'maxStock': maxStock,
+      'maxDiscount': percent(maxDiscount), 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
+      'batch': batches.isEmpty ? '' : batches.first.batch, 'expiry': batches.isEmpty ? '' : batches.first.expiry};
+}
+
+class Customer {
+  const Customer({this.id = '', this.name = '', this.phone = '', this.email = '—', this.address = '',
+      this.state = '', this.gstin = '', this.drugLicense = '', this.points = 0, this.tier = 'Member',
+      this.spent = 0, this.visits = 0, this.joined = '', this.initials = ''});
+
+  factory Customer.fromJson(Json j) => Customer(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
+      email: j.str('email', '—'), address: j.str('address'), state: j.str('state'), gstin: j.str('gstin'),
+      drugLicense: j.str('drugLicense'), points: j.integer('points'), tier: j.str('tier', 'Member'),
+      spent: j.paise('spent'), visits: j.integer('visits'), joined: j.str('joined'), initials: j.str('initials'));
+
+  final String id;
+  final String name;
+  final String phone;
+  final String email;
+  final String address;
+  final String state;
+  final String gstin;
+  final String drugLicense;
+  final int points;
+  final String tier;
+
+  /// Lifetime spend, paise.
+  final int spent;
+  final int visits;
+  final String joined;
+  final String initials;
+
+  Json toJson() => {'id': id, 'name': name, 'phone': phone, 'email': email, 'address': address, 'state': state,
+      'gstin': gstin, 'drugLicense': drugLicense, 'points': points, 'tier': tier, 'spent': rupees(spent),
+      'visits': visits, 'joined': joined, 'initials': initials};
+}
+
+class LoyaltyRules {
+  const LoyaltyRules({this.earnPer = 100, this.pointsPerRupee = 1, this.redeemMaxPercent = 20,
+      this.birthday = true, this.wellness = true, this.refill = false});
+
+  factory LoyaltyRules.fromJson(Json j) => LoyaltyRules(earnPer: j.integer('earnPer', 100),
+      pointsPerRupee: j.integer('pointsPerRupee', 1), redeemMaxPercent: j.integer('redeemMaxPercent', 20),
+      birthday: j.flag('birthday', true), wellness: j.flag('wellness', true), refill: j.flag('refill'));
+
+  /// Rupees of spend per earning step, and points earned per step.
+  final int earnPer;
+  final int pointsPerRupee;
+
+  /// At most this percent of a bill may be paid with points.
+  final int redeemMaxPercent;
+  final bool birthday;
+  final bool wellness;
+  final bool refill;
+
+  Json toJson() => {'earnPer': earnPer, 'pointsPerRupee': pointsPerRupee, 'redeemMaxPercent': redeemMaxPercent,
+      'birthday': birthday, 'wellness': wellness, 'refill': refill};
+}
+
+class StoreProfile {
+  const StoreProfile({this.name = 'Phoebix Pharmacy', this.branch = 'Store 01', this.address = '', this.city = '',
+      this.state = '', this.pincode = '', this.phone = '', this.gstin = '', this.drugLicense = '',
+      this.invoicePrefix = 'INV'});
+
+  factory StoreProfile.fromJson(Json j) => StoreProfile(name: j.str('name', 'Phoebix Pharmacy'),
+      branch: j.str('branch', 'Store 01'), address: j.str('address'), city: j.str('city'), state: j.str('state'),
+      pincode: j.str('pincode'), phone: j.str('phone'), gstin: j.str('gstin'), drugLicense: j.str('drugLicense'),
+      invoicePrefix: j.str('invoicePrefix', 'INV'));
+
+  final String name;
+  final String branch;
+  final String address;
+  final String city;
+  final String state;
+  final String pincode;
+  final String phone;
+  final String gstin;
+  final String drugLicense;
+  final String invoicePrefix;
+
+  Json toJson() => {'name': name, 'branch': branch, 'address': address, 'city': city, 'state': state,
+      'pincode': pincode, 'phone': phone, 'gstin': gstin, 'drugLicense': drugLicense, 'invoicePrefix': invoicePrefix};
+}
+
+class BankDetails {
+  const BankDetails({this.accountHolder = '', this.bankName = '', this.branch = '', this.accountNumber = '',
+      this.ifsc = '', this.accountType = 'Current', this.upiId = ''});
+
+  factory BankDetails.fromJson(Json j) => BankDetails(accountHolder: j.str('accountHolder'),
+      bankName: j.str('bankName'), branch: j.str('branch'), accountNumber: j.str('accountNumber'),
+      ifsc: j.str('ifsc'), accountType: j.str('accountType', 'Current'), upiId: j.str('upiId'));
+
+  final String accountHolder;
+  final String bankName;
+  final String branch;
+  final String accountNumber;
+  final String ifsc;
+  final String accountType;
+  final String upiId;
+
+  bool get canReceive => accountNumber.isNotEmpty || upiId.isNotEmpty;
+
+  Json toJson() => {'accountHolder': accountHolder, 'bankName': bankName, 'branch': branch,
+      'accountNumber': accountNumber, 'ifsc': ifsc, 'accountType': accountType, 'upiId': upiId};
+}
