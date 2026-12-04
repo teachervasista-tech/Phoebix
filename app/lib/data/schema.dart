@@ -2,7 +2,7 @@
 /// Raise [schemaVersion] and add a step to [migrations] for every change after the first release.
 library;
 
-const schemaVersion = 1;
+const schemaVersion = 2;
 
 const schema = r'''
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS sales (
   sold_by_id INTEGER, sold_by_username TEXT, sold_by_name TEXT,
   gateway TEXT, phonepe_order_id TEXT, phonepe_transaction_id TEXT,
   lines_json TEXT, totals_json TEXT,
-  doctor_id TEXT, doctor_name TEXT, shift_id INTEGER, cancelled_by TEXT, cancelled_at TEXT, created_at TEXT
+  doctor_id TEXT, doctor_name TEXT, shift_id INTEGER, cancelled_by TEXT, cancelled_at TEXT, created_at TEXT,
+  store_json TEXT
 );
 CREATE TABLE IF NOT EXISTS payments (
   merchant_order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL, status TEXT NOT NULL,
@@ -114,4 +115,7 @@ CREATE INDEX IF NOT EXISTS idx_attachments_owner ON attachments(owner_type, owne
 ''';
 
 /// SQL to run when opening a database made at an older version: migrations[n] upgrades version n to n + 1.
-const migrations = <int, String>{};
+const migrations = <int, String>{
+  // 1 -> 2: each bill keeps the store details (GSTIN, address, state) it was made under.
+  1: 'ALTER TABLE sales ADD COLUMN store_json TEXT;',
+};

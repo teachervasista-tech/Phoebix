@@ -144,6 +144,7 @@ class _PosPageState extends State<PosPage> {
   final _searchFocus = FocusNode();
   final _customerFocus = FocusNode();
   final _doctorFocus = FocusNode();
+  final _offerFocus = FocusNode(); // kept: the offer dropdown is rebuilt (new key) on each choice
   var _category = 'All';
   var _highlight = -1;
   var _visible = <Json>[];
@@ -175,6 +176,7 @@ class _PosPageState extends State<PosPage> {
 
   @override
   void dispose() {
+    _offerFocus.dispose();
     _app.setShortcuts('pos', null);
     _poll?.cancel();
     for (final tab in _tabs) {
@@ -757,8 +759,12 @@ class _PosPageState extends State<PosPage> {
       title: 'New Sale',
       subtitle: wide ? 'Scan or pick products, apply rewards and bill · Ctrl+L lists the shortcuts' : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _tabBar(),
-        const SizedBox(height: 8),
+        // A phone on its side: the bills and the Products / Bill switch share one row, so the list keeps the height.
+        if (!wide && _short)
+          Row(children: [Expanded(child: _tabBar()), const SizedBox(width: 8), _viewSwitch()])
+        else
+          _tabBar(),
+        gap(context, 8),
         if (wide)
           Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(flex: 4, child: products),
@@ -766,22 +772,26 @@ class _PosPageState extends State<PosPage> {
             Expanded(flex: 5, child: bill),
           ]))
         else ...[
-          SegmentedButton<bool>(
-            segments: [
-              const ButtonSegment(value: false, label: Text('Products'), icon: Icon(Icons.search)),
-              ButtonSegment(value: true, label: Text('Bill · ${inr(_tab.totals.money('total'))}'),
-                  icon: Badge(isLabelVisible: _tab.cart.isNotEmpty, label: Text('${_tab.cart.length}'),
-                      child: const Icon(Icons.receipt_long_outlined))),
-            ],
-            selected: {_showBill},
-            onSelectionChanged: (s) => setState(() => _showBill = s.first),
-          ),
-          const SizedBox(height: 8),
+          if (!_short) ...[_viewSwitch(), gap(context, 8)],
           Expanded(child: _showBill ? bill : products),
         ],
       ]),
     );
   }
+
+  /// A screen too short for the full phone layout: a phone held sideways.
+  bool get _short => MediaQuery.sizeOf(context).height < wideMinHeight;
+
+  Widget _viewSwitch() => SegmentedButton<bool>(
+        segments: [
+          const ButtonSegment(value: false, label: Text('Products'), icon: Icon(Icons.search)),
+          ButtonSegment(value: true, label: Text('Bill · ${inr(_tab.totals.money('total'))}'),
+              icon: Badge(isLabelVisible: _tab.cart.isNotEmpty, label: Text('${_tab.cart.length}'),
+                  child: const Icon(Icons.receipt_long_outlined))),
+        ],
+        selected: {_showBill},
+        onSelectionChanged: (s) => setState(() => _showBill = s.first),
+      );
 
   Widget _tabBar() => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -799,7 +809,7 @@ class _PosPageState extends State<PosPage> {
                 deleteButtonTooltipMessage: 'Close bill',
               ),
             ),
-          TextButton.icon(onPressed: _newTab, icon: const Icon(Icons.add, size: 18), label: const Text('New bill (Ctrl+T)')),
+          TextButton.icon(onPressed: _newTab, icon: const Icon(Icons.add, size: 18), label: Text('New bill${isWide(context) ? ' (Ctrl+T)' : ''}')),
         ]),
       );
 
@@ -807,7 +817,7 @@ class _PosPageState extends State<PosPage> {
     final categories = ['All', ...{for (final p in _products) p.str('category')}.toList()..sort()];
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(isCompact(context) ? 8 : 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Expanded(
@@ -821,8 +831,10 @@ class _PosPageState extends State<PosPage> {
                   key: const Key('pos-search'),
                   controller: _search,
                   focusNode: _searchFocus,
-                  autofocus: wide,
-                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), hintText: 'Search or scan',
+                  // On a phone only with a hardware keyboard in use: otherwise the on-screen keyboard would cover
+                  // the page each time it opens.
+                  autofocus: wide || FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), labelText: 'Search or scan',
                       suffixIcon: cameraButton(context, (code) {
                         _search.text = code;
                         _searchEnter();
@@ -841,6 +853,7 @@ class _PosPageState extends State<PosPage> {
             const SizedBox(width: 8),
             DropdownButton<String>(
               value: categories.contains(_category) ? _category : 'All',
+              isDense: isCompact(context),
               underline: const SizedBox(),
               items: [for (final c in categories) DropdownMenuItem(value: c, child: Text(c))],
               onChanged: (c) => setState(() {
@@ -848,6 +861,10 @@ class _PosPageState extends State<PosPage> {
                 _filter();
               }),
             ),
+            if (!wide && _short) ...[
+              IconButton(onPressed: _showInfo, icon: const Icon(Icons.info_outline), tooltip: 'Medicine info'),
+              IconButton(onPressed: _showSubstitutes, icon: const Icon(Icons.swap_horiz), tooltip: 'Substitutes'),
+            ],
           ]),
           if (wide)
             const Padding(
@@ -855,7 +872,7 @@ class _PosPageState extends State<PosPage> {
               child: Text('Scan a barcode, or search by name, salt or maker. Double-click or Enter adds it. '
                   'Ctrl+I medicine info · Alt+S substitutes.', style: TextStyles.small),
             ),
-          const SizedBox(height: 4),
+          gap(context, 4),
           Expanded(
             child: !_loaded
                 ? const Center(child: CircularProgressIndicator())
@@ -867,16 +884,19 @@ class _PosPageState extends State<PosPage> {
                         itemBuilder: (context, i) => _productRow(_visible[i], i, wide),
                       ),
           ),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-            OutlinedButton(onPressed: _showInfo, child: const Text('Medicine info')),
-            OutlinedButton(onPressed: _showSubstitutes, child: const Text('Substitutes')),
-            if (wide)
-              FilledButton(
-                onPressed: _highlight < 0 ? null : () => _pickProduct(_visible[_highlight].str('id')),
-                child: const Text('Add to bill'),
-              ),
-          ]),
+          // On a phone on its side these are icon buttons beside the search instead.
+          if (wide || !_short) ...[
+            gap(context, 8),
+            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+              OutlinedButton(onPressed: _showInfo, child: const Text('Medicine info')),
+              OutlinedButton(onPressed: _showSubstitutes, child: const Text('Substitutes')),
+              if (wide)
+                FilledButton(
+                  onPressed: _highlight < 0 ? null : () => _pickProduct(_visible[_highlight].str('id')),
+                  child: const Text('Add to bill'),
+                ),
+            ]),
+          ],
         ]),
       ),
     );
@@ -928,7 +948,7 @@ class _PosPageState extends State<PosPage> {
         )),
         IconButton(onPressed: _newCustomer, icon: const Icon(Icons.person_add_alt), tooltip: 'New customer'),
       ]),
-      const SizedBox(height: 8),
+      gap(context, 8),
       Row(children: [
         Expanded(child: _picker(
           key: ValueKey('doctor-${tab.number}-${tab.doctorId}-${_doctors.length}'),
@@ -944,13 +964,14 @@ class _PosPageState extends State<PosPage> {
         )),
         IconButton(onPressed: _newDoctor, icon: const Icon(Icons.medical_services_outlined), tooltip: 'New doctor'),
       ]),
-      const SizedBox(height: 8),
+      gap(context, 8),
       Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         SizedBox(
           width: 190,
           child: admin
               ? DateField(controller: tab.date, label: 'Bill date', onChanged: () => setState(() {}))
-              : TextField(controller: tab.date, readOnly: true, decoration: const InputDecoration(labelText: 'Bill date')),
+              : TextField(controller: tab.date, readOnly: true, canRequestFocus: false,
+                  decoration: const InputDecoration(labelText: 'Bill date')),
         ),
         if (tab.prescription != null)
           InputChip(
@@ -973,6 +994,7 @@ class _PosPageState extends State<PosPage> {
     final summary = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       DropdownButtonFormField<String?>(
         key: ValueKey('offer-${tab.number}-${tab.offerId}-${_offers.length}'),
+        focusNode: _offerFocus,
         initialValue: tab.offerId,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Offer'),
@@ -987,7 +1009,7 @@ class _PosPageState extends State<PosPage> {
           _changed();
         },
       ),
-      const SizedBox(height: 8),
+      gap(context, 8),
       Row(children: [
         Expanded(child: TextField(
           controller: tab.manualValue,
@@ -1016,7 +1038,7 @@ class _PosPageState extends State<PosPage> {
           onChanged: (_) => _requote(),
         )),
       ]),
-      const SizedBox(height: 8),
+      gap(context, 8),
       DefaultTextStyle.merge(
         style: TextStyles.muted,
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -1024,7 +1046,7 @@ class _PosPageState extends State<PosPage> {
           Text('Subtotal  ${inr(totals.money('subtotal'))}'),
           Text('Bill discount  −${inr(totals.money('discount'))}'),
           Text('GST  ${inr(totals.money('tax'))}'),
-          Text('Points  −${inr(totals.money('redeem'))}'),
+          Text('Points  −${inr(pointsToPaise(totals.integer('redeem')))}'),
         ]),
       ),
     ]);
@@ -1040,13 +1062,13 @@ class _PosPageState extends State<PosPage> {
       if (_summaryVisible) summary,
       Align(alignment: Alignment.centerRight,
           child: Text(inr(totals.money('total')), key: const Key('pos-total'), style: TextStyles.stat)),
-      const SizedBox(height: 6),
+      gap(context, 6),
       SegmentedButton<String>(
         segments: [for (final m in rules.paymentMethods) ButtonSegment(value: m, label: Text(m))],
         selected: {tab.payment},
         onSelectionChanged: busy ? null : (s) => setState(() => tab.payment = s.first),
       ),
-      const SizedBox(height: 8),
+      gap(context, 8),
       Row(children: [
         Expanded(
           child: FilledButton(
@@ -1057,7 +1079,7 @@ class _PosPageState extends State<PosPage> {
         ),
         if (wide) ...[
           const SizedBox(width: 8),
-          OutlinedButton(onPressed: busy || online ? null : () => _checkout('save'), child: const Text('Save (Ctrl+S)')),
+          OutlinedButton(onPressed: busy || online ? null : () => _checkout('save'), child: Text('Save${wide ? ' (Ctrl+S)' : ''}')),
         ],
       ]),
       if (busy)
@@ -1076,7 +1098,7 @@ class _PosPageState extends State<PosPage> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(isCompact(context) ? 8 : 12),
         child: wide
             ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 party,
@@ -1093,36 +1115,49 @@ class _PosPageState extends State<PosPage> {
   /// A searchable list with an empty choice first; selecting gives the id, or null for the empty choice.
   Widget _picker({required Key key, required FocusNode focus, required String label, required String empty,
       required String? value, required List<(String, String)> entries, required ValueChanged<String?> onSelected}) =>
-      LayoutBuilder(
-        builder: (context, box) => DropdownMenu<String>(
-          key: key,
-          focusNode: focus,
-          width: box.maxWidth,
-          label: Text(label),
-          initialSelection: value ?? '',
-          enableFilter: true,
-          requestFocusOnTap: true,
-          menuHeight: 320,
-          dropdownMenuEntries: [
-            DropdownMenuEntry(value: '', label: empty),
-            for (final (id, text) in entries) DropdownMenuEntry(value: id, label: text),
-          ],
-          onSelected: (id) => onSelected(id == null || id.isEmpty ? null : id),
-        ),
+      PickerField<String>(
+        key: key,
+        focusNode: focus,
+        label: label,
+        initialSelection: value ?? '',
+        menuHeight: 320,
+        entries: [
+          DropdownMenuEntry(value: '', label: empty),
+          for (final (id, text) in entries) DropdownMenuEntry(value: id, label: text),
+        ],
+        onSelected: (id) => onSelected(id == null || id.isEmpty ? null : id),
       );
 
   Widget _cartRow(CartItem line, bool wide) {
     final label = line.label.isEmpty ? '' : ' ${line.label}${line.qty != 1 ? 's' : ''}';
-    final name = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      GestureDetector(
-        onTapDown: (d) => _changeBatch(line, d.globalPosition),
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Text('Batch ${line.batch}${line.expiry.isEmpty ? '' : ' · exp ${line.expiry}'}  ▾', style: TextStyles.small),
+    final batchText = 'Batch ${line.batch}${line.expiry.isEmpty ? '' : ' · exp ${line.expiry}'}';
+    // The name and batch together are one button (reached with Tab, at least 48 dp tall) that changes the batch.
+    final name = Builder(
+      builder: (context) => Semantics(
+        button: true,
+        label: '${line.name}, $batchText',
+        hint: 'Change batch',
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () {
+            final box = context.findRenderObject()! as RenderBox;
+            _changeBatch(line, box.localToGlobal(Offset(0, box.size.height)));
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+              Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(child: Text(batchText, style: TextStyles.small)),
+                const Icon(Icons.arrow_drop_down, size: 18, color: Palette.muted),
+              ]),
+            ]),
+          ),
         ),
       ),
-    ]);
+    );
     final qty = Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove, color: Palette.green, size: 18),
           tooltip: 'One less', onPressed: () => _changeQty(line, -1)),
@@ -1131,18 +1166,26 @@ class _PosPageState extends State<PosPage> {
           tooltip: 'One more', onPressed: () => _changeQty(line, 1)),
     ]);
     final disc = SizedBox(
-      width: 64,
+      width: 72,
       child: TextField(
         controller: line.disc,
         textAlign: TextAlign.center,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         style: TextStyle(color: line.discOk ? Palette.ink : Palette.coral),
-        decoration: const InputDecoration(suffixText: '%', isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
+        // A short visible label; a screen reader hears which line it belongs to. Too high a discount is said in
+        // words, not only by colour.
+        decoration: InputDecoration(
+            label: Text('Disc', semanticsLabel: 'Discount on ${line.name}'),
+            suffixText: '%',
+            isDense: true,
+            errorText: line.discOk ? null : 'Over limit',
+            errorMaxLines: 2,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14)),
         onChanged: (_) => _changed(),
       ),
     );
     final amount = Text(inr(line.amount), style: const TextStyle(fontWeight: FontWeight.w700));
-    final remove = IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove',
+    final remove = IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove ${line.name}',
         onPressed: () => _remove(line));
     return Container(
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.line))),
@@ -1257,8 +1300,9 @@ class _QuantityDialogState extends State<_QuantityDialog> {
     Widget count(String label, TextEditingController controller, String hint, {bool focus = false}) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
-            SizedBox(width: 110, child: Text(label)),
-            SizedBox(width: 90, child: TextField(controller: controller, autofocus: focus, keyboardType: TextInputType.number,
+            // The label is the field's own, so a screen reader says which count it is.
+            SizedBox(width: 150, child: TextField(controller: controller, autofocus: focus, keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: label),
                 onChanged: (_) => setState(() {}), onSubmitted: (_) => _submit())),
             const SizedBox(width: 10),
             Expanded(child: Text(hint, style: TextStyles.muted)),
@@ -1266,11 +1310,13 @@ class _QuantityDialogState extends State<_QuantityDialog> {
         );
     return AlertDialog(
       title: Text('Add ${p.name}'),
+      // Scrolls on a phone held sideways, where the quick choices and total do not fit.
+      scrollable: true,
       content: SizedBox(
         width: 440,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${p.packSize} tablets per strip · available ${rules.formatStock(units, p.packSize)}', style: TextStyles.muted),
-          const SizedBox(height: 12),
+          gap(context, 12),
           count('Strips', _strips, '× ${inr(strip)} per strip', focus: packs > 0),
           count('Loose tablets', _tabs, '× ${inr(tab)} per tablet', focus: packs == 0),
           DropdownButtonFormField<String?>(
@@ -1285,18 +1331,19 @@ class _QuantityDialogState extends State<_QuantityDialog> {
             ],
             onChanged: (b) => setState(() => _batch = b),
           ),
-          const SizedBox(height: 10),
+          gap(context, 10),
           Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             const Text('Quick:', style: TextStyles.muted),
             for (final (text, s, t) in presets) ActionChip(label: Text(text), onPressed: () => _submit((s, t))),
           ]),
-          const SizedBox(height: 12),
+          gap(context, 12),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(counts == null ? 'Enter whole numbers' : 'Total ${inr(counts.$1 * strip + counts.$2 * tab)}',
+            // Prices here are before GST, which the bill adds.
+            child: Text(counts == null ? 'Enter whole numbers' : '${inr(counts.$1 * strip + counts.$2 * tab)} + GST',
                 style: TextStyles.h2),
           ),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
         ]),
       ),
       actions: [

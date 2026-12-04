@@ -1,5 +1,5 @@
 // Settings: store profile (and the menu shows the new name), bank details checked, the phones & tablets switch,
-// and removing a paired device. Also every page opens cleanly on the desktop and on a phone.
+// and removing a paired device. Also every page opens cleanly on the desktop and on a phone, with 48 dp tap targets.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoebix/ui/app.dart';
@@ -72,13 +72,15 @@ void main() {
     expect(api.services.devices.deviceForToken('anything'), isNull);
   });
 
-  for (final (size, setUp) in [('desktop', desktop), ('phone', phone)]) {
+  for (final (size, setUp) in [('desktop', desktop), ('phone', phone), ('phone on its side', phoneLandscape)]) {
     testWidgets('$size: every page opens without an error', (tester) async {
       setUp(tester);
       await openAsAdmin(tester, 'Dashboard');
       for (final page in pages) {
         await openPage(tester, page.label);
         expect(tester.takeException(), isNull, reason: page.label);
+        // On a phone every button, field and row is at least 48 x 48 dp, Android's accessibility minimum.
+        if (size != 'desktop') await expectLater(tester, meetsGuideline(androidTapTargetGuideline), reason: page.label);
       }
     });
   }

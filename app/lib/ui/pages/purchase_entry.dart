@@ -58,6 +58,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
 
   final _product = TextEditingController();
   final _productFocus = FocusNode();
+  final _invoiceFocus = FocusNode();
   String? _productId;
   late final _fields = {for (final (key, _, _) in lineFields) key: TextEditingController(text: _blank(key))};
   int? _editing;
@@ -85,6 +86,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
       c.dispose();
     }
     _productFocus.dispose();
+    _invoiceFocus.dispose();
     super.dispose();
   }
 
@@ -267,6 +269,8 @@ class PurchaseEntryState extends State<PurchaseEntry> {
     _reset();
     await _chooseDistributor(_distributorId);
     _app.dataChanged();
+    // The next bill starts at its invoice number (with a keyboard; on a touch screen nothing pops up).
+    if (FocusManager.instance.highlightMode == FocusHighlightMode.traditional) _invoiceFocus.requestFocus();
     if (mounted) {
       toast(context, '${purchase.str('id')} saved · ${purchase.str('invoiceNo')} · ${inr(purchase.money('total'))} · '
           'stock updated');
@@ -302,7 +306,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
     setState(() => _lines.addAll(drafts));
     _requote();
     final unmatched = drafts.where((l) => l.raw['productId'] == null).length;
-    toast(context, 'Imported ${drafts.length} lines${unmatched == 0 ? '' : ' · $unmatched need a product chosen'}');
+    toast(context, 'Imported ${counted(drafts.length, 'line')}${unmatched == 0 ? '' : ' · $unmatched need a product chosen'}');
   }
 
   // ---- layout ---------------------------------------------------------------------------------------------------
@@ -318,24 +322,18 @@ class PurchaseEntryState extends State<PurchaseEntry> {
           SizedBox(
             width: wide ? 300 : double.infinity,
             child: Row(children: [
-              Expanded(child: LayoutBuilder(
-                builder: (context, box) => DropdownMenu<String>(
-                  key: ValueKey('distributor-$_distributorId-${widget.distributors.length}'),
-                  width: box.maxWidth,
-                  label: const Text('Distributor *'),
-                  initialSelection: _distributorId,
-                  enableFilter: true,
-                  requestFocusOnTap: true,
-                  menuHeight: 300,
-                  dropdownMenuEntries: [for (final d in widget.distributors) DropdownMenuEntry(value: d.str('id'), label: d.str('name'))],
-                  onSelected: _chooseDistributor,
-                ),
+              Expanded(child: PickerField<String>(
+                key: ValueKey('distributor-$_distributorId-${widget.distributors.length}'),
+                label: 'Distributor *',
+                initialSelection: _distributorId,
+                entries: [for (final d in widget.distributors) DropdownMenuEntry(value: d.str('id'), label: d.str('name'))],
+                onSelected: _chooseDistributor,
               )),
               IconButton(onPressed: _newDistributor, icon: const Icon(Icons.add_business_outlined), tooltip: 'New distributor'),
             ]),
           ),
           SizedBox(width: wide ? 170 : double.infinity,
-              child: TextField(controller: _invoiceNo, decoration: const InputDecoration(labelText: 'Invoice no. *'))),
+              child: TextField(controller: _invoiceNo, focusNode: _invoiceFocus, decoration: const InputDecoration(labelText: 'Invoice no. *'))),
           SizedBox(width: 180, child: DateField(controller: _date, label: 'Bill date')),
           SegmentedButton<String>(
             segments: [for (final p in trade.purchasePayments) ButtonSegment(value: p, label: Text(p))],
@@ -347,7 +345,8 @@ class PurchaseEntryState extends State<PurchaseEntry> {
         Text(
           s == null
               ? 'Choose a distributor to see past purchases and dues.'
-              : '${s.integer('purchases')} earlier bills (${inr(s.money('purchased'))}) · last ${s.str('lastPurchase', '—')} · '
+              : '${counted(s.integer('purchases'), 'earlier bill')} (${inr(s.money('purchased'))})'
+                  '${s.str('lastPurchase').isEmpty ? '' : ' · last ${s.str('lastPurchase')}'} · '
                   'outstanding ${inr(s.money('balance'))} · credit notes ${inr(s.money('creditNotes'))}'
                   '${distributor == null || distributor.str('gstin').isEmpty ? '' : ' · GSTIN ${distributor.str('gstin')}'}',
           style: TextStyles.muted,
@@ -357,30 +356,28 @@ class PurchaseEntryState extends State<PurchaseEntry> {
 
     final form = Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: 8, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        // On a phone the line's fields go two to a row, wide enough for their labels and lined up in columns.
+        LayoutBuilder(builder: (context, box) {
+          final half = ((box.maxWidth - 8) / 2).floorToDouble();
+          return Wrap(spacing: 8, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: wide ? 340 : double.infinity,
-            child: LayoutBuilder(
-              builder: (context, box) => DropdownMenu<String>(
-                key: ValueKey('product-$_editing-${widget.products.length}'),
-                controller: _product,
-                focusNode: _productFocus,
-                width: box.maxWidth,
-                label: const Text('Product *'),
-                initialSelection: _productId,
-                enableFilter: true,
-                requestFocusOnTap: true,
-                menuHeight: 320,
-                dropdownMenuEntries: [
-                  for (final p in widget.products) DropdownMenuEntry(value: p.str('id'), label: productLabel(p)),
-                ],
-                onSelected: _productChosen,
-              ),
+            child: PickerField<String>(
+              key: ValueKey('product-$_editing-${widget.products.length}'),
+              controller: _product,
+              focusNode: _productFocus,
+              label: 'Product *',
+              initialSelection: _productId,
+              menuHeight: 320,
+              entries: [
+                for (final p in widget.products) DropdownMenuEntry(value: p.str('id'), label: productLabel(p)),
+              ],
+              onSelected: _productChosen,
             ),
           ),
           for (final (key, label, width) in lineFields)
             SizedBox(
-              width: wide ? width : (key == 'expiry' ? 180 : 110),
+              width: wide ? width : half,
               child: key == 'expiry'
                   ? DateField(controller: _fields[key]!, label: label, futureOnly: true)
                   : TextField(controller: _fields[key], decoration: InputDecoration(labelText: label),
@@ -392,7 +389,8 @@ class PurchaseEntryState extends State<PurchaseEntry> {
             icon: Icon(_editing == null ? Icons.add : Icons.check, size: 18),
             label: Text(_editing == null ? 'Add line${wide ? ' (Ctrl+Enter)' : ''}' : 'Update line'),
           ),
-        ]),
+          ]);
+        }),
         const SizedBox(height: 6),
         Text(_lineError ?? 'Rate is per pack before GST. Tap a line below to change it.',
             style: _lineError == null ? TextStyles.small : TextStyles.error),
@@ -430,7 +428,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
           _totalsError ??
               (t == null
                   ? ''
-                  : '${_lines.where((l) => l.problem == null).length} lines'
+                  : '${counted(_lines.where((l) => l.problem == null).length, 'line')}'
                       '${_lines.any((l) => l.problem != null) ? ' (+${_lines.where((l) => l.problem != null).length} to fix)' : ''}'
                       ' · Gross ${inr(t.money('gross'))} · Discounts −${inr(t.money('lineDiscount') + t.money('cashDiscount'))}'
                       ' · Taxable ${inr(t.money('taxable'))} · GST ${inr(t.money('tax'))}\n'
@@ -523,7 +521,7 @@ class _MappingDialogState extends State<_MappingDialog> {
       content: SizedBox(
         width: 720,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${rows.length} rows found. Phoebix guessed the columns from their headings; change any that are wrong.',
+          Text('${counted(rows.length, 'row')} found. Phoebix guessed the columns from their headings; change any that are wrong.',
               style: TextStyles.muted),
           const SizedBox(height: 12),
           Wrap(spacing: 12, runSpacing: 10, children: [
@@ -550,7 +548,7 @@ class _MappingDialogState extends State<_MappingDialog> {
               rows: [for (final (i, row) in rows.take(6).indexed) Cells('$i', row.take(shown).toList())],
             ),
           ),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
         ]),
       ),
       actions: [

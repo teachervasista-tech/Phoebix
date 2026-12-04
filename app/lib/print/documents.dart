@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../domain/json.dart';
 import '../domain/money.dart';
+import '../domain/text.dart';
 
 /// The fonts documents are set in (Roboto, which has the rupee sign); the screens load them from the app.
 class PrintFonts {
@@ -29,7 +30,12 @@ class PrintFonts {
 enum InvoiceFormat { a4, receipt }
 
 /// '10 tab', '2 strip' or plain '3'.
-String qtyText(Json line) => '${line.integer('qty')} ${line.str('unitLabel')}'.trim();
+/// '2 strips', '1 tab', or just '3' for single items.
+String qtyText(Json line) {
+  final qty = line.integer('qty');
+  final unit = line.str('unitLabel');
+  return unit.isEmpty ? '$qty' : counted(qty, unit);
+}
 
 String _pct(int bp) => bp % 100 == 0 ? '${bp ~/ 100}' : (bp / 100).toStringAsFixed(bp % 10 == 0 ? 1 : 2);
 
@@ -77,7 +83,7 @@ List<(String, String, bool)> _totals(Json invoice) {
       ('SGST', inr(_sum(lines, 'sgst')), false),
     ] else
       ('IGST', inr(_sum(lines, 'igst')), false),
-    if (totals.money('redeem') != 0) ('Points redeemed', '−${inr(totals.money('redeem'))}', false),
+    if (totals.integer('redeem') != 0) ('Points redeemed', '−${inr(pointsToPaise(totals.integer('redeem')))}', false),
     ('Total', inr(totals.money('total')), true),
   ];
 }

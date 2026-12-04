@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../api/api.dart';
 import '../../domain/json.dart';
 import '../../domain/money.dart';
+import '../../domain/text.dart';
 import '../invoice.dart';
 import '../sale_return.dart';
 import '../state.dart';
@@ -72,10 +73,10 @@ class _ReportsPageState extends State<ReportsPage> with SingleTickerProviderStat
 }
 
 /// A tab's content below the tabs, scrolling as one page.
-Widget _tab(List<Widget> children) =>
-    ListView(padding: const EdgeInsets.only(top: 12), children: [
-      for (final (i, child) in children.indexed) ...[if (i > 0) const SizedBox(height: 12), child],
-    ]);
+Widget _tab(List<Widget> children) => Builder(
+    builder: (context) => ListView(padding: EdgeInsets.only(top: isCompact(context) ? 6 : 12), children: [
+          for (final (i, child) in children.indexed) ...[if (i > 0) gap(context, 12), child],
+        ]));
 
 Widget _exportButton(BuildContext context, String fileName, List<Col> columns, List<Cells> rows) => Align(
       alignment: Alignment.centerRight,
@@ -210,7 +211,8 @@ class _SalesState extends State<_Sales> {
           for (final s in data.objects('rows'))
             Cells(s.str('id'), [
               s.str('id'), s.str('date'), s.str('customerName'), s.str('doctorName').isEmpty ? '—' : s.str('doctorName'),
-              '${s.integer('items')}', s.str('payment'), s.str('status'), inr(s.money('total')),
+              // The bill's lines (2 strips and 3 tablets of one medicine are 2 items, not 5).
+              '${s.objects('lines').isEmpty ? s.integer('items') : s.objects('lines').length}', s.str('payment'), s.str('status'), inr(s.money('total')),
               s.money('returned') == 0 ? '' : inr(s.money('returned')), s.flag('hasPrescription') ? 'Rx' : '',
               s.obj('soldBy').str('username', '—'),
             ], muted: s.str('status') == 'Cancelled', warn: s.str('status') == 'Credit'),
@@ -220,10 +222,10 @@ class _SalesState extends State<_Sales> {
           padding: const EdgeInsets.only(top: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
-            const SizedBox(height: 8),
-            Text('${data.integer('count')} bills · ${inr(data.money('total'))} · returned ${inr(data.money('returned'))}',
+            gap(context, 8),
+            Text('${counted(data.integer('count'), 'bill')} · ${inr(data.money('total'))} · returned ${inr(data.money('returned'))}',
                 style: TextStyles.muted),
-            const SizedBox(height: 8),
+            gap(context, 8),
             Expanded(
               child: _card(SimpleTable(
                 columns: columns,
@@ -239,7 +241,8 @@ class _SalesState extends State<_Sales> {
                   selected: row.id == _selected,
                   title: Text('${row.cells[0]} · ${row.cells[2]}',
                       style: TextStyle(color: row.muted ? Palette.muted : row.warn ? Palette.coral : Palette.ink)),
-                  subtitle: Text('${row.cells[1]} · ${row.cells[5]} · ${row.cells[6]}'
+                  // Payment and status, once when they are the same ('Credit', not 'Credit · Credit').
+                  subtitle: Text('${row.cells[1]} · ${row.cells[5]}${row.cells[6] == row.cells[5] ? '' : ' · ${row.cells[6]}'}'
                       '${row.cells[8].isEmpty ? '' : ' · returned ${row.cells[8]}'}${row.cells[9].isEmpty ? '' : ' · Rx'}'),
                   trailing: Text(row.cells[7]),
                   onTap: () => _billActions(row.id),
@@ -247,7 +250,7 @@ class _SalesState extends State<_Sales> {
               )),
             ),
             if (isWide(context)) ...[
-              const SizedBox(height: 8),
+              gap(context, 8),
               Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 for (final (action, label) in [('open', 'Open'), ('return', 'Return items'), ('repeat', 'Repeat bill'),
                   ('rx', 'Prescription'), if (app.isAdmin) ('cancel', 'Cancel bill')])
@@ -489,7 +492,7 @@ class _Shifts extends StatelessWidget {
           _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows, empty: 'No shifts yet.',
               compact: (row) => ListTile(
                   title: Text('${row.cells[0]} · ${row.cells[1]}', style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                  subtitle: Text('${row.cells[3]} bills · expected ${row.cells[6]} · counted ${row.cells[7]}'),
+                  subtitle: Text('${counted(int.tryParse(row.cells[3]) ?? 0, 'bill')} · expected ${row.cells[6]} · counted ${row.cells[7]}'),
                   trailing: Text(row.cells[8])))),
           _exportButton(context, 'phoebix-shifts.csv', columns, rows),
         ]);

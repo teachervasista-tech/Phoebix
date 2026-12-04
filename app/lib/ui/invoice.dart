@@ -86,7 +86,7 @@ class InvoiceDialog extends StatelessWidget {
           row('Subtotal', inr(totals.money('subtotal'))),
           row('Discount', '-${inr(totals.money('discount'))}'),
           if (intra) ...[row('CGST', inr(sum('cgst'))), row('SGST', inr(sum('sgst')))] else row('IGST', inr(sum('igst'))),
-          if (totals.money('redeem') != 0) row('Points redeemed', '-${inr(totals.money('redeem'))}'),
+          if (totals.integer('redeem') != 0) row('Points redeemed', '-${inr(pointsToPaise(totals.integer('redeem')))}'),
           row('Total', inr(totals.money('total')), bold: true),
           const SizedBox(height: 6),
           Text('Points earned: ${sale.integer('earned')}', style: TextStyles.muted),

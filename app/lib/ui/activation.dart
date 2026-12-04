@@ -8,6 +8,7 @@ import '../api/api.dart';
 import '../domain/json.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 class ActivationPage extends StatefulWidget {
   const ActivationPage({super.key});
@@ -77,7 +78,7 @@ class _ActivationPageState extends State<ActivationPage> {
                   Text('Computer ID: ${licence.str('fingerprint', '—')} · an internet connection is needed to activate.',
                       style: TextStyles.small),
                   if (_error != null)
-                    Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyles.error)),
+                    Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNote(_error!)),
                   const SizedBox(height: 18),
                   Align(
                     alignment: Alignment.centerRight,

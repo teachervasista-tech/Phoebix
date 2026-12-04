@@ -12,6 +12,9 @@ import '../widgets.dart';
 
 const roles = ['staff', 'admin'];
 
+/// A role as people say it.
+const roleLabels = {'staff': 'Staff', 'admin': 'Administrator'};
+
 class UsersPage extends StatefulWidget {
   const UsersPage({super.key});
 
@@ -34,7 +37,7 @@ class _UsersPageState extends State<UsersPage> {
         fields: const [
           FieldSpec('username', 'Login ID *', hint: 'letters, digits, dot, dash or underscore'),
           FieldSpec('name', 'Full name *'),
-          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, initial: 'staff'),
+          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, optionLabels: roleLabels, initial: 'staff'),
           FieldSpec('password', 'Temporary password *', kind: FieldKind.password),
         ],
         onSubmit: (v) async => created = await app.api.record('users.create',
@@ -58,7 +61,8 @@ class _UsersPageState extends State<UsersPage> {
         note: 'A reset password is temporary: the user chooses their own at the next sign-in.',
         fields: [
           FieldSpec('name', 'Full name', initial: user.str('name')),
-          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, initial: user.str('role')),
+          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, optionLabels: roleLabels,
+              initial: user.str('role')),
           FieldSpec('status', 'Status', kind: FieldKind.choice, options: const ['Active', 'Disabled'],
               initial: user.flag('active') ? 'Active' : 'Disabled'),
           const FieldSpec('newPassword', 'Reset password (optional)', kind: FieldKind.password),
@@ -83,7 +87,7 @@ class _UsersPageState extends State<UsersPage> {
       builder: (context, users, reload) {
         final rows = [
           for (final u in users)
-            Cells('${u['id']}', [u.str('username'), u.str('name'), u.str('role'), u.flag('active') ? 'Active' : 'Disabled',
+            Cells('${u['id']}', [u.str('username'), u.str('name'), roleLabels[u.str('role')] ?? u.str('role'), u.flag('active') ? 'Active' : 'Disabled',
               u.flag('mustChangePassword') ? 'Must change at next sign-in' : 'Set'], muted: !u.flag('active')),
         ];
         return PageFrame(

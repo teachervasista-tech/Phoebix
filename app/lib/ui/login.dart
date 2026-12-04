@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../api/api.dart';
 import 'state.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 class _CenteredCard extends StatelessWidget {
   const _CenteredCard({required this.children});
@@ -101,7 +102,7 @@ class _LoginPageState extends State<LoginPage> {
           decoration: const InputDecoration(labelText: 'Password'),
           onSubmitted: (_) => _submit(),
         ),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyles.error)),
+        if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: ErrorNote(_error!)),
         const SizedBox(height: 18),
         FilledButton(
           onPressed: _busy ? null : _submit,
@@ -172,7 +173,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       const SizedBox(height: 12),
       TextField(controller: _confirm, obscureText: true, decoration: const InputDecoration(labelText: 'Confirm new password'),
           onSubmitted: (_) => _submit()),
-      if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyles.error)),
+      if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: ErrorNote(_error!)),
       const SizedBox(height: 18),
       FilledButton(onPressed: _busy ? null : _submit, child: const Text('Change password')),
       const SizedBox(height: 8),

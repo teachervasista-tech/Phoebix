@@ -21,6 +21,9 @@ Exact rupeesExact(Object? value) {
   throw const FormatException('Not an amount');
 }
 
+/// What redeemed loyalty points are worth: 1 point = ₹1. Bills keep the redeemed points as a count.
+int pointsToPaise(int points) => points * 100;
+
 /// Paise to a rupee number for JSON and CSV (2 decimals).
 double rupees(int paise) => paise / 100;
 

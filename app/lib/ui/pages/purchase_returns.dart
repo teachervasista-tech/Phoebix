@@ -47,6 +47,9 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
   final _packs = TextEditingController(text: '0');
   final _loose = TextEditingController(text: '0');
   final _rate = TextEditingController();
+  // Kept here: the dropdowns are rebuilt (new key) on each choice, and their focus must survive that.
+  final _distributorFocus = FocusNode();
+  final _reasonFocus = FocusNode();
   final _items = <_Item>[];
   String? _error;
 
@@ -61,6 +64,8 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
     _packs.dispose();
     _loose.dispose();
     _rate.dispose();
+    _distributorFocus.dispose();
+    _reasonFocus.dispose();
     super.dispose();
   }
 
@@ -142,8 +147,9 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
 
     final left = Panel(
       title: 'Expired and expiring within 90 days',
+      // Shorter on a phone, so the return form below is in reach; no fixed height when there is nothing to list.
       child: SizedBox(
-        height: 320,
+        height: candidates.isEmpty ? null : (wide ? 320 : 200),
         child: candidates.isEmpty
             ? const EmptyNote('Nothing is expired or close to expiry.')
             : ListView.separated(
@@ -154,10 +160,11 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
                   return ListTile(
                     dense: true,
                     title: Text(r.str('name'), style: TextStyle(color: r.flag('expired') ? Palette.coral : Palette.ink)),
-                    subtitle: Text('Batch ${r.str('batch')} · exp ${r.str('expiry')} · ${r.str('stockText')}'
+                    subtitle: Text('${r.flag('expired') ? 'Expired · ' : ''}'
+                        'Batch ${r.str('batch')} · exp ${r.str('expiry')} · ${r.str('stockText')}'
                         '${r.str('distributor').isEmpty ? '' : ' · ${r.str('distributor')}'}'),
                     trailing: IconButton(icon: const Icon(Icons.add_circle_outline, color: Palette.green),
-                        tooltip: 'Add to the return', onPressed: () => _addCandidate(r)),
+                        tooltip: 'Add ${r.str('name')} to the return', onPressed: () => _addCandidate(r)),
                     onTap: () => _addCandidate(r),
                   );
                 },
@@ -173,6 +180,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
             width: 260,
             child: DropdownButtonFormField<String>(
               key: ValueKey('ret-dist-$_distributorId'),
+              focusNode: _distributorFocus,
               initialValue: _distributorId,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Distributor *'),
@@ -184,6 +192,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
             width: 160,
             child: DropdownButtonFormField<String>(
               key: ValueKey('ret-reason-$_reason'),
+              focusNode: _reasonFocus,
               initialValue: _reason,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Reason'),
@@ -192,29 +201,23 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
             ),
           ),
         ]),
-        const SizedBox(height: 12),
+        gap(context, 12),
         const Text('Any batch:', style: TextStyles.muted),
-        const SizedBox(height: 6),
+        gap(context, 6),
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: 260,
-            child: LayoutBuilder(
-              builder: (context, box) => DropdownMenu<String>(
-                width: box.maxWidth,
-                label: const Text('Product'),
-                enableFilter: true,
-                requestFocusOnTap: true,
-                menuHeight: 300,
-                dropdownMenuEntries: [
-                  for (final p in widget.products) DropdownMenuEntry(value: p.str('id'), label: productLabel(p)),
-                ],
-                onSelected: (id) => setState(() {
-                  _productId = id;
-                  final first = widget.products.where((p) => p.str('id') == id).firstOrNull?.objects('batches')
-                      .where((b) => b.integer('stock') > 0).firstOrNull;
-                  _batchId = first?.str('id');
-                }),
-              ),
+            child: PickerField<String>(
+              label: 'Product',
+              entries: [
+                for (final p in widget.products) DropdownMenuEntry(value: p.str('id'), label: productLabel(p)),
+              ],
+              onSelected: (id) => setState(() {
+                _productId = id;
+                final first = widget.products.where((p) => p.str('id') == id).firstOrNull?.objects('batches')
+                    .where((b) => b.integer('stock') > 0).firstOrNull;
+                _batchId = first?.str('id');
+              }),
             ),
           ),
           SizedBox(
@@ -237,7 +240,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
           SizedBox(width: 110, child: TextField(controller: _loose, keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: '+ loose units'))),
           SizedBox(width: 170, child: TextField(controller: _rate, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Rate/pack ₹ (blank = cost)'))),
+              decoration: const InputDecoration(labelText: 'Rate/pack ₹', helperText: 'Blank: the cost'))),
           OutlinedButton(onPressed: _addManual, child: const Text('Add')),
         ]),
         const Divider(height: 24),
@@ -251,8 +254,8 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
             trailing: IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove',
                 onPressed: () => setState(() => _items.remove(i))),
           ),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_error!, style: TextStyles.error)),
-        const SizedBox(height: 8),
+        if (_error != null) Padding(padding: const EdgeInsets.only(top: 6), child: ErrorNote(_error!)),
+        gap(context, 8),
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton(onPressed: _items.isEmpty ? null : () => _save(reload),
@@ -286,8 +289,8 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
           const SizedBox(width: 12),
           Expanded(child: right),
         ])
-      else ...[left, const SizedBox(height: 12), right],
-      const SizedBox(height: 12),
+      else ...[left, gap(context, 12), right],
+      gap(context, 12),
       past,
     ]);
   }

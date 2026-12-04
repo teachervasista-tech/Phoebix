@@ -10,6 +10,7 @@ import '../../api/api.dart';
 import '../../domain/json.dart';
 import '../../domain/money.dart';
 import '../../domain/trade.dart' as trade;
+import '../../domain/text.dart';
 import '../invoice.dart';
 import '../people.dart';
 import '../state.dart';
@@ -144,10 +145,10 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
           child: SizedBox(
             width: isWide(context) ? 340 : double.infinity,
             child: TextField(controller: _search, onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name, phone or email')),
+                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search customers', hintText: 'Name, phone or email')),
           ),
         ),
-        const SizedBox(height: 10),
+        gap(context, 10),
         Expanded(
           child: Card(
             clipBehavior: Clip.antiAlias,
@@ -196,7 +197,7 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text([c.str('phone'), if (c.str('email').isNotEmpty && c.str('email') != '—') c.str('email'),
             if (c.str('address').isNotEmpty) c.str('address')].join(' · '), style: TextStyles.muted),
-          const SizedBox(height: 6),
+          gap(context, 6),
           Text('${c.str('tier')} · ${c.integer('points')} points · spent ${inr0(c.money('spent'))} over '
               '${c.integer('visits')} visits · since ${c.str('joined')}'),
           const Divider(height: 24),
@@ -207,7 +208,9 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text('${s.str('id')} · ${s.str('date')}'),
-              subtitle: Text('${s.str('payment')} · ${s.str('status')} · ${s.integer('items')} items'),
+              // Items are the bill's lines: 2 strips and 3 tablets of one medicine are 2 items, not 5.
+              subtitle: Text('${s.str('payment')}${s.str('status') == s.str('payment') ? '' : ' · ${s.str('status')}'} · '
+                  '${counted(s.objects('lines').isEmpty ? s.integer('items') : s.objects('lines').length, 'item')}'),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text(inr(s.money('total'))),
                 IconButton(icon: const Icon(Icons.replay, size: 18), tooltip: 'Bill these items again',
@@ -288,7 +291,7 @@ class _DuesState extends State<_Dues> {
         return ListView(padding: const EdgeInsets.only(top: 12), children: [
           Text("Customers owe ${inr(total)} in total. Credit bills are made by choosing 'Credit' at checkout.",
               style: TextStyles.muted),
-          const SizedBox(height: 8),
+          gap(context, 8),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(
@@ -306,15 +309,15 @@ class _DuesState extends State<_Dues> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          gap(context, 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton(onPressed: _selected == null ? null : () => _collect(balances), child: const Text('Receive payment')),
             OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-dues.csv', columns, rows),
                 icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
           ]),
-          const SizedBox(height: 16),
+          gap(context, 16),
           const Text('Payments received', style: TextStyles.h2),
-          const SizedBox(height: 6),
+          gap(context, 6),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(
@@ -365,11 +368,11 @@ class _Doctors extends StatelessWidget {
                       inr0(d.money('value'))]),
                 ],
                 compact: (row) => ListTile(title: Text('Dr ${row.cells[0]}'),
-                    subtitle: Text('${row.cells[1]} · ${row.cells[4]} bills'), trailing: Text(row.cells[5])),
+                    subtitle: Text('${row.cells[1]} · ${counted(int.tryParse(row.cells[4]) ?? 0, 'bill')}'), trailing: Text(row.cells[5])),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          gap(context, 8),
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(onPressed: () => addDoctor(context), icon: const Icon(Icons.add, size: 18),

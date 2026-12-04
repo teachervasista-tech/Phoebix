@@ -51,11 +51,10 @@ Distributor validateDistributor(Json data, {Iterable<String> existingNames = con
     throw const RuleError('Enter a valid 15-character GSTIN or leave it blank.');
   }
   final phone = cleanText(data['phone'], 'Phone', 20);
-  final count = digitsOf(phone).length;
-  if (phone.isNotEmpty && (count < 10 || count > 13)) {
-    throw const RuleError('Enter a valid phone number (10-13 digits) or leave it blank.');
-  }
-  return Distributor(name: name, phone: phone, email: cleanText(data['email'], 'Email', 120), gstin: gstin,
+  checkOptionalPhone(phone);
+  final email = cleanText(data['email'], 'Email', 120);
+  checkOptionalEmail(email);
+  return Distributor(name: name, phone: phone, email: email, gstin: gstin,
       drugLicense: cleanText(data['drugLicense'], 'Drug licence', 40),
       address: cleanText(data['address'], 'Address', 200), state: cleanText(data['state'], 'State', 60),
       openingBalance: moneyInput(data['openingBalance'], 'Opening balance', allowNegative: true));
@@ -81,10 +80,7 @@ Doctor validateDoctor(Json data) {
   final name = cleanText(data['name'], "Doctor's name", 80);
   if (name.isEmpty) throw const RuleError("Enter the doctor's name.");
   final phone = cleanText(data['phone'], 'Phone', 20);
-  final count = digitsOf(phone).length;
-  if (phone.isNotEmpty && (count < 10 || count > 13)) {
-    throw const RuleError('Enter a valid phone number (10-13 digits) or leave it blank.');
-  }
+  checkOptionalPhone(phone);
   return Doctor(name: name, phone: phone, registration: cleanText(data['registration'], 'Registration no.', 40),
       specialty: cleanText(data['specialty'], 'Specialty', 60));
 }

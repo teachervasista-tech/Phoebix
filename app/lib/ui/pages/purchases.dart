@@ -8,6 +8,7 @@ import '../../api/api.dart';
 import '../../domain/json.dart';
 import '../../domain/money.dart';
 import '../../domain/trade.dart' as trade;
+import '../../domain/text.dart';
 import '../printing.dart';
 import '../state.dart';
 import '../tables.dart';
@@ -205,10 +206,10 @@ class _PurchaseListState extends State<_PurchaseList> {
           padding: const EdgeInsets.only(top: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
-            const SizedBox(height: 8),
-            Text('${data.integer('count')} bills · ${inr(data.money('total'))} · GST ${inr(data.money('tax'))}',
+            gap(context, 8),
+            Text('${counted(data.integer('count'), 'bill')} · ${inr(data.money('total'))} · GST ${inr(data.money('tax'))}',
                 style: TextStyles.muted),
-            const SizedBox(height: 8),
+            gap(context, 8),
             Expanded(
               child: Card(
                 clipBehavior: Clip.antiAlias,
@@ -228,7 +229,7 @@ class _PurchaseListState extends State<_PurchaseList> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            gap(context, 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(onPressed: _selected == null ? null : () => showPurchase(context, _selected!),
                   child: const Text('View bill')),
@@ -262,7 +263,7 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${p.str('id')} · ${p.str('date')} · ${p.str('payment')} · ${p.str('status')} · entered by ${p.str('createdBy')}',
               style: TextStyles.muted),
-          const SizedBox(height: 10),
+          gap(context, 10),
           SimpleTable(
             shrinkWrap: true,
             columns: const [Col('Product'), Col('Batch', 90), Col('Expiry', 96), Col.right('Qty+free', 80),
@@ -278,7 +279,7 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
                 subtitle: Text('Batch ${row.cells[1]} · exp ${row.cells[2]} · ${row.cells[3]} × ${row.cells[4]}'),
                 trailing: Text(row.cells[8])),
           ),
-          const SizedBox(height: 10),
+          gap(context, 10),
           Text('Gross ${inr(t.money('gross'))} · line discount −${inr(t.money('lineDiscount'))} · cash discount '
               '${pct(t.bp('cashDiscountPct'))}% −${inr(t.money('cashDiscount'))} · taxable ${inr(t.money('taxable'))} · '
               'GST ${inr(t.money('tax'))}\nExtra discount −${inr(t.money('extraDiscount'))} · credit note '
@@ -357,8 +358,8 @@ class _DistributorsState extends State<_Distributors> {
         final owed = summaries.fold(0, (sum, s) => sum + (s.money('balance') > 0 ? s.money('balance') : 0));
         final credit = summaries.fold(0, (sum, s) => sum + s.money('creditNotes'));
         return ListView(padding: const EdgeInsets.only(top: 12), children: [
-          Text('${summaries.length} distributors · you owe ${inr(owed)} · credit notes ${inr(credit)}', style: TextStyles.muted),
-          const SizedBox(height: 8),
+          Text('${counted(summaries.length, 'distributor')} · you owe ${inr(owed)} · credit notes ${inr(credit)}', style: TextStyles.muted),
+          gap(context, 8),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(
@@ -371,12 +372,13 @@ class _DistributorsState extends State<_Distributors> {
               compact: (row) => ListTile(
                 selected: row.id == _selected,
                 title: Text(row.cells[0], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                subtitle: Text('${row.cells[3]} bills · last ${row.cells[7]} · credit ${row.cells[6]}'),
+                subtitle: Text('${counted(int.tryParse(row.cells[3]) ?? 0, 'bill')}'
+                    '${row.cells[7].isEmpty || row.cells[7] == '—' ? '' : ' · last ${row.cells[7]}'} · credit ${row.cells[6]}'),
                 trailing: Text(row.cells[5]),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          gap(context, 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add, size: 18), label: const Text('Add distributor')),
             if (app.isAdmin)
@@ -384,9 +386,9 @@ class _DistributorsState extends State<_Distributors> {
             OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-distributors.csv', columns, rows),
                 icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
           ]),
-          const SizedBox(height: 16),
+          gap(context, 16),
           const Text('Payments made', style: TextStyles.h2),
-          const SizedBox(height: 6),
+          gap(context, 6),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(

@@ -172,7 +172,7 @@ Rec recordSale(Repos r, Draft draft, String payment, String status, Rec? soldBy,
     'items': draft.lines.fold<int>(0, (sum, l) => sum + intOf(l['qty'])), 'payment': payment, 'status': status,
     'earned': draft.earned, 'redeemed': draft.redeemed, 'soldBy': soldBy, 'lines': draft.lines,
     'totals': draft.totals.toJson(), 'doctorId': doctor?['id'], 'doctorName': doctor?['name'],
-    'shiftId': shift?['id'], 'createdAt': nowStamp(), ...extra,
+    'shiftId': shift?['id'], 'createdAt': nowStamp(), 'store': store, ...extra,
   };
   r.sales.add(sale);
   if (attachment != null) r.attachments.add('sale', sale['id']! as String, attachment.$1, attachment.$2, nowStamp());
@@ -255,7 +255,9 @@ class BillingService {
     final (sale, store, bank, customer, attachments, returns) = db.read((r) {
       final sale = r.sales.get(saleId);
       if (sale == null) throw const ServiceError('Invoice not found.');
-      return (sale, r.settings.get('store', defaultStore), r.settings.get('bank', defaultBank),
+      // A bill prints the store details it was made under; bills from before version 2 use today's.
+      final store = sale['store'] is Map ? recordOf(sale['store']) : r.settings.get('store', defaultStore);
+      return (sale, store, r.settings.get('bank', defaultBank),
           r.customers.get(sale['customerId'] as String?), r.attachments.forOwner('sale', saleId), r.saleReturns.forSale(saleId));
     });
     if (records(sale['lines']).isEmpty || sale['totals'] == null) {
@@ -343,7 +345,9 @@ class BillingService {
       if (refundMode == 'Adjust in credit' && sale['status'] != 'Credit') {
         throw const ServiceError("Only a credit bill can be adjusted against the customer's dues.");
       }
-      final store = StoreProfile.fromJson(r.settings.get('store', defaultStore));
+      // The GST split of the bill being returned: the store details it was made under.
+      final store = StoreProfile.fromJson(
+          sale['store'] is Map ? recordOf(sale['store']) : r.settings.get('store', defaultStore));
       final customer = r.customers.get(sale['customerId'] as String?);
       final totals = rules.CartTotals.fromJson(recordOf(sale['totals']));
       final priced = rules.invoiceLines(cartLines(sale['lines']), totals,

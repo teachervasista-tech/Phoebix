@@ -8,6 +8,9 @@ import 'exact.dart';
 /// Whitespace as people type it, including the ASCII separator characters scanners may send.
 final whitespace = RegExp(r'[\s\x1c-\x1f\x85]+');
 
+/// A count with its noun: '1 bill', '3 bills'; [many] for other plurals ('1 batch', '2 batches').
+String counted(int n, String one, [String? many]) => '$n ${n == 1 ? one : many ?? '${one}s'}';
+
 /// Words of a text, split on any whitespace, with empty parts dropped.
 List<String> words(String text) => text.split(whitespace).where((w) => w.isNotEmpty).toList();
 

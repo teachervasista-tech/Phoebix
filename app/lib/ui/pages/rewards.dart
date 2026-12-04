@@ -83,7 +83,8 @@ class _RewardsPageState extends State<RewardsPage> {
         fields: const [
           FieldSpec('name', 'Offer name *'),
           FieldSpec('discount', 'Discount *', initial: '10'),
-          FieldSpec('type', 'Type', kind: FieldKind.choice, options: ['percent', 'fixed'], initial: 'percent'),
+          FieldSpec('type', 'Type', kind: FieldKind.choice, options: ['percent', 'fixed'],
+              optionLabels: {'percent': 'Percentage off', 'fixed': 'Fixed amount off (₹)'}, initial: 'percent'),
           FieldSpec('end', 'Valid until *', kind: FieldKind.date, futureOnly: true),
         ],
         onSubmit: (v) => _app.api.call('loyalty.addOffer',
@@ -147,8 +148,8 @@ class _RewardsPageState extends State<RewardsPage> {
         Text('Each ₹${rules.integer('earnPer')} spent earns ${rules.integer('pointsPerRupee')} point'
             '${rules.integer('pointsPerRupee') == 1 ? '' : 's'}; points can pay up to '
             '${rules.integer('redeemMaxPercent')}% of a bill. 1 point = ₹1 when redeemed.', style: TextStyles.small),
-        if (_rulesError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_rulesError!, style: TextStyles.error)),
-        const SizedBox(height: 10),
+        if (_rulesError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_rulesError!)),
+        gap(context, 10),
         Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: _saveRules, child: const Text('Save rules'))),
         const Divider(height: 28),
         for (final (key, label) in const [
@@ -184,7 +185,7 @@ class _RewardsPageState extends State<RewardsPage> {
             trailing: Text(row.cells[1]),
           ),
         ),
-        const SizedBox(height: 10),
+        gap(context, 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton(
             onPressed: selected == null ? null : () => _call('loyalty.toggleOffer', {'offerId': selected.str('id')}),
@@ -202,18 +203,18 @@ class _RewardsPageState extends State<RewardsPage> {
           for (final (caption, value) in tiles)
             SizedBox(width: width, child: Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(caption, style: TextStyles.muted), const SizedBox(height: 6), Text(value, style: TextStyles.stat)],
+              children: [Text(caption, style: TextStyles.muted), gap(context, 6), Text(value, style: TextStyles.stat)],
             )))),
         ]);
       }),
-      const SizedBox(height: 14),
+      gap(context, 14),
       if (wide)
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 2, child: rulesPanel),
           const SizedBox(width: 12),
           Expanded(flex: 3, child: offersPanel),
         ])
-      else ...[rulesPanel, const SizedBox(height: 12), offersPanel],
+      else ...[rulesPanel, gap(context, 12), offersPanel],
     ]);
   }
 }

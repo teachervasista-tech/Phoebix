@@ -16,6 +16,7 @@ import '../platform/link_store.dart';
 import 'app.dart';
 import 'scan.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 /// Loads and saves the pairing; [pair] is injectable for tests.
 class PhoneRoot extends StatefulWidget {
@@ -89,11 +90,11 @@ class _PhoneRootState extends State<PhoneRoot> {
       return MaterialApp(
         title: 'Phoebix',
         debugShowCheckedModeBanner: false,
-        theme: phoebixTheme(),
+        theme: phoebixTheme(compact: true),
         home: PairPage(onPaired: _paired, reason: _reason),
       );
     }
-    return PhoebixApp(key: ValueKey(_link!.token), api: api, onDisconnect: _disconnect);
+    return PhoebixApp(key: ValueKey(_link!.token), api: api, onDisconnect: _disconnect, compact: true);
   }
 }
 
@@ -172,7 +173,7 @@ class _PairPageState extends State<PairPage> {
                   const Text('Connect to your shop PC', style: TextStyles.h2),
                   const SizedBox(height: 12),
                   if (widget.reason != null)
-                    Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(widget.reason!, style: TextStyles.error)),
+                    Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorNote(widget.reason!)),
                   const Text('1. Connect this device to the shop Wi-Fi.\n'
                       '2. On the PC, open Settings → Phones & tablets and tap “Pair a phone or tablet”.\n'
                       '3. Scan the code it shows.', style: TextStyles.muted),
@@ -192,10 +193,13 @@ class _PairPageState extends State<PairPage> {
                     controller: _text,
                     minLines: 1,
                     maxLines: 3,
+                    // A long link wraps, but it is one line: Enter connects instead of starting a new line.
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.go,
                     decoration: const InputDecoration(labelText: 'Pairing text (phoebix://pair?…)'),
                     onSubmitted: (_) => _connect(),
                   ),
-                  if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyles.error)),
+                  if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNote(_error!)),
                   const SizedBox(height: 12),
                   (canScan ? OutlinedButton.new : FilledButton.new)(
                     key: const Key('pair-connect'),

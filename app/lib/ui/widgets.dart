@@ -31,8 +31,10 @@ Future<void> showMessage(BuildContext context, String title, String message) => 
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
+        scrollable: true,
         content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Text(message)),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+        // Focused, so Enter or Space closes it straight away.
+        actions: [FilledButton(autofocus: true, onPressed: () => Navigator.pop(context), child: const Text('OK'))],
       ),
     );
 
@@ -41,9 +43,11 @@ Future<bool> confirm(BuildContext context, String title, String message, {String
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
+        scrollable: true,
         content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Text(message)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          // The safe choice has the focus: Enter alone never confirms by accident.
+          TextButton(autofocus: true, onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
         ],
       ),
@@ -97,12 +101,15 @@ enum FieldKind { text, password, choice, date, readonly, multiline }
 
 class FieldSpec {
   const FieldSpec(this.key, this.label, {this.kind = FieldKind.text, this.options = const [], this.initial = '',
-      this.hint, this.futureOnly = false});
+      this.hint, this.futureOnly = false, this.optionLabels = const {}});
 
   final String key;
   final String label;
   final FieldKind kind;
   final List<String> options;
+
+  /// Choices only: words to show for stored values ('percent' → '% off the bill'); the value is still what is sent.
+  final Map<String, String> optionLabels;
   final String initial;
   final String? hint;
 
@@ -133,13 +140,23 @@ class _FormDialogState extends State<_FormDialog> {
   late final Map<String, TextEditingController> _text = {
     for (final f in widget.fields) f.key: TextEditingController(text: f.initial),
   };
+  late final Map<String, FocusNode> _focus = {for (final f in widget.fields) f.key: FocusNode()};
   String? _error;
+
+  /// The field the error is about, when its message names one: the error shows under it and it gets the focus.
+  String? _errorField;
+
+  /// Password fields shown as plain text (their eye button).
+  final _revealed = <String>{};
   var _busy = false;
 
   @override
   void dispose() {
     for (final c in _text.values) {
       c.dispose();
+    }
+    for (final f in _focus.values) {
+      f.dispose();
     }
     super.dispose();
   }
@@ -150,12 +167,19 @@ class _FormDialogState extends State<_FormDialog> {
     setState(() {
       _busy = true;
       _error = null;
+      _errorField = null;
     });
     try {
       await widget.onSubmit(values);
       if (mounted) Navigator.pop(context, values);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (!mounted) return;
+      final field = fieldNamedIn(error.message, widget.fields);
+      setState(() {
+        _error = error.message;
+        _errorField = field;
+      });
+      if (field != null) _focus[field]!.requestFocus();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -163,25 +187,39 @@ class _FormDialogState extends State<_FormDialog> {
 
   Widget _field(FieldSpec f, {required bool first}) {
     final controller = _text[f.key]!;
+    final error = f.key == _errorField ? _error : null;
     switch (f.kind) {
       case FieldKind.choice:
         return DropdownButtonFormField<String>(
+          focusNode: _focus[f.key],
           initialValue: f.options.contains(controller.text) ? controller.text : null,
-          decoration: InputDecoration(labelText: f.label),
-          items: [for (final o in f.options) DropdownMenuItem(value: o, child: Text(o))],
+          decoration: InputDecoration(labelText: f.label, errorText: error, errorMaxLines: 3),
+          items: [for (final o in f.options) DropdownMenuItem(value: o, child: Text(f.optionLabels[o] ?? o))],
           onChanged: (value) => controller.text = value ?? '',
         );
       case FieldKind.date:
         return DateField(controller: controller, label: f.label, futureOnly: f.futureOnly, autofocus: first,
-            onSubmitted: _submit);
+            focusNode: _focus[f.key], errorText: error, onSubmitted: _submit);
       default:
         return TextField(
           controller: controller,
+          focusNode: _focus[f.key],
           autofocus: first,
           readOnly: f.kind == FieldKind.readonly,
-          obscureText: f.kind == FieldKind.password,
+          // Read-only values are read (screen readers still find them) but not a Tab stop.
+          canRequestFocus: f.kind != FieldKind.readonly,
+          obscureText: f.kind == FieldKind.password && !_revealed.contains(f.key),
           maxLines: f.kind == FieldKind.multiline ? 3 : 1,
-          decoration: InputDecoration(labelText: f.label, hintText: f.hint),
+          decoration: InputDecoration(labelText: f.label, hintText: f.hint, errorText: error, errorMaxLines: 3,
+              // A temporary password is read out to its user: it can be shown to check it.
+              suffixIcon: f.kind != FieldKind.password
+                  ? null
+                  : IconButton(
+                      icon: Icon(_revealed.contains(f.key) ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      tooltip: _revealed.contains(f.key) ? 'Hide password' : 'Show password',
+                      onPressed: () => setState(() =>
+                          _revealed.contains(f.key) ? _revealed.remove(f.key) : _revealed.add(f.key)),
+                    )),
           onSubmitted: (_) => _submit(),
         );
     }
@@ -190,8 +228,10 @@ class _FormDialogState extends State<_FormDialog> {
   @override
   Widget build(BuildContext context) {
     final twoColumns = widget.fields.length > 9 && isWide(context);
+    // The first field that can be typed in gets the focus.
+    final first = widget.fields.indexWhere((f) => f.kind != FieldKind.readonly);
     final fields = [
-      for (var i = 0; i < widget.fields.length; i++) _field(widget.fields[i], first: i == 0),
+      for (var i = 0; i < widget.fields.length; i++) _field(widget.fields[i], first: i == first),
     ];
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.enter, control: true): _submit},
@@ -203,6 +243,9 @@ class _FormDialogState extends State<_FormDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // An error no field is named in goes first, where the buttons never cover it.
+              if (_error != null && _errorField == null)
+                Padding(padding: const EdgeInsets.only(bottom: 10), child: ErrorNote(_error!)),
               if (widget.note != null) Padding(padding: const EdgeInsets.only(bottom: 8),
                   child: Text(widget.note!, style: TextStyles.muted)),
               Wrap(
@@ -210,7 +253,6 @@ class _FormDialogState extends State<_FormDialog> {
                 runSpacing: 12,
                 children: [for (final f in fields) SizedBox(width: twoColumns ? 372 : 420, child: f)],
               ),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyles.error)),
             ],
           ),
         ),
@@ -226,10 +268,12 @@ class _FormDialogState extends State<_FormDialog> {
 /// A date typed as YYYY-MM-DD, or picked from a calendar.
 class DateField extends StatelessWidget {
   const DateField({required this.controller, required this.label, this.futureOnly = false, this.autofocus = false,
-      this.onSubmitted, this.onChanged, this.onPicked, super.key});
+      this.onSubmitted, this.onChanged, this.onPicked, this.focusNode, this.errorText, super.key});
 
   final TextEditingController controller;
   final String label;
+  final FocusNode? focusNode;
+  final String? errorText;
   final bool futureOnly;
   final bool autofocus;
   final VoidCallback? onSubmitted;
@@ -254,13 +298,47 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextField(
         controller: controller,
+        focusNode: focusNode,
         autofocus: autofocus,
-        decoration: InputDecoration(labelText: label, hintText: 'YYYY-MM-DD',
+        decoration: InputDecoration(labelText: label, hintText: 'YYYY-MM-DD', errorText: errorText, errorMaxLines: 3,
             suffixIcon: IconButton(icon: const Icon(Icons.calendar_today_outlined, size: 18), tooltip: 'Pick a date',
                 onPressed: () => _pick(context))),
         onChanged: (_) => onChanged?.call(),
         onSubmitted: (_) => onSubmitted?.call(),
       );
+}
+
+/// An error message for a form: announced to screen readers as soon as it shows.
+class ErrorNote extends StatelessWidget {
+  const ErrorNote(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.error_outline, color: Palette.bad, size: 18),
+          const SizedBox(width: 6),
+          Expanded(child: Text(message, style: TextStyles.error)),
+        ]),
+      );
+}
+
+/// The key of the field [message] is about, when it names one of [fields] by its label ('Enter a valid phone
+/// number…' → the Phone field); the longest matching label wins, so 'Sale price' beats 'Price'.
+String? fieldNamedIn(String message, List<FieldSpec> fields) {
+  final text = message.toLowerCase();
+  String? best;
+  var bestLength = 0;
+  for (final f in fields) {
+    final name = f.label.replaceAll(RegExp(r'\(.*?\)|[*₹%]'), '').trim().toLowerCase();
+    if (name.length > bestLength && text.contains(name)) {
+      best = f.key;
+      bestLength = name.length;
+    }
+  }
+  return best;
 }
 
 // ---- page frame --------------------------------------------------------------------------------------------
@@ -310,16 +388,22 @@ class PageFrame extends StatelessWidget {
         if (buttons.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: buttons),
       ],
     );
-    final padding = wide ? const EdgeInsets.fromLTRB(28, 22, 28, 16) : const EdgeInsets.fromLTRB(12, 12, 12, 12);
+    final compact = isCompact(context);
+    final padding = wide
+        ? const EdgeInsets.fromLTRB(28, 22, 28, 16)
+        : compact
+            ? const EdgeInsets.fromLTRB(10, 8, 10, 8)
+            : const EdgeInsets.fromLTRB(12, 12, 12, 12);
+    final gap = SizedBox(height: compact ? 8 : 16);
     if (scroll) {
       return SingleChildScrollView(padding: padding,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, const SizedBox(height: 16), child]));
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, gap, child]));
     }
     return Padding(
       padding: padding,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         header,
-        const SizedBox(height: 16),
+        gap,
         Expanded(child: child),
       ]),
     );
@@ -328,20 +412,22 @@ class PageFrame extends StatelessWidget {
 
 /// A white card with an optional heading.
 class Panel extends StatelessWidget {
-  const Panel({required this.child, this.title, this.trailing, this.padding = const EdgeInsets.all(16), super.key});
+  const Panel({required this.child, this.title, this.trailing, this.padding, super.key});
 
   final String? title;
   final Widget? trailing;
   final Widget child;
-  final EdgeInsets padding;
+
+  /// 16 all round by default; 10 in the compact (phone) theme.
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) => Card(
         child: Padding(
-          padding: padding,
+          padding: padding ?? EdgeInsets.all(isCompact(context) ? 10 : 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             if (title != null)
-              Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(children: [
+              Padding(padding: EdgeInsets.only(bottom: isCompact(context) ? 6 : 10), child: Row(children: [
                 Expanded(child: Text(title!, style: TextStyles.h2)),
                 ?trailing,
               ])),
@@ -359,7 +445,8 @@ class EmptyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.symmetric(vertical: 18), child: Center(child: Text(text, style: TextStyles.muted)));
+      Padding(padding: EdgeInsets.symmetric(vertical: isCompact(context) ? 10 : 18),
+          child: Center(child: Text(text, style: TextStyles.muted)));
 }
 
 /// Loads [load] on first build and whenever [AppState.dataVersion] changes; shows [builder] with the data.
@@ -438,4 +525,54 @@ class _LoaderState<T> extends State<Loader<T>> {
     }
     return const Center(child: CircularProgressIndicator());
   }
+}
+
+/// A field to type in and choose from a list (customer, doctor, distributor, product), as wide as its space.
+/// Enter takes the highlighted choice and moves on to the next field. Its arrow button is labelled for screen
+/// readers and left out of Tab: the field already opens the list.
+class PickerField<T> extends StatefulWidget {
+  const PickerField({required this.label, required this.entries, required this.onSelected, this.initialSelection,
+      this.controller, this.focusNode, this.menuHeight = 300, super.key});
+
+  final String label;
+  final List<DropdownMenuEntry<T>> entries;
+  final ValueChanged<T?> onSelected;
+  final T? initialSelection;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final double menuHeight;
+
+  @override
+  State<PickerField<T>> createState() => _PickerFieldState<T>();
+}
+
+class _PickerFieldState<T> extends State<PickerField<T>> {
+  final _arrow = FocusNode(skipTraversal: true, debugLabel: 'list arrow');
+
+  @override
+  void dispose() {
+    _arrow.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => DropdownMenu<T>(
+          width: box.maxWidth,
+          label: Text(widget.label),
+          controller: widget.controller,
+          focusNode: widget.focusNode,
+          initialSelection: widget.initialSelection,
+          enableFilter: true,
+          requestFocusOnTap: true,
+          menuHeight: widget.menuHeight,
+          // 'next', not the default 'done': choosing with Enter would otherwise leave nothing focused.
+          textInputAction: TextInputAction.next,
+          trailingIconFocusNode: _arrow,
+          trailingIcon: Icon(Icons.arrow_drop_down, semanticLabel: 'Show ${widget.label.replaceAll(' *', '')} list'),
+          selectedTrailingIcon: const Icon(Icons.arrow_drop_up, semanticLabel: 'Hide list'),
+          dropdownMenuEntries: widget.entries,
+          onSelected: widget.onSelected,
+        ),
+      );
 }

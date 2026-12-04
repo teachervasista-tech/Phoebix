@@ -160,25 +160,32 @@ class _Menu extends StatelessWidget {
     return Material(
       color: Palette.side,
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Text('Phoebix', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 2, 8, 14),
-              child: Text([state.store['name'], state.store['branch']].where((s) => '${s ?? ''}'.isNotEmpty).join(' · '),
-                  style: TextStyles.small),
-            ),
-            Expanded(
-              child: ListView(children: [
-                for (final p in pages)
-                  if (!p.adminOnly || state.isAdmin)
-                    item(p.icon, p.label, () => state.open(p.key), selected: state.page == p.key, hint: p.hint),
-                const SizedBox(height: 8),
-                item(Icons.search, 'Search', () => showGlobalSearch(context), hint: 'Ctrl+Space'),
-              ]),
-            ),
+        // One scroll for the whole menu: on a short screen (a phone on its side) the pages and the shift and
+        // account controls below them all stay reachable; when there is room the controls sit at the bottom.
+        child: CustomScrollView(slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+            sliver: SliverList.list(children: [
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 8),
+                  child: Text('Phoebix', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 2, 8, 14),
+                child: Text([state.store['name'], state.store['branch']].where((s) => '${s ?? ''}'.isNotEmpty).join(' · '),
+                    style: TextStyles.small),
+              ),
+              for (final p in pages)
+                if (!p.adminOnly || state.isAdmin)
+                  item(p.icon, p.label, () => state.open(p.key), selected: state.page == p.key, hint: p.hint),
+              const SizedBox(height: 8),
+              item(Icons.search, 'Search', () => showGlobalSearch(context), hint: 'Ctrl+Space'),
+            ]),
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
             const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -196,11 +203,13 @@ class _Menu extends StatelessWidget {
             const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('${user['name'] ?? ''}\n@${user['username'] ?? ''} · ${user['role'] ?? ''}', style: TextStyles.small),
+              child: Text('${user['name'] ?? ''}\n@${user['username'] ?? ''} · ${roleLabels[user['role']] ?? user['role'] ?? ''}',
+                  style: TextStyles.small),
             ),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: state.signOut, child: const Text('Sign out')),
-            if (state.onDisconnect != null)
+            // Only an administrator unpairs the device: staff could otherwise cut a counter phone off the PC.
+            if (state.onDisconnect != null && state.isAdmin)
               TextButton(
                 onPressed: () async {
                   if (await confirm(context, 'Disconnect from PC',
@@ -212,8 +221,10 @@ class _Menu extends StatelessWidget {
                 },
                 child: const Text('Disconnect from PC'),
               ),
-          ]),
-        ),
+              ]),
+            ),
+          ),
+        ]),
       ),
     );
   }

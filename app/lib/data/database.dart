@@ -517,7 +517,7 @@ class SaleRepo {
         'phonepeTransactionId': r['phonepe_transaction_id'], 'lines': _decode(r['lines_json']),
         'totals': _decode(r['totals_json']), 'doctorId': r['doctor_id'], 'doctorName': r['doctor_name'],
         'shiftId': r['shift_id'], 'cancelledBy': r['cancelled_by'], 'cancelledAt': r['cancelled_at'],
-        'createdAt': r['created_at'],
+        'createdAt': r['created_at'], 'store': _decode(r['store_json']),
       };
 
   List<Rec> all() => [for (final r in _db.select('SELECT * FROM sales ORDER BY seq DESC')) _map(_row(r))];
@@ -536,15 +536,16 @@ class SaleRepo {
     final sold = (s['soldBy'] as Map?)?.cast<String, Object?>() ?? const {};
     final lines = s['lines'];
     final totals = s['totals'];
+    final store = s['store'];
     _db.execute(
         'INSERT INTO sales (id,seq,customer_id,customer_name,date,total,items,payment,status,earned,redeemed,'
         'sold_by_id,sold_by_username,sold_by_name,gateway,phonepe_order_id,phonepe_transaction_id,lines_json,'
-        'totals_json,doctor_id,doctor_name,shift_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        'totals_json,doctor_id,doctor_name,shift_id,created_at,store_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         [s['id'], s['seq'], s['customerId'], s['customerName'], s['date'], s['total'], s['items'], s['payment'],
             s['status'], s['earned'] ?? 0, s['redeemed'] ?? 0, sold['userId'], sold['username'], sold['name'],
             s['gateway'], s['phonepeOrderId'], s['phonepeTransactionId'],
             lines is List && lines.isNotEmpty ? _encode(lines) : null, totals is Map ? _encode(totals) : null,
-            s['doctorId'], s['doctorName'], s['shiftId'], s['createdAt']]);
+            s['doctorId'], s['doctorName'], s['shiftId'], s['createdAt'], store is Map ? _encode(store) : null]);
   }
 }
 

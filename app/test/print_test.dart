@@ -69,7 +69,9 @@ void main() {
     expect(barcodeFor('08901234567890')!.$2, '8901234567890', reason: 'a GTIN-14 with a leading 0 is an EAN-13');
     expect(barcodeFor('ABC-123')!.$2, 'ABC-123', reason: 'other codes print as Code 128');
     expect(barcodeFor(''), isNull);
-    expect(qtyText({'qty': 10, 'unitLabel': 'tab'}), '10 tab');
+    expect(qtyText({'qty': 10, 'unitLabel': 'tab'}), '10 tabs');
+    expect(qtyText({'qty': 1, 'unitLabel': 'strip'}), '1 strip');
+    expect(qtyText({'qty': 3, 'unitLabel': ''}), '3');
     expect(discText({'disc': 550}), '5.5%');
     expect(discText({'disc': 0}), '—');
   });

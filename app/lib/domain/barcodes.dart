@@ -23,6 +23,11 @@ String normalizeBarcode(String? code) {
   return text.toUpperCase();
 }
 
+/// How a stored code is shown: an EAN-13 (stored as a 14-digit GTIN with a leading 0) as the 13 digits printed
+/// on the pack. Matching still uses the stored form.
+String displayBarcode(String code) =>
+    code.length == 14 && code.startsWith('0') && _isDigits(code) ? code.substring(1) : code;
+
 /// GS1 dates are YYMMDD; day 00 means the last day of that month. '' if it is not a date.
 String _gs1Date(String yymmdd) {
   if (yymmdd.length < 6 || !_isDigits(yymmdd.substring(0, 6))) return '';

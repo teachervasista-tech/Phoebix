@@ -106,7 +106,10 @@ class _ReturnDialogState extends State<_ReturnDialog> {
                       enabled: lines[i].integer('left') > 0,
                       keyboardType: TextInputType.number,
                       textAlign: TextAlign.center,
-                      decoration: const InputDecoration(labelText: 'Return'),
+                      // Shows 'Return'; a screen reader also hears which product, as each line has one.
+                      decoration: InputDecoration(
+                          label: Text('Return', semanticsLabel: 'Return quantity of ${lines[i].str('name')}')),
+                      onSubmitted: (_) => _busy ? null : _save(),
                     ),
                   ),
                 ]),
@@ -118,7 +121,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
               items: [for (final m in credit ? trade.refundModes : const ['Cash']) DropdownMenuItem(value: m, child: Text(m))],
               onChanged: (m) => setState(() => _mode = m ?? 'Cash'),
             ),
-            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
           ]),
         ),
         actions: [

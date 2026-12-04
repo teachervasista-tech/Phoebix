@@ -38,6 +38,7 @@ class _SettingsPageState extends State<SettingsPage> {
   final _store = {for (final (k, _) in storeFields) k: TextEditingController()};
   final _bank = {for (final (k, _) in bankFields) k: TextEditingController()};
   var _accountType = rules.accountTypes.first;
+  final _accountTypeFocus = FocusNode(); // kept: the dropdown is rebuilt (new key) on each choice
   final _port = TextEditingController();
   var _hubEnabled = false;
   Object? _shown;
@@ -54,6 +55,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void dispose() {
+    _accountTypeFocus.dispose();
     for (final c in [..._store.values, ..._bank.values, _port]) {
       c.dispose();
     }
@@ -189,7 +191,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyles.small),
         const SizedBox(height: 10),
         _form(_store, storeFields, wide: wide),
-        if (_storeError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_storeError!, style: TextStyles.error)),
+        if (_storeError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_storeError!)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerRight,
             child: FilledButton(key: const Key('save-store'), onPressed: _saveStore, child: const Text('Save store profile'))),
@@ -206,6 +208,7 @@ class _SettingsPageState extends State<SettingsPage> {
           width: wide ? 260 : double.infinity,
           child: DropdownButtonFormField<String>(
             key: ValueKey('account-$_accountType'),
+            focusNode: _accountTypeFocus,
             initialValue: _accountType,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Account type'),
@@ -213,7 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
             onChanged: (t) => setState(() => _accountType = t ?? rules.accountTypes.first),
           ),
         ),
-        if (_bankError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_bankError!, style: TextStyles.error)),
+        if (_bankError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_bankError!)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerRight,
             child: FilledButton(key: const Key('save-bank'), onPressed: _saveBank, child: const Text('Save bank details'))),
@@ -241,7 +244,7 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: const InputDecoration(labelText: 'Port'))),
           OutlinedButton(onPressed: _saveHub, child: const Text('Save')),
         ]),
-        if (_hubError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_hubError!, style: TextStyles.error)),
+        if (_hubError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_hubError!)),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text(_hubLine(hubStatus), key: const Key('hub-status'),

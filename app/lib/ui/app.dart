@@ -16,9 +16,12 @@ import 'state.dart';
 import 'theme.dart';
 
 class PhoebixApp extends StatefulWidget {
-  const PhoebixApp({required this.api, this.onDisconnect, this.licence, super.key});
+  const PhoebixApp({required this.api, this.onDisconnect, this.licence, this.compact = false, super.key});
 
   final PhoebixApi api;
+
+  /// The phone look: shorter fields, buttons and rows (see [phoebixTheme]).
+  final bool compact;
 
   /// On a phone: unpair and go back to the pairing screen.
   final Disconnect? onDisconnect;
@@ -64,7 +67,7 @@ class _PhoebixAppState extends State<PhoebixApp> {
         child: MaterialApp(
           title: 'Phoebix',
           debugShowCheckedModeBanner: false,
-          theme: phoebixTheme(),
+          theme: phoebixTheme(compact: widget.compact),
           home: const _Gate(),
         ),
       );

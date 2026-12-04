@@ -41,7 +41,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Edit / reset password'));
     await settle(tester);
-    await chooseInDialog(tester, 'admin', 'staff');
+    await chooseInDialog(tester, 'Administrator', 'Staff');
     await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
     await settle(tester);
     expect(find.textContaining('cannot remove your own administrator access'), findsOneWidget);

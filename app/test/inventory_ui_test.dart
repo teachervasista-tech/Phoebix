@@ -54,7 +54,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
     expect(find.text('Barcode not found'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextField, 'Choose a product'));
+    await tester.tap(find.widgetWithText(TextField, 'Product'));
     await settle(tester);
     await tester.tap(find.textContaining('Cough Relief Syrup').last);
     await settle(tester);

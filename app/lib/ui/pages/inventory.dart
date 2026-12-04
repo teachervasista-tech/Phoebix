@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../api/api.dart';
+import '../../domain/barcodes.dart';
 import '../../domain/json.dart';
 import '../../domain/models.dart';
 import '../../domain/money.dart';
 import '../../domain/rules.dart' as rules;
+import '../../domain/text.dart';
 import '../medicine.dart';
 import '../printing.dart';
 import '../scan.dart';
@@ -29,7 +31,7 @@ List<FieldSpec> productFields(Json? p, Json scan) {
     FieldSpec('brand', 'Brand · pack', initial: p?.str('brand') ?? ''),
     FieldSpec('manufacturer', 'Manufacturer', initial: p?.str('manufacturer') ?? ''),
     FieldSpec('composition', 'Composition (salt + strength)', initial: p?.str('composition') ?? ''),
-    FieldSpec('barcode', 'Barcode', initial: scan.str('code').isNotEmpty ? scan.str('code') : p?.str('barcode') ?? ''),
+    FieldSpec('barcode', 'Barcode', initial: scan.str('code').isNotEmpty ? scan.str('code') : displayBarcode(p?.str('barcode') ?? '')),
     FieldSpec('category', 'Category', kind: FieldKind.choice,
         options: categories.contains(category) ? categories : [...categories, category], initial: category),
     FieldSpec('hsn', 'HSN code', initial: p?.str('hsn') ?? ''),
@@ -40,17 +42,20 @@ List<FieldSpec> productFields(Json? p, Json scan) {
     FieldSpec('mrp', 'MRP per strip/pack (₹) *', initial: p == null ? '' : typedRupees(p.money('mrp'))),
     FieldSpec('gst', 'GST % *', kind: FieldKind.choice, options: [for (final g in rules.gstRates) '$g'],
         initial: '${p?.integer('gst', 12) ?? 12}'),
-    FieldSpec('reorder', 'Reorder level (strips)', initial: '${p?.integer('reorder', 10) ?? 10}'),
+    FieldSpec('reorder', 'Reorder level (packs)', initial: '${p?.integer('reorder', 10) ?? 10}'),
   ];
 }
 
 /// One row of the table: a batch of a product (or the product alone when it has no batches).
 class _Row {
-  const _Row(this.product, this.batch, {required this.warn});
+  const _Row(this.product, this.batch, {required this.alert});
 
   final Json product;
   final Json? batch;
-  final bool warn;
+
+  /// Why the row is shown in the warning colour, in words ('Low stock · Expired'); empty when it is not.
+  final String alert;
+  bool get warn => alert.isNotEmpty;
 }
 
 class InventoryPage extends StatefulWidget {
@@ -161,7 +166,10 @@ class _InventoryPageState extends State<InventoryPage> {
           'Expired' => expired,
           _ => true,
         };
-        if (keep) rows.add(_Row(p, b, warn: low_ || expired || nearExpiry));
+        if (keep) {
+          rows.add(_Row(p, b, alert: [if (low_) 'Low stock', if (expired) 'Expired' else if (nearExpiry) 'Near expiry']
+              .join(' · ')));
+        }
       }
     }
     return (rows, low, near);
@@ -262,7 +270,7 @@ class _InventoryPageState extends State<InventoryPage> {
         fields: [
           FieldSpec('product', 'Product', kind: FieldKind.readonly, initial: product.str('name')),
           FieldSpec('barcode', 'Barcode', kind: FieldKind.readonly,
-              initial: product.str('barcode').isEmpty ? '—' : product.str('barcode')),
+              initial: product.str('barcode').isEmpty ? '—' : displayBarcode(product.str('barcode'))),
           FieldSpec('batch', 'Batch no. *', initial: scan.str('batch')),
           FieldSpec('expiry', 'Expiry date *', kind: FieldKind.date, futureOnly: true, initial: scan.str('expiry')),
           FieldSpec('quantity', perPack > 1 ? 'Quantity (strips of $perPack) *' : 'Quantity *'),
@@ -363,7 +371,7 @@ class _InventoryPageState extends State<InventoryPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: isCompact(context) ? 8 : 12, vertical: isCompact(context) ? 6 : 10),
             child: Row(children: [
               Expanded(
                 child: TextField(
@@ -371,8 +379,10 @@ class _InventoryPageState extends State<InventoryPage> {
                   controller: _scan,
                   focusNode: _scanFocus,
                   autofocus: wide,
-                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), hintText: 'Scan barcode',
-                      helperText: cameraScanning ? 'Tap the camera to scan a pack, or type its code'
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), labelText: 'Scan barcode',
+                      // No room for the tip on a phone on its side: the list below needs the height.
+                      helperText: MediaQuery.sizeOf(context).height < 480 ? null
+                          : cameraScanning ? 'Tap the camera to scan a pack, or type its code'
                           : 'Scan a pack, or type its code + Enter',
                       suffixIcon: cameraButton(context, (code) {
                         _scan.text = code;
@@ -386,25 +396,27 @@ class _InventoryPageState extends State<InventoryPage> {
             ]),
           ),
         ),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        gap(context),
+        Wrap(spacing: 8, runSpacing: isCompact(context) ? 2 : 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: wide ? 320 : double.infinity,
             child: TextField(
               controller: _search,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name, salt, maker, HSN, barcode'),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search products',
+                  hintText: 'Name, salt, maker, HSN, barcode'),
               onChanged: (_) => setState(() {}),
             ),
           ),
           DropdownButton<String>(
             value: _filter,
+            isDense: isCompact(context),
             underline: const SizedBox(),
             items: [for (final f in filters) DropdownMenuItem(value: f, child: Text(f))],
             onChanged: (f) => setState(() => _filter = f ?? 'All'),
           ),
-          Text('${_products.length} products · $low low stock · $near batches near expiry', style: TextStyles.muted),
+          Text('${counted(_products.length, 'product')} · $low low stock · ${counted(near, 'batch', 'batches')} near expiry', style: TextStyles.muted),
         ]),
-        const SizedBox(height: 10),
+        gap(context),
         Expanded(
           child: Card(
             clipBehavior: Clip.antiAlias,
@@ -445,8 +457,8 @@ class _InventoryPageState extends State<InventoryPage> {
     return [
       p.str('name'), p.str('category'), p.str('hsn'), '${p.integer('gst')}%', b?.str('batch') ?? '—',
       b?.str('expiry') ?? '—', perPack > 1 ? '$perPack${p.flag('allowLoose') ? ' · loose' : ''}' : '—',
-      rules.formatStock(b?.integer('stock') ?? 0, perPack), '${p.integer('reorder')}', inr(p.money('price')),
-      inr(p.money('mrp')),
+      rules.formatStock(b?.integer('stock') ?? 0, perPack), rules.formatStock(p.integer('reorder') * perPack, perPack),
+      inr(p.money('price')), inr(p.money('mrp')),
     ];
   }
 
@@ -463,8 +475,11 @@ class _InventoryPageState extends State<InventoryPage> {
         Container(
           color: const Color(0xFFF1F4F6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: _cellsRow([for (final c in _columns) c.$1],
-              style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w600, fontSize: 12)),
+          child: Row(children: [
+            const SizedBox(width: 22),
+            Expanded(child: _cellsRow([for (final c in _columns) c.$1],
+                style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w600, fontSize: 12))),
+          ]),
         ),
         Expanded(
           child: ListView.builder(
@@ -482,7 +497,16 @@ class _InventoryPageState extends State<InventoryPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: _cellsRow(_cells(row), style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
+                      child: Row(children: [
+                        // The colour alone does not say why: the icon carries the reason, for its tooltip and
+                        // for screen readers.
+                        SizedBox(width: 22, child: row.warn
+                            ? Tooltip(message: row.alert, child: Icon(Icons.warning_amber_rounded, size: 16,
+                                color: Palette.coral, semanticLabel: row.alert))
+                            : null),
+                        Expanded(child: _cellsRow(_cells(row),
+                            style: TextStyle(color: row.warn ? Palette.coral : Palette.ink))),
+                      ]),
                     ),
                   ),
                 ),
@@ -498,9 +522,13 @@ class _InventoryPageState extends State<InventoryPage> {
     final perPack = p.integer('unitsPerPack', 1);
     return ListTile(
       title: Text(p.str('name'), style: TextStyle(color: row.warn ? Palette.coral : Palette.ink, fontWeight: FontWeight.w600)),
-      subtitle: Text(b == null
-          ? 'No stock · ${inr(p.money('price'))}'
-          : 'Batch ${b.str('batch')} · exp ${b.str('expiry')} · ${inr(p.money('price'))}'),
+      subtitle: Text.rich(TextSpan(children: [
+        // The reason in words, not only the colour of the name.
+        if (row.warn) TextSpan(text: '${row.alert} · ', style: const TextStyle(color: Palette.coral, fontWeight: FontWeight.w600)),
+        TextSpan(text: b == null
+            ? 'No stock · ${inr(p.money('price'))}'
+            : 'Batch ${b.str('batch')} · exp ${b.str('expiry')} · ${inr(p.money('price'))}'),
+      ])),
       trailing: Text(rules.formatStock(b?.integer('stock') ?? 0, perPack)),
       onTap: () => _productActions(p),
     );
@@ -539,7 +567,9 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.pop(context)},
       child: AlertDialog(
         title: const Text('Barcode not found'),
-        content: SizedBox(
+        // Scrolls on a phone on its side. Not `scrollable: true`: that measures intrinsic sizes, which the
+        // product picker (sized with a LayoutBuilder) cannot give.
+        content: SingleChildScrollView(child: SizedBox(
           width: 460,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(details, style: TextStyles.muted),
@@ -548,23 +578,17 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
             const SizedBox(height: 16),
             const Text('…or this pack is a product already in the list:'),
             const SizedBox(height: 8),
-            LayoutBuilder(
-              builder: (context, box) => DropdownMenu<Json>(
-                width: box.maxWidth,
-                enableFilter: true,
-                requestFocusOnTap: true,
-                menuHeight: 300,
-                hintText: 'Choose a product',
-                dropdownMenuEntries: [
-                  for (final p in products)
-                    DropdownMenuEntry(value: p, label: '${p.str('name')} · ${p.str('brand')}'
-                        '${p.str('barcode').isEmpty ? '' : ' (has a barcode)'}'),
-                ],
-                onSelected: (p) => setState(() => _choice = p),
-              ),
+            PickerField<Json>(
+              label: 'Product',
+              entries: [
+                for (final p in products)
+                  DropdownMenuEntry(value: p, label: '${p.str('name')} · ${p.str('brand')}'
+                      '${p.str('barcode').isEmpty ? '' : ' (has a barcode)'}'),
+              ],
+              onSelected: (p) => setState(() => _choice = p),
             ),
           ]),
-        ),
+        )),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           OutlinedButton(onPressed: _choice == null ? null : () => Navigator.pop(context, _choice),

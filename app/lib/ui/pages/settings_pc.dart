@@ -185,7 +185,7 @@ class _BackupPanelState extends State<BackupPanel> {
                   ),
                 ),
               ]),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(status, key: const Key('backup-status'),
@@ -321,11 +321,13 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
   final _version = TextEditingController();
   final _secret = TextEditingController();
   var _environment = 'sandbox';
+  final _environmentFocus = FocusNode(); // kept: the dropdown is rebuilt (new key) on each choice
   Object? _shown;
   String? _error;
 
   @override
   void dispose() {
+    _environmentFocus.dispose();
     for (final c in [_clientId, _version, _secret]) {
       c.dispose();
     }
@@ -373,6 +375,7 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
               Wrap(spacing: 12, runSpacing: 10, children: [
                 field(DropdownButtonFormField<String>(
                   key: ValueKey('phonepe-env-$_environment'),
+                  focusNode: _environmentFocus,
                   initialValue: _environment,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Mode'),
@@ -391,7 +394,7 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
                       hintText: s.flag('hasSecret') ? 'Saved · type to replace' : null),
                 )),
               ]),
-              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(

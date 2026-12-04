@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../api/api.dart';
 import '../domain/json.dart';
 import '../domain/money.dart';
+import '../domain/text.dart';
 import 'invoice.dart';
 import 'state.dart';
 import 'theme.dart';
@@ -154,7 +155,7 @@ class _SearchDialogState extends State<_SearchDialog> {
                   controller: _query,
                   autofocus: true,
                   style: const TextStyle(fontSize: 16),
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search Phoebix'),
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search Phoebix'),
                   onChanged: _update,
                   onSubmitted: (_) => _open(),
                 ),
@@ -212,7 +213,7 @@ Future<void> endShift(BuildContext context) async {
   Json? closed;
   await showForm(context,
       title: 'End shift',
-      note: '${figures.integer('bills')} bills ($modes). Opening cash ${inr(figures.obj('shift').money('openingCash'))}, '
+      note: '${counted(figures.integer('bills'), 'bill')} ($modes). Opening cash ${inr(figures.obj('shift').money('openingCash'))}, '
           'cash refunds ${inr(figures.money('cashRefunds'))}, dues collected in cash ${inr(figures.money('collected'))}, '
           'cash paid to distributors ${inr(figures.money('paidOut'))}.\n'
           'Expected in drawer: ${inr(figures.money('expectedCash'))}',
@@ -226,6 +227,6 @@ Future<void> endShift(BuildContext context) async {
   final verdict = diff == 0 ? 'Cash matches.' : 'Cash is ${diff > 0 ? 'over' : 'short'} by ${inr(diff.abs())}.';
   if (!context.mounted) return;
   await showMessage(context, 'Shift closed',
-      '${result.integer('bills')} bills · ${inr(result.money('sales'))}\n'
+      '${counted(result.integer('bills'), 'bill')} · ${inr(result.money('sales'))}\n'
       'Expected cash ${inr(result.money('expectedCash'))} · counted ${inr(result.obj('shift').money('closingCash'))}\n\n$verdict');
 }

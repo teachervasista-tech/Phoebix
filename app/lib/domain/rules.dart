@@ -35,6 +35,25 @@ String initialsFor(String name) {
   return initials.isEmpty ? '?' : initials;
 }
 
+// ---- contact details --------------------------------------------------------
+
+/// Throws unless [phone] is blank or has 10-13 digits.
+void checkOptionalPhone(String phone) {
+  final count = digitsOf(phone).length;
+  if (phone.isNotEmpty && (count < 10 || count > 13)) {
+    throw const RuleError('Enter a valid phone number (10-13 digits) or leave it blank.');
+  }
+}
+
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+/// Throws unless [email] is blank (or the '—' placeholder) or looks like name@domain.in.
+void checkOptionalEmail(String email) {
+  if (email.isNotEmpty && email != '—' && !_emailPattern.hasMatch(email)) {
+    throw const RuleError('Enter a valid email address or leave it blank.');
+  }
+}
+
 // ---- customers -------------------------------------------------------------
 
 /// A new customer's details from the form; phones already in use are refused (last 10 digits compared).
@@ -55,6 +74,7 @@ Customer validateCustomer(Json data, {Iterable<String> existingPhones = const []
     throw const RuleError('Enter a valid 15-character GSTIN or leave it blank.');
   }
   final email = cleanText(data['email'], 'Email', 120);
+  checkOptionalEmail(email);
   return Customer(name: name, phone: phone, email: email.isEmpty ? '—' : email,
       address: cleanText(data['address'], 'Address', 200), state: cleanText(data['state'], 'State', 60),
       gstin: gstin, drugLicense: cleanText(data['drugLicense'], 'Drug license', 40), initials: initialsFor(name));
@@ -276,6 +296,10 @@ StoreProfile validateStore(Json data) {
   if (store.gstin.isNotEmpty && !gstinPattern.hasMatch(store.gstin)) {
     throw const RuleError('Enter a valid 15-character GSTIN or leave it blank.');
   }
+  if (store.pincode.isNotEmpty && !RegExp(r'^\d{6}$').hasMatch(store.pincode.replaceAll(' ', ''))) {
+    throw const RuleError('Enter a 6-digit PIN code or leave it blank.');
+  }
+  checkOptionalPhone(store.phone);
   return store;
 }
 
@@ -437,7 +461,7 @@ CartTotals cartTotals(List<CartLine> lines, LoyaltyRules rules,
       ? 0
       : _minInt(customer.points, (gross * Exact.integer(rules.redeemMaxPercent).over(10000)).floor());
   final redeem = redeemInput.clamp(0, maxRedeem < 0 ? 0 : maxRedeem);
-  final total = (gross - paiseExact(redeem * 100)).max(Exact.zero);
+  final total = (gross - paiseExact(pointsToPaise(redeem))).max(Exact.zero);
   return CartTotals(lineDiscount: lineDiscount.roundHalfUp(), subtotal: subtotal.roundHalfUp(),
       discount: discount.roundHalfUp(), taxable: taxable.roundHalfUp(), tax: tax.roundHalfUp(),
       gross: gross.roundHalfUp(), maxRedeem: maxRedeem, redeem: redeem, total: total.roundHalfUp());

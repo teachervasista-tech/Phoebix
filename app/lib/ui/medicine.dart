@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
+import '../domain/barcodes.dart';
 import '../domain/json.dart';
 import '../domain/money.dart';
 import '../domain/rules.dart' show formatStock, isExpired;
@@ -81,9 +82,29 @@ class _InfoDialogState extends State<_InfoDialog> {
       ('Stock', '${info.str('stockText')}${info.flag('belowMin') ? '  (below minimum)' : ''}'
           '${info.flag('aboveMax') ? '  (above maximum)' : ''}'),
       ('Margin on last purchase', margin == null ? '—' : '$margin%'),
-      ('Barcode', p.str('barcode').isEmpty ? '—' : p.str('barcode')),
+      ('Barcode', p.str('barcode').isEmpty ? '—' : displayBarcode(p.str('barcode'))),
     ];
-    Widget table(List<String> headings, List<List<String>> rows, {Set<int> warn = const {}}) => SingleChildScrollView(
+    // A phone has no room for the tables: each row is a short paragraph of 'Heading value' pairs instead.
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    Widget table(List<String> headings, List<List<String>> rows, {Set<int> warn = const {}}) => narrow
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < rows.length; i++)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.line))),
+                child: Text.rich(TextSpan(
+                  style: warn.contains(i) ? const TextStyle(color: Palette.coral) : null,
+                  children: [
+                    TextSpan(text: rows[i].first, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    for (var c = 1; c < rows[i].length; c++) ...[
+                      TextSpan(text: ' · ${headings[c]} ', style: TextStyles.muted),
+                      TextSpan(text: rows[i][c]),
+                    ],
+                  ],
+                )),
+              ),
+          ])
+        : SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
             headingRowHeight: 32,
@@ -110,16 +131,24 @@ class _InfoDialogState extends State<_InfoDialog> {
           for (final (label, value) in facts)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(width: 170, child: Text(label, style: TextStyles.muted)),
-                Expanded(child: Text(value)),
-              ]),
+              // On a phone the label sits above its value, which then has the full width (long barcodes stay whole).
+              child: narrow
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(label, style: TextStyles.small),
+                      Text(value),
+                    ])
+                  : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(width: 170, child: Text(label, style: TextStyles.muted)),
+                      Expanded(child: Text(value)),
+                    ]),
             ),
           const SizedBox(height: 12),
           const Text('Batches', style: TextStyles.h2),
           table(['Batch', 'Expiry', 'Stock', 'Cost/pack', 'Bought from'], [
             for (final b in batches)
-              [b.str('batch'), b.str('expiry'), formatStock(b.integer('stock'), perPack),
+              // 'expired' in words too, not only the warning colour.
+              [b.str('batch'), '${b.str('expiry')}${isExpired(b.str('expiry')) ? ' (expired)' : ''}',
+                formatStock(b.integer('stock'), perPack),
                 b.money('purchaseRate') == 0 ? '—' : inr(b.money('purchaseRate')),
                 b.str('distributor').isEmpty ? '—' : b.str('distributor')],
           ], warn: {for (var i = 0; i < batches.length; i++) if (isExpired(batches[i].str('expiry'))) i}),
@@ -133,18 +162,18 @@ class _InfoDialogState extends State<_InfoDialog> {
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final (key, label) in const [('reorder', 'Reorder (packs)'), ('min', 'Min stock'), ('max', 'Max stock'),
+            for (final (key, label) in const [('reorder', 'Reorder (packs)'), ('min', 'Min stock (packs)'), ('max', 'Max stock (packs)'),
                 ('disc', 'Max disc %')])
               SizedBox(width: 140, child: TextField(controller: _limits[key], readOnly: !admin,
                   decoration: InputDecoration(labelText: label))),
           ]),
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.error)),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
         ]),
       ),
       actions: [
         TextButton(
           onPressed: () => showSubstitutes(context, p.str('id'), onAdd: widget.onAdd),
-          child: const Text('Substitutes (Alt+S)'),
+          child: Text('Substitutes${isWide(context) ? ' (Alt+S)' : ''}'),
         ),
         if (widget.onAdd != null)
           TextButton(onPressed: () {

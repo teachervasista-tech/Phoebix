@@ -152,6 +152,23 @@ void main() {
       final split = recs(invoice['lines']).fold<int>(0, (s, l) => s + (l['cgst']! as int) + (l['sgst']! as int));
       expect(split, closeTo(rec(sale['totals'])['tax']! as int, 2));
     });
+
+    test('an old bill keeps the store details it was made under', () async {
+      await svc.admin();
+      final before = svc.settings.store();
+      final (request, _, _) = saleRequest(svc);
+      final old = svc.billing.checkout(request, 'Cash')['id']! as String;
+      final printed = svc.billing.invoice(old);
+      svc.settings.saveStore({...before, 'gstin': '27AAPFU0939F1ZV', 'address': '12 New Road', 'state': 'Gujarat'});
+      final reprinted = svc.billing.invoice(old);
+      expect(reprinted['store'], printed['store']);
+      expect(reprinted['title'], printed['title']);
+      expect(reprinted['intra'], printed['intra']);
+      final (again, _, _) = saleRequest(svc);
+      final fresh = svc.billing.invoice(svc.billing.checkout(again, 'Cash')['id']! as String);
+      expect(rec(fresh['store'])['gstin'], '27AAPFU0939F1ZV');
+      expect(fresh['title'], 'TAX INVOICE');
+    });
   });
 
   group('online payments', () {
@@ -755,6 +772,23 @@ void main() {
       final raw = sqlite3.open(copy)..execute('PRAGMA user_version = 99');
       raw.close();
       expect(() => Database.open(copy), throwsA(isA<DataError>()));
+    });
+
+    test('a version 1 database is upgraded: its bills fall back to the current store details', () {
+      final dir = Directory.systemTemp.createTempSync('phoebix-test-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final copy = '${dir.path}/v1.sqlite3';
+      svc.db.copyTo(copy);
+      sqlite3.open(copy)
+        ..execute('ALTER TABLE sales DROP COLUMN store_json; PRAGMA user_version = 1;')
+        ..close();
+      final upgraded = Database.open(copy);
+      expect(upgraded.read((r) => r.sales.all()), hasLength(6));
+      expect(upgraded.read((r) => r.sales.all()).first['store'], isNull);
+      upgraded.close();
+      final raw = sqlite3.open(copy);
+      expect(raw.select('PRAGMA user_version').first.columnAt(0), 2);
+      raw.close();
     });
   });
 

@@ -69,10 +69,15 @@ class SimpleTable extends StatelessWidget {
         physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
         itemCount: rows.length,
         separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, i) => InkWell(
-          onTap: onOpen == null && onSelect == null ? null : () => (onOpen ?? onSelect)!(rows[i].id),
-          child: compact!(rows[i]),
-        ),
+        itemBuilder: (context, i) {
+          final tile = compact!(rows[i]);
+          // A tile that handles its own taps is one focus stop already; wrapping it would add a second, blank one.
+          if (tile is ListTile && tile.onTap != null) return tile;
+          return InkWell(
+            onTap: onOpen == null && onSelect == null ? null : () => (onOpen ?? onSelect)!(rows[i].id),
+            child: tile,
+          );
+        },
       );
     }
     final table = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -175,17 +180,37 @@ class _DateRangeBarState extends State<DateRangeBar> {
   }
 
   @override
-  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(width: 170, child: DateField(controller: _start, label: 'From', onSubmitted: _apply, onPicked: _apply)),
-        SizedBox(width: 170, child: DateField(controller: _end, label: 'To', onSubmitted: _apply, onPicked: _apply)),
-        for (final (text, range) in [
-          ('Today', DateRange.lastDays(0)), ('7 days', DateRange.lastDays(7)), ('30 days', DateRange.lastDays(30)),
-          ('This year', DateRange.lastDays(365)), ('All', const DateRange.all()),
-        ])
-          ActionChip(label: Text(text), onPressed: () => _quick(range)),
-        ?widget.trailing,
+  Widget build(BuildContext context) {
+    final from = DateField(controller: _start, label: 'From', onSubmitted: _apply, onPicked: _apply);
+    final to = DateField(controller: _end, label: 'To', onSubmitted: _apply, onPicked: _apply);
+    final choices = [
+      for (final (text, range) in [
+        ('Today', DateRange.lastDays(0)), ('7 days', DateRange.lastDays(7)), ('30 days', DateRange.lastDays(30)),
+        ('This year', DateRange.lastDays(365)), ('All', const DateRange.all()),
+      ])
+        ActionChip(label: Text(text), onPressed: () => _quick(range)),
+      ?widget.trailing,
+    ];
+    if (isCompact(context) && !isWide(context)) {
+      // A phone: the two dates side by side and the quick choices in one row that scrolls sideways, instead of
+      // three wrapped lines above the list.
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [Expanded(child: from), const SizedBox(width: 8), Expanded(child: to)]),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (final (i, choice) in choices.indexed) ...[if (i > 0) const SizedBox(width: 6), choice],
+          ]),
+        ),
       ]);
+    }
+    return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      SizedBox(width: 170, child: from),
+      SizedBox(width: 170, child: to),
+      ...choices,
+    ]);
+  }
 }
 
 /// The message of an [ApiError], or null when [call] succeeds.
