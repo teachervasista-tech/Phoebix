@@ -28,6 +28,9 @@ void main() {
     expect(find.text('Meena Joshi'), findsOneWidget);
     expect(find.text('Must change at next sign-in'), findsWidgets);
 
+    // The menu scrolls as one: with every administrator page listed, Sign out is below a 900-pixel window.
+    await tester.ensureVisible(find.text('Sign out'));
+    await settle(tester);
     await tester.tap(find.text('Sign out'));
     await settle(tester);
     await signIn(tester, 'meena', 'welcome-123');
