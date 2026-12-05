@@ -16,6 +16,7 @@ import '../services/catalog.dart';
 import '../services/container.dart';
 import '../services/purchasing.dart';
 import '../services/reports.dart';
+import 'protocol.dart';
 
 typedef Handler = FutureOr<Object?> Function(Services s, Json a);
 
@@ -181,6 +182,11 @@ final Map<String, Method> methods = {
       remote: false, signedOut: true),
 
   // ---- this PC only: its licence (phones are covered by the PC's) -------------------------------------------
+  // ---- first run on a PC: register the shop, then activate --------------------------------------------
+  'registration.status': Method((s, a) => s.registration.status(), remote: false, signedOut: true),
+  'registration.submit': Method((s, a) => s.registration.submit(a.obj('data'), version: appVersion),
+      remote: false, signedOut: true),
+  'registration.send': Method((s, a) => s.registration.send(), remote: false, signedOut: true),
   'license.status': Method((s, a) => s.license?.status() ?? _unlicensed, remote: false, signedOut: true),
   'license.check': Method((s, a) => s.license?.check() ?? _unlicensed, remote: false, signedOut: true),
   'license.activate': Method((s, a) => s.license?.activate(_opt(a, 'key')) ?? _unlicensed, remote: false, signedOut: true),

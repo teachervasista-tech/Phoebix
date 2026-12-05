@@ -326,6 +326,44 @@ BankDetails validateBank(Json data) {
   return bank;
 }
 
+const businessTypes = ['Proprietorship', 'Partnership', 'Private limited', 'LLP', 'Other'];
+final panPattern = RegExp(r'^[A-Z]{5}\d{4}[A-Z]$');
+
+/// The business behind a shop being registered (first run on the PC): who owns it and how to reach them.
+/// Owner, business name, mobile and email are required, so the activation team can reply.
+Map<String, String> validateBusiness(Json data) {
+  String field(String key, String label, int limit) => cleanText(data[key], label, limit);
+  final business = {
+    'businessName': field('businessName', 'Business name', 80), 'ownerName': field('ownerName', 'Owner name', 80),
+    'businessType': field('businessType', 'Business type', 40), 'phone': field('phone', 'Mobile', 20),
+    'email': field('email', 'Email', 120), 'pan': field('pan', 'PAN', 10).toUpperCase().replaceAll(' ', ''),
+  };
+  if (business['businessName']!.isEmpty || business['ownerName']!.isEmpty) {
+    throw const RuleError('Business name and owner name are required.');
+  }
+  if (business['businessType']!.isEmpty) business['businessType'] = businessTypes.first;
+  if (!businessTypes.contains(business['businessType'])) throw const RuleError('Choose a valid business type.');
+  if (business['phone']!.isEmpty || business['email']!.isEmpty) {
+    throw const RuleError('Mobile and email are required, so we can send your licence key.');
+  }
+  checkOptionalPhone(business['phone']!);
+  checkOptionalEmail(business['email']!);
+  if (business['pan']!.isNotEmpty && !panPattern.hasMatch(business['pan']!)) {
+    throw const RuleError('Enter a valid 10-character PAN (for example ABCDE1234F) or leave it blank.');
+  }
+  return business;
+}
+
+/// The store profile for registration: [validateStore], plus the address and drug licence a pharmacy must have.
+StoreProfile validateRegisteredStore(Json data) {
+  final store = validateStore(data);
+  if ([store.address, store.city, store.state, store.pincode].any((v) => v.isEmpty)) {
+    throw const RuleError('Enter the store address, city, state and PIN code.');
+  }
+  if (store.drugLicense.isEmpty) throw const RuleError('Enter the drug licence number.');
+  return store;
+}
+
 String validatePassword(Object? password) {
   if (password is! String || charCount(password) < 8 || charCount(password) > 128) {
     throw const RuleError('Password must be 8-128 characters.');

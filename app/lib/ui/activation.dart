@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api.dart';
 import '../domain/json.dart';
+import 'registration.dart';
 import 'state.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -21,6 +22,7 @@ class _ActivationPageState extends State<ActivationPage> {
   final _key = TextEditingController();
   String? _error;
   var _busy = false;
+  var _sending = false;
 
   @override
   void dispose() {
@@ -46,9 +48,42 @@ class _ActivationPageState extends State<ActivationPage> {
     }
   }
 
+  Future<void> _sendRegistration() async {
+    final app = AppScope.of(context, listen: false);
+    setState(() => _sending = true);
+    await app.sendRegistration();
+    if (!mounted) return;
+    setState(() => _sending = false);
+    final message = app.registration?.str('message') ?? '';
+    if (app.registrationPending && message.isNotEmpty) toast(context, message);
+  }
+
+  /// What became of the shop's registration email, when this PC registered.
+  Widget? _registrationNote(AppState app) {
+    final registration = app.registration;
+    if (registration == null || !registration.flag('registered')) return null;
+    if (registration.flag('sent')) {
+      return Text('Your registration was sent to ${registration.str('to')}. Your licence key will be emailed to you.',
+          key: const Key('registration-sent'), style: TextStyles.small);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const ErrorNote('Your registration email has not been sent yet. Phoebix will try again when it next starts.'),
+      Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+        TextButton(onPressed: () => copyRegistration(context, registration), child: const Text('Copy details')),
+        TextButton(
+          key: const Key('registration-send-again'),
+          onPressed: _sending ? null : _sendRegistration,
+          child: Text(_sending ? 'Sending…' : 'Send again'),
+        ),
+      ]),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final licence = AppScope.of(context).licence ?? const <String, Object?>{};
+    final app = AppScope.of(context);
+    final licence = app.licence ?? const <String, Object?>{};
+    final registered = _registrationNote(app);
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -65,6 +100,7 @@ class _ActivationPageState extends State<ActivationPage> {
                   const SizedBox(height: 8),
                   Text(licence.str('message', 'Enter your licence key to activate Phoebix on this computer.'),
                       key: const Key('licence-message')),
+                  if (registered != null) ...[const SizedBox(height: 12), registered],
                   const SizedBox(height: 20),
                   TextField(
                     key: const Key('licence-key'),

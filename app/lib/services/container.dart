@@ -13,13 +13,16 @@ import 'licensing.dart';
 import 'payments.dart';
 import 'phonepe.dart';
 import 'purchasing.dart';
+import 'registration.dart';
+import 'registration_config.dart';
 import 'reports.dart';
 import 'search.dart';
 import 'shifts.dart';
 
 class Services {
   Services(this.db, {Session? session, PaymentGateway? gateway, Map<String, (int, DateTime?)>? loginFailures,
-      this.backupDir = '', this.license, this.hasher = hashPassword})
+      this.backupDir = '', this.license, this.hasher = hashPassword, this.relay,
+      this.relayUrl = activationRelayUrl})
       : session = session ?? Session(),
         gateway = gateway ?? PhonePeGateway.forDatabase(db),
         loginFailures = loginFailures ?? {} {
@@ -39,6 +42,7 @@ class Services {
     backup = BackupService(db, this.session, backupDir);
     reports = ReportService(db, this.session, backupWarning: backup.warning);
     devices = DeviceService(db, this.session);
+    registration = RegistrationService(db, license: license, transport: relay, relayUrl: relayUrl);
   }
 
   final Database db;
@@ -57,6 +61,10 @@ class Services {
   /// How new passwords are hashed (tests use fewer rounds).
   final PasswordHasher hasher;
 
+  /// Sends the registration email to [relayUrl] (tests use a fake); null: the Apps Script web app over HTTPS.
+  final RelayTransport? relay;
+  final String relayUrl;
+
   late final AuthService auth;
   late final UserService users;
   late final SettingsService settings;
@@ -73,8 +81,9 @@ class Services {
   late final ReportService reports;
   late final DeviceService devices;
   late final BackupService backup;
+  late final RegistrationService registration;
 
   /// Another set of services over the same database with its own signed-in user (one per paired device).
   Services forSession([Session? session]) => Services(db, session: session ?? Session(), gateway: gateway,
-      loginFailures: loginFailures, backupDir: backupDir, license: license, hasher: hasher);
+      loginFailures: loginFailures, backupDir: backupDir, license: license, hasher: hasher, relay: relay, relayUrl: relayUrl);
 }

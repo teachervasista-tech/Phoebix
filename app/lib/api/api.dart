@@ -96,7 +96,8 @@ Future<Object?> dispatch(Services services, String method, Json args, {bool remo
     throw ApiError(remote ? 'This action is not available on phones and tablets.' : 'Unknown request: $method', 'internal');
   }
   final license = services.license;
-  if (license != null && !license.ok && !method.startsWith('license.') && method != 'backup.auto') {
+  final allowedUnlicensed = method.startsWith('license.') || method.startsWith('registration.') || method == 'backup.auto';
+  if (license != null && !license.ok && !allowedUnlicensed) {
     throw ApiError('${license.last['message'] ?? 'Phoebix is not licensed on this computer.'}', 'licence');
   }
   try {

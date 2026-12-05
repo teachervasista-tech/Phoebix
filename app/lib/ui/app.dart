@@ -11,12 +11,14 @@ import '../domain/json.dart';
 import '../platform/window.dart';
 import 'activation.dart';
 import 'login.dart';
+import 'registration.dart';
 import 'shell.dart';
 import 'state.dart';
 import 'theme.dart';
 
 class PhoebixApp extends StatefulWidget {
-  const PhoebixApp({required this.api, this.onDisconnect, this.licence, this.compact = false, super.key});
+  const PhoebixApp(
+      {required this.api, this.onDisconnect, this.licence, this.registration, this.compact = false, super.key});
 
   final PhoebixApi api;
 
@@ -29,17 +31,22 @@ class PhoebixApp extends StatefulWidget {
   /// The licence status checked before the window opened (main.dart), so the first screen is the right one.
   final Json? licence;
 
+  /// Whether this PC still has to register the shop (main.dart), checked with the licence.
+  final Json? registration;
+
   @override
   State<PhoebixApp> createState() => _PhoebixAppState();
 }
 
 class _PhoebixAppState extends State<PhoebixApp> {
-  late final AppState _state = AppState(widget.api, onDisconnect: widget.onDisconnect, licence: widget.licence);
+  late final AppState _state =
+      AppState(widget.api, onDisconnect: widget.onDisconnect, licence: widget.licence, registration: widget.registration);
 
   @override
   void initState() {
     super.initState();
     unawaited(_state.startLicenceChecks());
+    unawaited(_state.sendRegistration());
     if (!widget.api.isRemote) unawaited(runBeforeWindowCloses(_closing));
   }
 
@@ -80,6 +87,7 @@ class _Gate extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     if (state.closing) return const _Closing();
+    if (state.mustRegister) return const RegistrationPage();
     if (!state.licensed) return const ActivationPage();
     if (!state.signedIn) return const LoginPage();
     if (state.mustChangePassword) return const ChangePasswordPage();

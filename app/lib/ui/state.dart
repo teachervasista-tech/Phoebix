@@ -26,7 +26,7 @@ typedef Disconnect = void Function(String? reason);
 const licenceRecheck = Duration(hours: 6);
 
 class AppState extends ChangeNotifier {
-  AppState(this.api, {this.onDisconnect, this.licence});
+  AppState(this.api, {this.onDisconnect, this.licence, this.registration});
 
   final PhoebixApi api;
 
@@ -52,6 +52,31 @@ class AppState extends ChangeNotifier {
   /// This PC's licence status as last checked (null: not checked yet, treated as fine until the check says
   /// otherwise; the PC refuses every call without a licence anyway). Phones are covered by the PC's licence.
   Json? licence;
+
+  /// This PC's shop registration (first run): {show, registered, sent, message, …}; null when not checked.
+  Json? registration;
+
+  /// The shop has to register before the activation screen (a new PC that was never activated).
+  bool get mustRegister => !isRemote && (registration?.flag('show') ?? false);
+
+  /// A registration is saved but its email has not gone yet.
+  bool get registrationPending =>
+      (registration?.flag('registered') ?? false) && !(registration?.flag('sent') ?? false);
+
+  void registrationChanged(Json status) {
+    registration = status;
+    notifyListeners();
+  }
+
+  /// Sends a registration email that could not be sent before (no internet then). Quiet when it fails again.
+  Future<void> sendRegistration() async {
+    if (isRemote || !registrationPending) return;
+    try {
+      registrationChanged(await api.record('registration.send'));
+    } on ApiError {
+      // Tried again on the next start, or from the activation screen.
+    }
+  }
 
   /// The window is closing (taking the closing backup).
   bool closing = false;

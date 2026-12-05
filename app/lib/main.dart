@@ -49,7 +49,13 @@ Future<void> main() async {
   } on ApiError catch (error) {
     licence = {'ok': false, 'required': true, 'message': error.message};
   }
-  runApp(PhoebixApp(api: api, licence: licence));
+  Json? registration;
+  try {
+    registration = await api.record('registration.status');
+  } on ApiError {
+    registration = null; // the activation screen still works; registering is not required to activate
+  }
+  runApp(PhoebixApp(api: api, licence: licence, registration: registration));
 }
 
 /// Shown instead of the app when the database cannot be opened (a locked or damaged file, a full disk).
