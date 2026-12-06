@@ -103,6 +103,40 @@ void main() {
     expect(find.text('Bill is empty'), findsOneWidget);
   });
 
+  testWidgets('New Sale on a PC window of the usual height: the bill lines keep their room, nothing overflows',
+      (tester) async {
+    // 820 tall is Phoebix's own window; the summary used to take all of the lines' room there, and overflow below.
+    tester.view.physicalSize = const Size(1320, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = await tester.runAsync(readyShop);
+    await tester.pumpWidget(PhoebixApp(api: api!));
+    await signIn(tester, 'admin', 'counter-2026');
+    await tester.tap(find.text('New Sale').first);
+    await settle(tester);
+    for (final name in ['cough relief', 'antiseptic']) {
+      await tester.enterText(find.byKey(const Key('pos-search')), name);
+      await settle(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+    }
+    expect(find.text('2 items in bill'), findsOneWidget);
+    final checkout = find.byKey(const Key('pos-checkout'));
+    final bill = find.ancestor(of: checkout, matching: find.byType(Card));
+    // Both lines are on screen in the bill (not only in the product list), with the summary open.
+    expect(find.textContaining('Hide summary'), findsOneWidget);
+    for (final name in ['Cough Relief Syrup', 'Antiseptic Cream']) {
+      expect(find.descendant(of: bill, matching: find.text(name)).hitTestable(), findsOneWidget);
+    }
+    expect(checkout.hitTestable(), findsOneWidget);
+
+    // A cramped window: the lines and summary scroll; the total and Checkout stay in view, nothing overflows.
+    tester.view.physicalSize = const Size(1320, 640);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(checkout.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('phone: the menu is a drawer and New Sale switches between products and the bill', (tester) async {
     phone(tester);
     final api = await tester.runAsync(readyShop);

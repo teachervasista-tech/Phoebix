@@ -49,15 +49,21 @@ class SimpleTable extends StatelessWidget {
   /// Size to the rows (inside a scrolling page) instead of filling the space.
   final bool shrinkWrap;
 
-  double get _minWidth => columns.fold(0.0, (sum, c) => sum + (c.width == 0 ? 200 : c.width)) + 24;
+  /// Between columns, so a right-aligned number never runs into the text of the next column.
+  static const _gap = 12.0;
+
+  double get _minWidth =>
+      columns.fold(0.0, (sum, c) => sum + (c.width == 0 ? 200 : c.width)) + _gap * (columns.length - 1) + 24;
 
   Widget _line(List<String> cells, TextStyle style) => Row(children: [
-        for (var i = 0; i < columns.length; i++)
+        for (var i = 0; i < columns.length; i++) ...[
+          if (i > 0) const SizedBox(width: _gap),
           if (columns[i].width == 0)
             Expanded(child: Text(i < cells.length ? cells[i] : '', style: style, overflow: TextOverflow.ellipsis))
           else
             SizedBox(width: columns[i].width, child: Text(i < cells.length ? cells[i] : '', style: style,
                 textAlign: columns[i].align, overflow: TextOverflow.ellipsis)),
+        ],
       ]);
 
   @override

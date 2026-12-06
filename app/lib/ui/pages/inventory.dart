@@ -462,13 +462,16 @@ class _InventoryPageState extends State<InventoryPage> {
     ];
   }
 
+  // A gap between columns, so the right-aligned GST never runs into the batch number after it.
   Widget _cellsRow(List<String> cells, {TextStyle? style}) => Row(children: [
-        for (var i = 0; i < _columns.length; i++)
+        for (var i = 0; i < _columns.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
           if (_columns[i].$2 == 0)
             Expanded(child: Text(cells[i], style: style, overflow: TextOverflow.ellipsis))
           else
             SizedBox(width: _columns[i].$2.toDouble(),
                 child: Text(cells[i], style: style, textAlign: _columns[i].$3, overflow: TextOverflow.ellipsis)),
+        ],
       ]);
 
   Widget _table(List<_Row> rows) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -1051,15 +1051,15 @@ class _PosPageState extends State<PosPage> {
       ),
     ]);
 
+    final heading = Row(children: [
+      Expanded(child: Text(tab.cart.isEmpty ? 'Bill is empty'
+          : '${tab.cart.length} item${tab.cart.length == 1 ? '' : 's'} in bill', style: TextStyles.muted)),
+      TextButton(onPressed: () => setState(() => _summaryVisible = !_summaryVisible),
+          child: Text('${_summaryVisible ? 'Hide' : 'Show'} summary${wide ? ' (Alt+F)' : ''}')),
+      TextButton(onPressed: tab.cart.isEmpty ? null : _clearBill, child: const Text('Clear')),
+    ]);
+
     final pay = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text(tab.cart.isEmpty ? 'Bill is empty'
-            : '${tab.cart.length} item${tab.cart.length == 1 ? '' : 's'} in bill', style: TextStyles.muted)),
-        TextButton(onPressed: () => setState(() => _summaryVisible = !_summaryVisible),
-            child: Text('${_summaryVisible ? 'Hide' : 'Show'} summary${wide ? ' (Alt+F)' : ''}')),
-        TextButton(onPressed: tab.cart.isEmpty ? null : _clearBill, child: const Text('Clear')),
-      ]),
-      if (_summaryVisible) summary,
       Align(alignment: Alignment.centerRight,
           child: Text(inr(totals.money('total')), key: const Key('pos-total'), style: TextStyles.stat)),
       gap(context, 6),
@@ -1100,14 +1100,22 @@ class _PosPageState extends State<PosPage> {
       child: Padding(
         padding: EdgeInsets.all(isCompact(context) ? 8 : 12),
         child: wide
+            // The summary scrolls with the lines, under them: on a PC window of the usual height there is no
+            // room for both above the total, and the lines must not be squeezed out (or the panel overflow).
+            // The total, payment and Checkout stay in view below.
             ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 party,
                 const Divider(height: 20),
-                Expanded(child: SingleChildScrollView(child: lines)),
+                Expanded(child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [lines, if (_summaryVisible) ...[const Divider(height: 20), summary]]))),
                 const Divider(height: 12),
+                heading,
                 pay,
               ])
-            : ListView(children: [party, const Divider(height: 20), lines, const Divider(height: 12), pay]),
+            : ListView(children: [
+                party, const Divider(height: 20), lines, const Divider(height: 12), heading,
+                if (_summaryVisible) summary, pay,
+              ]),
       ),
     );
   }
