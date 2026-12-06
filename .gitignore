@@ -7,3 +7,5 @@ data/
 backups/
 window-profile/
 .env
+# The YouTube tour rendered by app/tool/video (hundreds of MB).
+/video/

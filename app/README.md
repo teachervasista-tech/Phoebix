@@ -54,3 +54,18 @@ powershell -ExecutionPolicy Bypass -File tool\make_upload_key.ps1   # once: the 
 powershell -ExecutionPolicy Bypass -File tool\release_android.ps1   # the .aab for Google Play
 python tool/make_icons.py                                           # after changing assets/phoebix.png
 ```
+
+## Video tour
+
+[tool/video/tour.dart](tool/video/tour.dart) drives the desktop app (and the phone look) over a demo shop and saves
+a 1080p frame sequence with captions; [tool/video/encode.ps1](tool/video/encode.ps1) turns it into an MP4 with the
+encoder built into Windows. It takes about 7 minutes, and nothing needs installing:
+
+```powershell
+$env:PHOEBIX_VIDEO_OUT = "$env:TEMP\phoebix-frames"; flutter test tool/video/tour.dart
+powershell -ExecutionPolicy Bypass -File tool\video\encode.ps1 -Frames $env:PHOEBIX_VIDEO_OUT -Out ..\video\Phoebix-tour.mp4
+```
+
+`chapters.txt` in the frames folder has the timestamps for the YouTube description. The tour reads the screens by
+their labels: when a label it uses changes, the run stops at that step (set `PHOEBIX_VIDEO_TRACE` to a file to
+log each step).
