@@ -49,6 +49,7 @@ class Studio {
   final pressed = ValueNotifier<bool>(false);
   final caption = ValueNotifier<(String, String)?>(null);
   final card = ValueNotifier<(String, String)?>(null);
+  final contact = ValueNotifier<bool>(false);
 
   TestGesture? _mouse;
   Uint8List? _last;
@@ -57,6 +58,7 @@ class Studio {
   final chapters = <(Duration, String)>[];
   int _saved = 0;
   ui.Image? logo;
+  ui.Image? vasista;
   String? _lastName;
 
   /// Keeps a copy of the picture on screen now as snap-[name].png (for checking the tour, not for the video).
@@ -100,10 +102,12 @@ class Studio {
     tester.view.devicePixelRatio = scale;
     if (out.existsSync()) out.deleteSync(recursive: true);
     out.createSync(recursive: true);
-    logo = await tester.runAsync(() async {
-      final codec = await ui.instantiateImageCodec(File('assets/brand/phoebix.png').readAsBytesSync(), targetWidth: 220);
-      return (await codec.getNextFrame()).image;
-    });
+    Future<ui.Image?> image(String path, int width) => tester.runAsync(() async {
+          final codec = await ui.instantiateImageCodec(File(path).readAsBytesSync(), targetWidth: width);
+          return (await codec.getNextFrame()).image;
+        });
+    logo = await image('assets/brand/phoebix.png', 220);
+    vasista = await image('tool/video/vasista.png', 780);
   }
 
   Future<void> _mouseReady() async {
@@ -254,6 +258,16 @@ class Studio {
     await wait(0.5);
   }
 
+  /// The closing card: Vasista Technologies, to contact for a demo or to buy. It stays up to the end of the
+  /// video, long enough for YouTube's end screen.
+  Future<void> contactCard({double hold = 12}) async {
+    chapters.add((time, 'Contact for a demo or to buy'));
+    caption.value = null;
+    pointer.value = const Offset(-50, -50);
+    contact.value = true;
+    await wait(hold);
+  }
+
   /// Writes the frame list (each saved PNG and how many frames it is held) and the chapters.
   void finish() {
     File('${out.path}/frames.txt').writeAsStringSync('$fps${_list.toString()}\n');
@@ -289,6 +303,14 @@ class _Overlay extends StatelessWidget {
             opacity: card == null ? 0 : 1,
             duration: const Duration(milliseconds: 450),
             child: card == null ? const SizedBox.shrink() : _Card(card, studio.logo),
+          ),
+        ),
+        ValueListenableBuilder(
+          valueListenable: studio.contact,
+          builder: (context, on, _) => AnimatedOpacity(
+            opacity: on ? 1 : 0,
+            duration: const Duration(milliseconds: 600),
+            child: on ? _Contact(studio.vasista) : const SizedBox.shrink(),
           ),
         ),
         ValueListenableBuilder(
@@ -385,6 +407,96 @@ class _Card extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// The closing card in Vasista Technologies' colours: its logo, and its email and phone for a demo or to buy.
+class _Contact extends StatelessWidget {
+  const _Contact(this.logo);
+
+  final ui.Image? logo;
+
+  static const _navy = Color(0xFF0F2E5A);
+  static const _blue = Color(0xFF0881D2);
+  static const _teal = Color(0xFF08798F);
+  static const _font = _Overlay._font;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: Colors.white,
+        child: Stack(fit: StackFit.expand, children: [
+          const CustomPaint(painter: _Streaks()),
+          Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              RawImage(image: logo, width: 390),
+              const SizedBox(height: 44),
+              const Text('Book a demo or buy Phoebix', style: TextStyle(fontFamily: _font, fontSize: 40,
+                  fontWeight: FontWeight.w700, color: _navy)),
+              const SizedBox(height: 10),
+              const Text('Talk to us about billing, stock and GST for your pharmacy.', style: TextStyle(
+                  fontFamily: _font, fontSize: 21, color: Color(0xFF4A5D78))),
+              const SizedBox(height: 40),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                _way(Icons.mail_outline, 'info@vasista-tech.com'),
+                const SizedBox(width: 28),
+                _way(Icons.call_outlined, '+91 94933 59677'),
+              ]),
+            ]),
+          ),
+        ]),
+      );
+
+  Widget _way(IconData icon, String text) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 30, 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF2F6FB),
+          borderRadius: BorderRadius.circular(40),
+          border: Border.all(color: const Color(0xFFD6E1EE)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(shape: BoxShape.circle,
+                gradient: LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: [_teal, _blue])),
+            child: Icon(icon, color: Colors.white, size: 26),
+          ),
+          const SizedBox(width: 18),
+          Text(text, style: const TextStyle(fontFamily: _font, fontSize: 28, fontWeight: FontWeight.w600,
+              color: _navy)),
+        ]),
+      );
+}
+
+/// The blue streak of the Vasista mark, echoed in two corners of the closing card.
+class _Streaks extends CustomPainter {
+  const _Streaks();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    void streak(Offset tip, Offset base, double width, double opacity) {
+      final along = base - tip;
+      final across = Offset(-along.dy, along.dx) / along.distance * width / 2;
+      final path = Path()
+        ..moveTo(tip.dx, tip.dy)
+        ..lineTo(base.dx + across.dx, base.dy + across.dy)
+        ..lineTo(base.dx - across.dx, base.dy - across.dy)
+        ..close();
+      canvas.drawPath(path, Paint()
+        ..shader = LinearGradient(colors: [
+          _Contact._blue.withValues(alpha: opacity),
+          _Contact._teal.withValues(alpha: opacity),
+        ]).createShader(Rect.fromPoints(tip, base)));
+    }
+
+    final w = size.width, h = size.height;
+    streak(Offset(w + 40, -60), Offset(w - 380, h * 0.42), 70, 0.16);
+    streak(Offset(w + 10, h * 0.05), Offset(w - 240, h * 0.30), 26, 0.28);
+    streak(Offset(-40, h + 60), Offset(380, h * 0.58), 70, 0.10);
+    canvas.drawRect(Rect.fromLTWH(0, h - 14, w, 14), Paint()..color = _Contact._navy);
+  }
+
+  @override
+  bool shouldRepaint(_Streaks old) => false;
 }
 
 /// A Windows-style arrow pointer, with a ring while the button is down.

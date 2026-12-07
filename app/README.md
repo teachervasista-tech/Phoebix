@@ -68,4 +68,5 @@ powershell -ExecutionPolicy Bypass -File tool\video\encode.ps1 -Frames $env:PHOE
 
 `chapters.txt` in the frames folder has the timestamps for the YouTube description. The tour reads the screens by
 their labels: when a label it uses changes, the run stops at that step (set `PHOEBIX_VIDEO_TRACE` to a file to
-log each step).
+log each step). The video ends on a contact card for a demo or to buy (Vasista Technologies' logo is
+[tool/video/vasista.png](tool/video/vasista.png)), held 12 seconds so YouTube's end screen fits over it.

@@ -127,6 +127,7 @@ Future<void> tour(Studio s, LocalApi api) async {
   await phone(s, api);
   await s.titleCard('Phoebix', 'Billing · Stock & expiry · GST · Purchases · Credit · Rewards · Reports · Backups\n'
       'Windows PC and Android', hold: 5, chapter: 'Summary');
+  await s.contactCard();
 }
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
