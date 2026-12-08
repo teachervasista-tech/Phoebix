@@ -1,17 +1,24 @@
 # Phoebix head-office server
 
 Branches of a pharmacy group enrol here with a one-time code, then push what changes in their database. The owner
-app will read it from here (next phase). A single shop never uses it.
+app ([owner/](../owner/)) signs in here and reads figures across the branches. A single shop never uses it.
 
-Everything is kept in one SQLite file: pharmacy groups (orgs), enrolment codes, branches, and the latest state of
-each record every branch has sent. Only hashes of enrolment codes and branch tokens are stored.
+Everything is kept in one SQLite file: pharmacy groups (orgs), enrolment codes, branches, the latest state of each
+record every branch has sent, and owner-app accounts and sign-ins. Only hashes of enrolment codes, branch tokens,
+passwords and session tokens are stored.
+
+The owner's figures are worked out from what the branches pushed, with the same `phoebix_core` code the branch's
+own dashboard runs (`lib/books.dart`), so an owner sees the branch's numbers as of its last push.
 
 ## Run it
 
 ```powershell
 cd server
-dart run bin/server.dart --db hq.sqlite3 --port 8080
+dart run bin/server.dart --db hq.sqlite3 --port 8080 --web ../owner/build/web
 ```
+
+`--web` serves the owner app's web build at `/owner/`, on the same address as the API, so a browser needs no
+CORS. Build it with `flutter build web --base-href /owner/` in `owner/`.
 
 It serves plain HTTP on `127.0.0.1`. In production put a TLS reverse proxy in front of it (Caddy, nginx) and give
 branches the `https://` address: the branch app refuses a head office that is not `https://`, except
@@ -35,6 +42,20 @@ dart run bin/admin.dart --db hq.sqlite3 revoke BRANCH_ID                        
 
 The owner types the address and the code at the branch PC under Settings → Head office.
 
+## Owner-app accounts
+
+```powershell
+dart run bin/admin.dart --db hq.sqlite3 add-owner ORG_ID ravi "Ravi Kumar"       # prints a temporary password
+dart run bin/admin.dart --db hq.sqlite3 add-owner ORG_ID kphb.mgr "Asha" --role manager --branches BRANCH_ID
+dart run bin/admin.dart --db hq.sqlite3 owners ORG_ID
+dart run bin/admin.dart --db hq.sqlite3 reset-password ravi                       # new temporary password
+dart run bin/admin.dart --db hq.sqlite3 disable-owner ravi                        # or enable-owner
+```
+
+An owner sees every branch of the pharmacy; a manager only the branches given. The temporary password must be
+changed at first sign-in. Five wrong passwords lock a username for a minute, as in the branch app. A sign-in lasts
+30 days; changing or resetting the password ends the others.
+
 ## Endpoints
 
 | Route | Who | What |
@@ -43,6 +64,12 @@ The owner types the address and the code at the branch PC under Settings → Hea
 | `POST /v1/enrol` | a branch with a code | uses the code up; gives the branch id and token |
 | `POST /v1/sync/push` | a branch (Bearer token) | stores up to 500 changes; gives `ackedThrough` |
 | `DELETE /v1/branch` | a branch (Bearer token) | the branch disconnects; its token stops working |
+| `POST /v1/owner/login` | anyone | `{username, password}`; gives a session `token` and the `user` |
+| `POST /v1/owner/logout`, `POST /v1/owner/password`, `GET /v1/owner/me` | owner (Bearer token) | sign out; change the password `{current, next}`; who and which branches |
+| `GET /v1/owner/dashboard?day=` | owner | each branch's day and week, totals, stock alerts |
+| `GET /v1/owner/branches/<id>?day=` | owner | one branch's dashboard, as the branch shows it |
+| `GET /v1/owner/stock?q=&filter=low\|expiring` | owner | stock per branch, products matched by barcode, else name |
+| `GET /v1/owner/sales?start=&end=` | owner | bills, takings, payment modes, refunds and days per branch |
 
 Every request carries `x-phoebix-protocol`. The server accepts the current version and the one before it. The
 messages are defined in [packages/phoebix_sync_protocol](../packages/phoebix_sync_protocol/).
@@ -53,4 +80,5 @@ messages are defined in [packages/phoebix_sync_protocol](../packages/phoebix_syn
 dart test
 ```
 
-The branch app's `test/hq_test.dart` also enrols and pushes against this server's handler in memory.
+The branch app's `test/hq_test.dart` also enrols and pushes against this server's handler in memory, and checks
+that the head office works out a branch's dashboard exactly as the branch does.

@@ -23,6 +23,14 @@ const pushPath = '/v1/sync/push';
 const branchPath = '/v1/branch';
 const healthPath = '/v1/health';
 
+/// The owner app's routes, all JSON, all but login with `Authorization: Bearer <session token>`:
+///     POST login {username, password} -> {token, user}       POST logout
+///     POST password {current, next} -> {user}                 GET me -> {user, branches}
+///     GET dashboard?day=YYYY-MM-DD                            GET branches/<id>?day=YYYY-MM-DD
+///     GET stock?q=&filter=low|expiring                        GET sales?start=YYYY-MM-DD&end=YYYY-MM-DD
+/// The day is the owner's own date, so 'today' is theirs and not the server's.
+const ownerPath = '/v1/owner';
+
 /// The most changes one push may carry.
 const maxChangesPerPush = 500;
 

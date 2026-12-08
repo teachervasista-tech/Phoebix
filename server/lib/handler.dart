@@ -1,5 +1,6 @@
-/// The head-office server's HTTP interface, as a shelf handler over an [HqStore]. TLS is left to the reverse
-/// proxy in front of it (Caddy, nginx); bin/server.dart serves plain HTTP on localhost.
+/// The head-office server's HTTP interface, as a shelf handler over an [HqStore]: the branches' routes, the owner
+/// app's (owner_api.dart) and, when given, the owner app's web build at /owner/. TLS is left to the reverse proxy
+/// in front of it (Caddy, nginx); bin/server.dart serves plain HTTP on localhost.
 library;
 
 import 'dart:async';
@@ -8,13 +9,14 @@ import 'dart:convert';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 import 'package:shelf/shelf.dart';
 
+import 'owner_api.dart';
 import 'store.dart';
 
 /// The largest request body accepted: a push of [maxChangesPerPush] bills with many lines fits easily.
 const maxBodyBytes = 16 * 1024 * 1024;
 
-Response _json(int status, Map<String, Object?> body) =>
-    Response(status, body: jsonEncode(body), headers: {'content-type': 'application/json; charset=utf-8'});
+Response _json(int status, Map<String, Object?> body) => Response(status, body: jsonEncode(body),
+    headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store'});
 
 Response _refused(int status, String message) => _json(status, {'error': message});
 
@@ -43,19 +45,29 @@ void _checkVersion(Request request) {
   }
 }
 
-String _bearer(Request request) {
+String _bearer(Request request,
+    {String missing = 'This branch is not enrolled with the head office. Connect it again.'}) {
   final header = request.headers['authorization'] ?? '';
-  if (!header.startsWith('Bearer ') || header.length < 12) {
-    throw const Refusal(401, 'This branch is not enrolled with the head office. Connect it again.');
-  }
+  if (!header.startsWith('Bearer ') || header.length < 12) throw Refusal(401, missing);
   return header.substring(7).trim();
 }
 
 /// Every route of the server. [log] hears about refusals other than bad codes and tokens (for the console).
-Handler hqHandler(HqStore store, {void Function(String message)? log}) => (request) async {
+/// [web], a handler for the owner app's web build, answers under /owner/.
+Handler hqHandler(HqStore store, {void Function(String message)? log, Handler? web}) => (request) async {
       final path = '/${request.url.path}';
       final route = '${request.method} $path';
+      if (web != null && (path == '/owner' || path.startsWith('/owner/'))) {
+        if (path == '/owner') return Response.found(request.requestedUri.replace(path: '/owner/'));
+        return web(request.change(path: 'owner'));
+      }
       try {
+        if (path.startsWith('$ownerPath/')) {
+          _checkVersion(request);
+          final (status, body) = await ownerRoute(store, request, path, body: () => _body(request),
+              bearer: () => _bearer(request, missing: 'Sign in to see your branches.'));
+          return _json(status, body);
+        }
         switch (route) {
           case 'GET $healthPath':
             return _json(200, {'ok': true, 'protocol': protocolVersion});

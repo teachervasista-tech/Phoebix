@@ -1,43 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:phoebix_hq_server/handler.dart';
 import 'package:phoebix_hq_server/store.dart';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
-import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 
-/// A server over an in-memory store whose clock the test moves.
-class Hq {
-  Hq() {
-    store = HqStore.memory(clock: () => now);
-    handler = hqHandler(store);
-  }
-
-  var now = DateTime.utc(2026, 12, 8, 9);
-  late final HqStore store;
-  late final Handler handler;
-
-  Future<(int, Map<String, Object?>)> call(String method, String path, {Object? body, String? token,
-      int version = protocolVersion}) async {
-    final response = await handler(Request(method, Uri.parse('http://hq.test$path'),
-        body: body == null ? null : jsonEncode(body),
-        headers: {protocolHeader: '$version', if (token != null) 'authorization': 'Bearer $token'}));
-    return (response.statusCode, (jsonDecode(await response.readAsString()) as Map).cast<String, Object?>());
-  }
-
-  /// A new pharmacy with one enrolled branch: its token.
-  Future<String> enrolled({String branch = 'Main'}) async {
-    final code = store.issueEnrolCode(store.createOrg('Sri Sai Pharmacy'));
-    final (status, reply) = await call('POST', enrolPath,
-        body: EnrolRequest(code: formatEnrolCode(code).toLowerCase(), branchName: branch, appVersion: '2.1.0').toJson());
-    expect(status, 201, reason: '$reply');
-    return EnrolReply.fromJson(reply).token;
-  }
-}
-
-Change sale(int seq, String id, int total) =>
-    Change(seq: seq, entity: Entity.sale, id: id, at: '2026-12-08T09:00:00Z', data: {'id': id, 'total': total});
+import 'support.dart';
 
 void main() {
   test('a code enrols one branch, once, and only while it is valid', () async {

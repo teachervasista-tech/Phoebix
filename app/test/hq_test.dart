@@ -12,6 +12,8 @@ import 'package:phoebix/services/hq.dart';
 import 'package:phoebix/services/licensing.dart';
 import 'package:phoebix/data/schema.dart' show schemaVersion;
 import 'package:sqlite3/sqlite3.dart' as sql;
+import 'package:phoebix_core/text.dart' show today;
+import 'package:phoebix_hq_server/books.dart';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
 import 'hq_support.dart';
@@ -225,5 +227,28 @@ void main() {
     final version = sql.sqlite3.open(file, mode: sql.OpenMode.readOnly);
     addTearDown(version.close);
     expect(version.select('PRAGMA user_version').first.columnAt(0), schemaVersion);
+  });
+
+  test("the head office works out the branch's dashboard exactly as the branch does", () async {
+    final hq = Hq();
+    final svc = await branch(hq);
+    await svc.hq.enrol(server, hq.code());
+    final product = svc.inventory.products().firstWhere((p) => batchesOf(p).any((b) => (b['stock']! as int) > 5));
+    final batch = batchesOf(product).firstWhere((b) => (b['stock']! as int) > 5);
+    final line = {'productId': product['id'], 'batchId': batch['id'], 'qty': 2};
+    svc.billing.checkout({'lines': [line]}, 'Cash');
+    final cancelled = svc.billing.checkout({'lines': [line]}, 'Cash');
+    svc.billing.cancel(cancelled['id']! as String);
+    final distributor = svc.purchases.addDistributor({'name': 'Alpha Distributors', 'openingBalance': 50000});
+    svc.purchases.payDistributor(distributor['id']! as String, 100, 'Cash');
+    await svc.hq.pushPending();
+
+    Object? plain(Object? value) => jsonDecode(jsonEncode(value));
+    final atBranch = svc.reports.dashboard()..remove('backupWarning');
+    final atHq = Book(hq.records()).dashboard(today());
+    expect((atBranch['todayCount']! as int) > 0 && (atBranch['alerts']! as List).isNotEmpty &&
+        (atBranch['paymentAlerts']! as List).isNotEmpty, isTrue,
+        reason: 'there are bills today, stock alerts and money owed, so the comparison means something');
+    expect(plain(atHq), plain(atBranch));
   });
 }
