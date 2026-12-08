@@ -5,6 +5,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:phoebix_core/records.dart' as records;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'schema.dart';
@@ -180,18 +181,8 @@ Object? _decode(Object? text) => text is String && text.isNotEmpty ? jsonDecode(
 String _encode(Object? value) => jsonEncode(value);
 
 /// Rename snake_case columns to the record's camelCase keys and parse JSON columns ('lines_json' -> 'lines').
-Rec? _record(Rec? row, Map<String, String> renames, {List<String> json = const []}) {
-  if (row == null) return null;
-  final out = Map<String, Object?>.of(row);
-  for (final key in json) {
-    final value = out.remove(key);
-    out[key.replaceAll('_json', '')] = _decode(value) ?? <Object?>[];
-  }
-  for (final e in renames.entries) {
-    if (out.containsKey(e.key)) out[e.value] = out.remove(e.key);
-  }
-  return out;
-}
+Rec? _record(Rec? row, Map<String, String> renames, {List<String> json = const []}) =>
+    records.renamed(row, renames, json: json);
 
 int _nextSeq(sql.Database db, String table, int start) =>
     _int(db.select('SELECT COALESCE(MAX(seq), ?) FROM $table', [start]).first.columnAt(0)) + 1;
@@ -251,11 +242,7 @@ class UserRepo {
 
   final sql.Database _db;
 
-  static Rec? _map(Rec? r) => r == null
-      ? null
-      : {'id': r['id'], 'username': r['username'], 'name': r['name'], 'role': r['role'],
-          'passwordHash': r['password_hash'], 'mustChangePassword': _bool(r['must_change_password']),
-          'active': _bool(r['active']), 'createdAt': r['created_at']};
+  static Rec? _map(Rec? r) => records.userRecord(r);
 
   int count() => _int(_db.select('SELECT COUNT(*) FROM users').first.columnAt(0));
 
@@ -366,19 +353,9 @@ class ProductRepo {
 
   final sql.Database _db;
 
-  static Rec _batch(Rec b) => {'id': b['id'], 'batch': b['batch'], 'expiry': b['expiry'], 'stock': b['stock'],
-      'purchaseRate': b['purchase_rate'], 'distributorId': b['distributor_id']};
+  static Rec _batch(Rec b) => records.batchRecord(b);
 
-  static Rec _hydrate(Rec row, List<Rec> batches) {
-    final stock = batches.fold<int>(0, (sum, b) => sum + _int(b['stock']));
-    return {'id': row['id'], 'name': row['name'], 'brand': row['brand'], 'category': row['category'],
-        'hsn': row['hsn'], 'reorder': row['reorder'], 'price': row['price'], 'mrp': row['mrp'], 'gst': row['gst'],
-        'emoji': row['emoji'], 'tone': row['tone'], 'unitsPerPack': _int(row['units_per_pack']) < 1 ? 1 : row['units_per_pack'],
-        'allowLoose': _bool(row['allow_loose']), 'barcode': row['barcode'], 'manufacturer': row['manufacturer'],
-        'composition': row['composition'], 'minStock': row['min_stock'], 'maxStock': row['max_stock'],
-        'maxDiscount': row['max_discount'], 'batches': batches, 'stock': stock,
-        'batch': batches.isEmpty ? '' : batches.first['batch'], 'expiry': batches.isEmpty ? '' : batches.first['expiry']};
-  }
+  static Rec _hydrate(Rec row, List<Rec> batches) => records.productRecord(row, batches);
 
   List<Rec> _batchesOf(String productId) => [
         for (final b in _db.select('SELECT * FROM batches WHERE product_id=? ORDER BY expiry, batch', [productId]))
@@ -515,7 +492,7 @@ class CustomerRepo {
 
   final sql.Database _db;
 
-  static Rec? _map(Rec? r) => _record(r, const {'drug_license': 'drugLicense'});
+  static Rec? _map(Rec? r) => records.customerRecord(r);
 
   List<Rec> all() => [for (final r in _db.select('SELECT * FROM customers ORDER BY name')) _map(_row(r))!];
 
@@ -562,19 +539,7 @@ class SaleRepo {
 
   final sql.Database _db;
 
-  static Rec _map(Rec r) => {
-        'id': r['id'], 'seq': r['seq'], 'customerId': r['customer_id'], 'customerName': r['customer_name'],
-        'date': r['date'], 'total': r['total'], 'items': r['items'], 'payment': r['payment'], 'status': r['status'],
-        'earned': r['earned'], 'redeemed': r['redeemed'],
-        'soldBy': r['sold_by_username'] == null
-            ? null
-            : {'userId': r['sold_by_id'], 'username': r['sold_by_username'], 'name': r['sold_by_name']},
-        'gateway': r['gateway'], 'phonepeOrderId': r['phonepe_order_id'],
-        'phonepeTransactionId': r['phonepe_transaction_id'], 'lines': _decode(r['lines_json']),
-        'totals': _decode(r['totals_json']), 'doctorId': r['doctor_id'], 'doctorName': r['doctor_name'],
-        'shiftId': r['shift_id'], 'cancelledBy': r['cancelled_by'], 'cancelledAt': r['cancelled_at'],
-        'createdAt': r['created_at'], 'store': _decode(r['store_json']),
-      };
+  static Rec _map(Rec r) => records.saleRecord(r);
 
   List<Rec> all() => [for (final r in _db.select('SELECT * FROM sales ORDER BY seq DESC')) _map(_row(r))];
 
@@ -649,12 +614,10 @@ class DistributorRepo {
   DistributorRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'drug_license': 'drugLicense', 'opening_balance': 'openingBalance', 'created_at': 'createdAt'};
-
   List<Rec> all() =>
-      [for (final r in _db.select('SELECT * FROM distributors ORDER BY name')) _record(_row(r), _renames)!];
+      [for (final r in _db.select('SELECT * FROM distributors ORDER BY name')) records.distributorRecord(_row(r))!];
 
-  Rec? get(String? id) => _record(_first(_db.select('SELECT * FROM distributors WHERE id=?', [id])), _renames);
+  Rec? get(String? id) => records.distributorRecord(_first(_db.select('SELECT * FROM distributors WHERE id=?', [id])));
 
   String add(Rec d, String createdAt) {
     final id = _nextTextId(_db, 'distributors', 's');
@@ -671,15 +634,7 @@ class PurchaseRepo {
   PurchaseRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'distributor_id': 'distributorId', 'distributor_name': 'distributorName',
-      'invoice_no': 'invoiceNo', 'credit_used': 'creditUsed', 'created_by': 'createdBy', 'created_at': 'createdAt',
-      'cancelled_by': 'cancelledBy'};
-
-  Rec? _map(Rec? row) {
-    final r = _record(row, _renames, json: const ['lines_json', 'totals_json']);
-    if (r != null && r['totals'] is List) r['totals'] = <String, Object?>{};
-    return r;
-  }
+  Rec? _map(Rec? row) => records.purchaseRecord(row);
 
   List<Rec> all() =>
       [for (final r in _db.select('SELECT * FROM purchases ORDER BY date DESC, seq DESC')) _map(_row(r))!];
@@ -707,16 +662,14 @@ class PurchaseReturnRepo {
   PurchaseReturnRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'distributor_id': 'distributorId', 'distributor_name': 'distributorName',
-      'created_by': 'createdBy', 'created_at': 'createdAt'};
 
   List<Rec> all() => [
         for (final r in _db.select('SELECT * FROM purchase_returns ORDER BY date DESC, seq DESC'))
-          _record(_row(r), _renames, json: const ['lines_json'])!,
+          records.purchaseReturnRecord(_row(r))!,
       ];
 
   Rec? get(String id) =>
-      _record(_first(_db.select('SELECT * FROM purchase_returns WHERE id=?', [id])), _renames, json: const ['lines_json']);
+      records.purchaseReturnRecord(_first(_db.select('SELECT * FROM purchase_returns WHERE id=?', [id])));
 
   int nextSeq() => _nextSeq(_db, 'purchase_returns', 0);
 
@@ -731,17 +684,15 @@ class SaleReturnRepo {
   SaleReturnRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'sale_id': 'saleId', 'customer_id': 'customerId', 'customer_name': 'customerName',
-      'refund_mode': 'refundMode', 'shift_id': 'shiftId', 'created_by': 'createdBy', 'created_at': 'createdAt'};
 
   List<Rec> all() => [
         for (final r in _db.select('SELECT * FROM sale_returns ORDER BY date DESC, seq DESC'))
-          _record(_row(r), _renames, json: const ['lines_json'])!,
+          records.saleReturnRecord(_row(r))!,
       ];
 
   List<Rec> forSale(String saleId) => [
         for (final r in _db.select('SELECT * FROM sale_returns WHERE sale_id=? ORDER BY seq', [saleId]))
-          _record(_row(r), _renames, json: const ['lines_json'])!,
+          records.saleReturnRecord(_row(r))!,
       ];
 
   int nextSeq() => _nextSeq(_db, 'sale_returns', 0);
@@ -758,14 +709,12 @@ class LedgerRepo {
   LedgerRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'party_type': 'partyType', 'party_id': 'partyId', 'party_name': 'partyName',
-      'shift_id': 'shiftId', 'created_by': 'createdBy', 'created_at': 'createdAt'};
 
   List<Rec> all([String? partyType]) {
     final rows = partyType == null
         ? _db.select('SELECT * FROM ledger_payments ORDER BY date DESC, id DESC')
         : _db.select('SELECT * FROM ledger_payments WHERE party_type=? ORDER BY date DESC, id DESC', [partyType]);
-    return [for (final r in rows) _record(_row(r), _renames)!];
+    return [for (final r in rows) records.ledgerRecord(_row(r))!];
   }
 
   int add(Rec p) {
@@ -782,16 +731,13 @@ class ShiftRepo {
   ShiftRepo(this._db);
 
   final sql.Database _db;
-  static const _renames = {'user_id': 'userId', 'opened_at': 'openedAt', 'closed_at': 'closedAt',
-      'opening_cash': 'openingCash', 'closing_cash': 'closingCash', 'expected_cash': 'expectedCash'};
 
-  List<Rec> all() => [for (final r in _db.select('SELECT * FROM shifts ORDER BY id DESC')) _record(_row(r), _renames)!];
+  List<Rec> all() => [for (final r in _db.select('SELECT * FROM shifts ORDER BY id DESC')) records.shiftRecord(_row(r))!];
 
-  Rec? get(int id) => _record(_first(_db.select('SELECT * FROM shifts WHERE id=?', [id])), _renames);
+  Rec? get(int id) => records.shiftRecord(_first(_db.select('SELECT * FROM shifts WHERE id=?', [id])));
 
-  Rec? openFor(int userId) => _record(
-      _first(_db.select('SELECT * FROM shifts WHERE user_id=? AND closed_at IS NULL ORDER BY id DESC LIMIT 1', [userId])),
-      _renames);
+  Rec? openFor(int userId) => records.shiftRecord(_first(_db.select(
+      'SELECT * FROM shifts WHERE user_id=? AND closed_at IS NULL ORDER BY id DESC LIMIT 1', [userId])));
 
   int open(Rec user, String openedAt, int openingCash) {
     _db.execute('INSERT INTO shifts (user_id,username,name,opened_at,opening_cash) VALUES (?,?,?,?,?)',

@@ -3,6 +3,7 @@ library;
 
 import '../data/database.dart';
 import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/figures.dart' as figures;
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/rules.dart' as rules;
@@ -247,17 +248,9 @@ class InventoryService {
   static (int, int) freeUnits(Rec product, Map<String, int> reserved) =>
       rules.freeUnits(Product.fromJson(product), reserved);
 
-  static List<Rec> alerts(List<Rec> products) => products.where((p) {
-        final product = Product.fromJson(p);
-        return rules.isLowStock(product) || product.batches.any((b) => b.stock > 0 && rules.isNearExpiry(b.expiry));
-      }).toList();
+  static List<Rec> alerts(List<Rec> products) => figures.stockAlerts(products);
 
-  static String alertNote(Rec product) {
-    final p = Product.fromJson(product);
-    if (p.batches.any((b) => b.stock > 0 && rules.isExpired(b.expiry))) return 'Expired stock — return it';
-    if (rules.isLowStock(p)) return 'Low stock';
-    return 'Near expiry — return in time';
-  }
+  static String alertNote(Rec product) => figures.alertNote(product);
 }
 
 class CustomerService {

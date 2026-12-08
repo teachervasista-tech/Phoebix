@@ -3,10 +3,9 @@ library;
 
 import '../data/database.dart';
 import 'package:phoebix_core/exact.dart';
+import 'package:phoebix_core/figures.dart' as figures;
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/rules.dart' as rules;
-import 'package:phoebix_core/text.dart';
-import 'package:phoebix_core/trade.dart' as trade;
 import 'billing.dart';
 import 'catalog.dart';
 import 'core.dart';
@@ -15,7 +14,7 @@ import 'csv.dart';
 bool _inRange(String day, String? start, String? end) =>
     (start == null || start.isEmpty || day.compareTo(start) >= 0) && (end == null || end.isEmpty || day.compareTo(end) <= 0);
 
-List<Rec> _live(List<Rec> sales) => sales.where((s) => s['status'] != 'Cancelled').toList();
+List<Rec> _live(List<Rec> sales) => figures.liveSales(sales);
 
 int _sum(Iterable<Rec> rows, String key) => rows.fold<int>(0, (total, row) => total + intOf(row[key]));
 
@@ -32,44 +31,15 @@ class ReportService {
   final String? Function()? backupWarning;
 
   /// (customers owe the shop, shop owes distributors, [(distributor, balance)]) in paise.
-  (int, int, List<(Rec, int)>) _dues(Repos r) {
-    final sales = r.sales.all();
-    final returns = r.saleReturns.all();
-    final payments = r.ledger.all();
-    var receivable = 0;
-    for (final c in r.customers.all()) {
-      final balance = trade.customerBalance(sales.where((s) => s['customerId'] == c['id']).toList(),
-          returns.where((x) => x['customerId'] == c['id']).toList(),
-          payments.where((p) => p['partyType'] == 'customer' && p['partyId'] == c['id']).toList());
-      if (balance > 0) receivable += balance;
-    }
-    final purchases = r.purchases.all();
-    final owed = <(Rec, int)>[];
-    for (final d in r.distributors.all()) {
-      final balance = trade.distributorBalance(intOf(d['openingBalance']),
-          purchases.where((p) => p['distributorId'] == d['id'] && p['status'] != 'Cancelled').toList(),
-          payments.where((p) => p['partyType'] == 'distributor' && p['partyId'] == d['id']).toList());
-      if (balance > 0) owed.add((d, balance));
-    }
-    return (receivable, owed.fold<int>(0, (sum, e) => sum + e.$2), owed);
-  }
+  (int, int, List<(Rec, int)>) _dues(Repos r) => figures.dues(customers: r.customers.all(), sales: r.sales.all(),
+      saleReturns: r.saleReturns.all(), payments: r.ledger.all(), purchases: r.purchases.all(),
+      distributors: r.distributors.all());
 
   Rec dashboard() {
     final (products, customers, sales, dues) =
-        db.read((r) => (r.products.all(), r.customers.all(), _live(r.sales.all()), _dues(r)));
-    final (receivable, payable, owed) = dues;
-    final day = today();
-    final todays = sales.where((s) => s['date'] == day).toList();
-    final days = [for (var i = 6; i >= 0; i--) addDays(day, -i)];
-    final alerts = InventoryService.alerts(products);
-    final sortedOwed = [...owed]..sort((a, b) => b.$2.compareTo(a.$2));
+        db.read((r) => (r.products.all(), r.customers.all(), r.sales.all(), _dues(r)));
     return {
-      'todayTotal': _sum(todays, 'total'), 'todayCount': todays.length, 'todayItems': _sum(todays, 'items'),
-      'week': [for (final d in days) [d, _sum(sales.where((s) => s['date'] == d), 'total')]],
-      'alerts': alerts, 'alertNotes': {for (final p in alerts) p['id']: InventoryService.alertNote(p)},
-      'recent': sales.take(5).toList(), 'customerCount': customers.length, 'productCount': products.length,
-      'creditDue': receivable, 'payable': payable,
-      'paymentAlerts': [for (final (d, b) in sortedOwed) {'name': d['name'], 'balance': b}],
+      ...figures.dashboardFigures(products: products, customers: customers, sales: sales, dues: dues),
       'backupWarning': backupWarning?.call(),
     };
   }
