@@ -7,9 +7,9 @@ import '../../api/api.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/rules.dart' show formatStock;
-import 'package:phoebix_core/text.dart';
 import '../invoice.dart';
 import '../state.dart';
+import 'package:phoebix_ui_kit/charts.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 
@@ -92,7 +92,7 @@ class _Body extends StatelessWidget {
                 ),
             ]),
     );
-    final chartPanel = Panel(title: 'Sales — last 7 days', child: SizedBox(height: 220, child: _WeekChart(week)));
+    final chartPanel = Panel(title: 'Sales — last 7 days', child: SizedBox(height: 220, child: WeekChart(week)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (context, box) {
         final perRow = box.maxWidth >= 1000 ? 5 : (box.maxWidth >= 560 ? 3 : 2);
@@ -120,38 +120,6 @@ class _Body extends StatelessWidget {
           Expanded(flex: 2, child: Column(children: [alertPanel, const SizedBox(height: 12), recentPanel])),
         ])
       else ...[chartPanel, const SizedBox(height: 12), alertPanel, const SizedBox(height: 12), recentPanel],
-    ]);
-  }
-}
-
-class _WeekChart extends StatelessWidget {
-  const _WeekChart(this.week);
-
-  final List<(String, int)> week;
-
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-  @override
-  Widget build(BuildContext context) {
-    if (week.isEmpty) return const EmptyNote('No sales yet.');
-    final top = week.map((d) => d.$2).fold(1, (a, b) => a > b ? a : b);
-    return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-      for (final (day, value) in week)
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              if (value > 0) FittedBox(child: Text(inr0(value), style: const TextStyle(fontSize: 11))),
-              const SizedBox(height: 4),
-              LayoutBuilder(builder: (context, box) => Container(
-                height: (150 * value / top).clamp(value > 0 ? 2.0 : 0.0, 150.0),
-                decoration: const BoxDecoration(color: Palette.green, borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
-              )),
-              const SizedBox(height: 6),
-              Text(_days[(parseIsoDate(day)?.weekday ?? 1) - 1], style: TextStyles.small),
-            ]),
-          ),
-        ),
     ]);
   }
 }

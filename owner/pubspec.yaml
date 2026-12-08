@@ -1,0 +1,35 @@
+name: phoebix_owner
+description: "Phoebix Owner: every branch of the pharmacy in one place, read from the head-office server."
+publish_to: 'none'
+
+# Released on its own (owner-v tags), apart from the branch app and the server.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.2
+
+# A member of the Phoebix workspace (../pubspec.yaml): run `flutter pub get` here or at the root.
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  phoebix_core:
+    path: ../packages/phoebix_core
+  phoebix_sync_protocol:
+    path: ../packages/phoebix_sync_protocol
+  phoebix_ui_kit:
+    path: ../packages/phoebix_ui_kit
+  shared_preferences: ^2.5.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  phoebix_hq_server:
+    path: ../server
+  shelf: ^1.4.2
+
+flutter:
+  uses-material-design: true

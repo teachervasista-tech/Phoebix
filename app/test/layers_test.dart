@@ -23,15 +23,17 @@ const forbidden = <String, List<String>>{
   'ui': ['data', 'services', 'hub', 'package:drift', 'package:sqlite3'],
 };
 
-/// What each workspace package beside the app (its folder from the repository root) must not import: they are
-/// used by the branch app, the owner app and the HQ server alike.
+/// What each workspace package beside the app (its folder from the repository root) must not import: the shared
+/// packages are used by the branch app, the owner app and the HQ server alike; the owner app reads only the head
+/// office (and runs on the web, so no dart:io).
 const packageForbidden = <String, List<String>>{
   'packages/phoebix_core': ['package:flutter', 'dart:io', 'dart:ui', 'package:sqlite3', 'package:phoebix/',
-                            'package:phoebix_ui_kit/'],
-  'packages/phoebix_ui_kit': ['dart:io', 'package:sqlite3', 'package:phoebix/'],
+                            'package:phoebix_ui_kit/', 'package:phoebix_owner/'],
+  'packages/phoebix_ui_kit': ['dart:io', 'package:sqlite3', 'package:phoebix/', 'package:phoebix_owner/'],
   'packages/phoebix_sync_protocol': ['package:flutter', 'dart:io', 'dart:ui', 'package:phoebix/',
-                                     'package:phoebix_ui_kit/'],
-  'server': ['package:flutter', 'package:phoebix/', 'package:phoebix_ui_kit/'],
+                                     'package:phoebix_ui_kit/', 'package:phoebix_owner/'],
+  'server': ['package:flutter', 'package:phoebix/', 'package:phoebix_ui_kit/', 'package:phoebix_owner/'],
+  'owner': ['package:phoebix/', 'package:phoebix_hq_server/', 'package:sqlite3', 'dart:io'],
 };
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);

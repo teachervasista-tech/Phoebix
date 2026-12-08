@@ -1,0 +1,106 @@
+/// The head-office server's owner routes ([ownerPath]), over HTTPS. Every answer is JSON; a refusal carries
+/// {error} with a message for the person, which [ApiError] holds.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_sync_protocol/sync_protocol.dart';
+
+/// What went wrong, in words for the owner. [status] is the HTTP status, 0 when the server was not reached.
+class ApiError implements Exception {
+  const ApiError(this.message, {this.status = 0});
+
+  final String message;
+  final int status;
+
+  /// The sign-in has ended (expired, signed out elsewhere, password changed): sign in again.
+  bool get needsSignIn => status == 401;
+
+  @override
+  String toString() => message;
+}
+
+class OwnerApi {
+  OwnerApi(this.client, {this.timeout = const Duration(seconds: 20)});
+
+  final http.Client client;
+  final Duration timeout;
+
+  /// 'https://hq.example.com', checked with headOfficeAddress.
+  String server = '';
+
+  /// The session token, while signed in.
+  String? token;
+
+  Future<Json> _send(String method, String path, {Map<String, String>? query, Object? body}) async {
+    final url = Uri.parse('$server$ownerPath/$path')
+        .replace(queryParameters: query == null || query.isEmpty ? null : query);
+    final request = http.Request(method, url)
+      ..headers.addAll({
+        protocolHeader: '$protocolVersion',
+        'accept': 'application/json',
+        if (token != null) 'authorization': 'Bearer $token',
+        if (body != null) 'content-type': 'application/json; charset=utf-8',
+      });
+    if (body != null) request.body = jsonEncode(body);
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(await client.send(request).timeout(timeout));
+    } on TimeoutException {
+      throw const ApiError('The head office took too long to answer. Try again.');
+    } on http.ClientException {
+      throw const ApiError('Cannot reach the head office. Check the address and the internet connection.');
+    }
+    Object? json;
+    try {
+      json = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      json = null;
+    }
+    if (json is! Map) {
+      throw ApiError('The head office gave an answer Phoebix cannot read (${response.statusCode}). Check the address.',
+          status: response.statusCode == 401 ? 0 : response.statusCode);
+    }
+    final reply = json.cast<String, Object?>();
+    if (response.statusCode >= 400) {
+      throw ApiError(reply['error'] is String ? reply['error']! as String : 'The head office refused (${response.statusCode}).',
+          status: response.statusCode);
+    }
+    return reply;
+  }
+
+  /// Signs in; keeps the token. Gives {token, user}.
+  Future<Json> login(String username, String password) async {
+    final reply = await _send('POST', 'login', body: {'username': username, 'password': password});
+    token = reply.str('token');
+    return reply;
+  }
+
+  Future<void> logout() async {
+    try {
+      await _send('POST', 'logout');
+    } finally {
+      token = null;
+    }
+  }
+
+  /// Gives {user}.
+  Future<Json> changePassword(String current, String next) =>
+      _send('POST', 'password', body: {'current': current, 'next': next});
+
+  /// {user, branches}.
+  Future<Json> me() => _send('GET', 'me');
+
+  Future<Json> dashboard(String day) => _send('GET', 'dashboard', query: {'day': day});
+
+  Future<Json> branch(String id, String day) => _send('GET', 'branches/${Uri.encodeComponent(id)}', query: {'day': day});
+
+  /// [filter] is '', 'low' or 'expiring'.
+  Future<Json> stock({String search = '', String filter = '', required String day}) => _send('GET', 'stock',
+      query: {if (search.isNotEmpty) 'q': search, if (filter.isNotEmpty) 'filter': filter, 'day': day});
+
+  Future<Json> sales(String start, String end) => _send('GET', 'sales', query: {'start': start, 'end': end});
+}

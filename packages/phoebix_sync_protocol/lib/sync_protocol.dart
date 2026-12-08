@@ -23,13 +23,29 @@ const pushPath = '/v1/sync/push';
 const branchPath = '/v1/branch';
 const healthPath = '/v1/health';
 
-/// The owner app's routes, all JSON, all but login with `Authorization: Bearer <session token>`:
+/// The owner app's routes, all JSON, all but login with `Authorization: Bearer` and the session token:
 ///     POST login {username, password} -> {token, user}       POST logout
 ///     POST password {current, next} -> {user}                 GET me -> {user, branches}
-///     GET dashboard?day=YYYY-MM-DD                            GET branches/<id>?day=YYYY-MM-DD
+///     GET dashboard?day=YYYY-MM-DD                            GET branches/ID?day=YYYY-MM-DD
 ///     GET stock?q=&filter=low|expiring                        GET sales?start=YYYY-MM-DD&end=YYYY-MM-DD
 /// The day is the owner's own date, so 'today' is theirs and not the server's.
 const ownerPath = '/v1/owner';
+
+/// [text] as a head-office address ('https://hq.example.com'), or throws [ProtocolError] with a message for the
+/// person typing it. Plain http is allowed only on this computer, for trying a server out. The branch app and the
+/// owner app both check addresses with this.
+String headOfficeAddress(String? text) {
+  final trimmed = (text ?? '').trim().replaceFirst(RegExp(r'/+$'), '');
+  final uri = Uri.tryParse(trimmed);
+  if (trimmed.isEmpty || uri == null || uri.host.isEmpty || uri.hasQuery || uri.hasFragment) {
+    throw const ProtocolError('Enter the head-office address, such as https://hq.example.com.');
+  }
+  final local = const {'localhost', '127.0.0.1', '::1'}.contains(uri.host);
+  if (uri.scheme != 'https' && !(uri.scheme == 'http' && local)) {
+    throw const ProtocolError('The head-office address must start with https://.');
+  }
+  return trimmed;
+}
 
 /// The most changes one push may carry.
 const maxChangesPerPush = 500;

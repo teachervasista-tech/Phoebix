@@ -64,16 +64,11 @@ Future<(int, Rec)> httpHq(String method, String url, Map<String, String> headers
 /// [text] as a head-office address ('https://hq.example.com'), or throws [ServiceError]. Plain http is allowed only
 /// on this computer, for trying a server out.
 String serverAddress(String? text) {
-  final trimmed = (text ?? '').trim().replaceFirst(RegExp(r'/+$'), '');
-  final uri = Uri.tryParse(trimmed);
-  if (trimmed.isEmpty || uri == null || uri.host.isEmpty || uri.hasQuery || uri.hasFragment) {
-    throw const ServiceError('Enter the head-office address, such as https://hq.example.com.');
+  try {
+    return headOfficeAddress(text);
+  } on ProtocolError catch (error) {
+    throw ServiceError(error.message);
   }
-  final local = const {'localhost', '127.0.0.1', '::1'}.contains(uri.host);
-  if (uri.scheme != 'https' && !(uri.scheme == 'http' && local)) {
-    throw const ServiceError('The head-office address must start with https://.');
-  }
-  return trimmed;
 }
 
 class HqService {

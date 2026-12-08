@@ -5,7 +5,11 @@ Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
 ## Status
 - **Phase 1 (done):** `phoebix_core` and `phoebix_ui_kit` extracted.
 - **Phase 2, sync (done):** protocol package, branch outbox and push, Settings → Head office, server with
-  enrolment and push, `bin/admin.dart` for groups and codes. The owner app and its read API are next.
+  enrolment and push, `bin/admin.dart` for groups and codes.
+- **Phase 2b, owner app (done):** owner and manager accounts on the server (temporary password changed at first
+  sign-in, lockout as in the branch app, 30-day sign-ins), the read-only owner API under `/v1/owner/`, and
+  `owner/` (Android, Windows, Web): Dashboard, Branch, Stock across branches, Sales by branch. The web build is
+  served by the server at `/owner/`. Transfers, central products and branch users (commands) are phase 3.
 
 Where phase 2 differs from the design below, and why:
 - **Server database: SQLite**, not Postgres, behind `HqStore` (`server/lib/store.dart`): it runs and is tested on a
@@ -18,8 +22,15 @@ Where phase 2 differs from the design below, and why:
   `app/lib/services/hq.dart`; only the message shapes are shared, in `phoebix_sync_protocol`. Commands (owner →
   branch) are not in this phase, so there is no pull yet.
 - **The server stores each record as the branch sends it** (`branch_rows`: branch, entity, id, JSON), not in
-  per-entity tables. The owner API will read reports from it; per-entity tables or rollups come when they are
-  needed for speed.
+  per-entity tables. The owner API rebuilds each branch's records from it with the same `phoebix_core` functions
+  the branch's repositories use (`records.dart`), and works out figures with the branch's dashboard code
+  (`figures.dart`), so the two cannot drift. `app/test/hq_test.dart` checks that they agree. It works out every
+  answer on request; rollups come when there are enough branches to need them.
+- **Owner sign-in: username and password** (PBKDF2, as in the branch app), not JWT: a random session token whose
+  hash the server keeps, so a sign-in can be ended at once (password change, reset, account switched off).
+  Accounts are made by Vasista Tech with `bin/admin.dart`. Owner-made accounts come with the Users page.
+- **Products are matched across branches by barcode, else by name**, until the central product list (phase 3)
+  gives them one id.
 - **Entitlement:** the machine file is checked out with `include=license.entitlements,license`, so the
   `MULTI_BRANCH` entitlement is read offline from the signed file. Keygen documents the include; the shape of the
   entitlement objects inside the file is assumed to be JSON:API's (`type: entitlements`, `attributes.code`) and must

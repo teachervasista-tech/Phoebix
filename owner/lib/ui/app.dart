@@ -1,0 +1,307 @@
+/// The owner app: signing in to the head office, changing a temporary password, then the pages in a shell (a side
+/// rail on a PC or tablet, a bottom bar on a phone).
+library;
+
+import 'package:flutter/material.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_ui_kit/theme.dart';
+import 'package:phoebix_ui_kit/widgets.dart';
+
+import '../api.dart';
+import '../state.dart';
+import 'dashboard.dart';
+import 'sales.dart';
+import 'stock.dart';
+
+class OwnerApp extends StatelessWidget {
+  const OwnerApp({required this.state, this.compact = false, super.key});
+
+  final OwnerState state;
+
+  /// The phone look (see phoebixTheme).
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => OwnerScope(
+        state: state,
+        child: MaterialApp(
+          title: 'Phoebix Owner',
+          debugShowCheckedModeBanner: false,
+          theme: phoebixTheme(compact: compact),
+          home: const _Gate(),
+        ),
+      );
+}
+
+class _Gate extends StatelessWidget {
+  const _Gate();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = OwnerScope.of(context);
+    if (!state.signedIn) {
+      // Signed out from a page opened over the shell (a branch, the password): close it too.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      });
+      return const SignInPage();
+    }
+    if (state.mustChange) return const PasswordPage();
+    return const Shell();
+  }
+}
+
+/// A narrow card in the middle of the screen, for signing in and changing the password.
+class _Card extends StatelessWidget {
+  const _Card({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Panel(
+                child: AutofillGroup(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Text('Phoebix Owner', style: TextStyles.muted),
+                  Text(title, style: TextStyles.h1),
+                  gap(context, 16),
+                  ...children,
+                ])),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class SignInPage extends StatefulWidget {
+  const SignInPage({super.key});
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  late final OwnerState _state = OwnerScope.of(context, listen: false);
+  late final _server = TextEditingController(text: _state.server);
+  final _username = TextEditingController();
+  final _password = TextEditingController();
+  var _busy = false;
+  String _error = '';
+
+  @override
+  void dispose() {
+    _server.dispose();
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      await _state.signIn(_server.text, _username.text, _password.text);
+    } on ApiError catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Served by the head office itself (the web build at /owner/): its address is known.
+    final fromServer = webServer().isNotEmpty && _state.server == webServer();
+    return _Card(title: 'Sign in', children: [
+      if (_state.notice.isNotEmpty) ...[ErrorNote(_state.notice), gap(context, 8)],
+      if (!fromServer) ...[
+        TextField(
+          controller: _server,
+          decoration: const InputDecoration(labelText: 'Head-office address', hintText: 'https://hq.example.com'),
+          keyboardType: TextInputType.url,
+          autofillHints: const [AutofillHints.url],
+        ),
+        gap(context, 12),
+      ],
+      TextField(
+        controller: _username,
+        decoration: const InputDecoration(labelText: 'Username'),
+        autofillHints: const [AutofillHints.username],
+        textInputAction: TextInputAction.next,
+      ),
+      gap(context, 12),
+      TextField(
+        controller: _password,
+        decoration: const InputDecoration(labelText: 'Password'),
+        obscureText: true,
+        autofillHints: const [AutofillHints.password],
+        onSubmitted: (_) => _busy ? null : _signIn(),
+      ),
+      if (_error.isNotEmpty) ...[gap(context, 12), ErrorNote(_error)],
+      gap(context, 16),
+      FilledButton(onPressed: _busy ? null : _signIn, child: Text(_busy ? 'Signing in…' : 'Sign in')),
+      gap(context, 12),
+      const Text('Vasista Tech gives you your username and a temporary password.', style: TextStyles.small),
+    ]);
+  }
+}
+
+class PasswordPage extends StatefulWidget {
+  const PasswordPage({super.key});
+
+  @override
+  State<PasswordPage> createState() => _PasswordPageState();
+}
+
+class _PasswordPageState extends State<PasswordPage> {
+  late final OwnerState _state = OwnerScope.of(context, listen: false);
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  var _busy = false;
+  String _error = '';
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _change() async {
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      await _state.changePassword(_current.text, _next.text, _repeat.text);
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+        toast(context, 'Password changed.');
+      }
+    } on ApiError catch (error) {
+      if (error.needsSignIn) {
+        await _state.sessionEnded();
+        return;
+      }
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final first = _state.mustChange;
+    Widget field(TextEditingController controller, String label) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: TextField(controller: controller, decoration: InputDecoration(labelText: label), obscureText: true,
+              autofillHints: [label.startsWith('Current') ? AutofillHints.password : AutofillHints.newPassword]),
+        );
+    return _Card(title: first ? 'Choose your password' : 'Change password', children: [
+      if (first) ...[
+        const Text('You signed in with a temporary password. Choose your own before you go on: 8 characters or more.',
+            style: TextStyles.muted),
+        gap(context, 12),
+      ],
+      field(_current, first ? 'Current (temporary) password' : 'Current password'),
+      field(_next, 'New password'),
+      field(_repeat, 'New password again'),
+      if (_error.isNotEmpty) ...[ErrorNote(_error), gap(context, 12)],
+      FilledButton(onPressed: _busy ? null : _change, child: const Text('Change password')),
+      gap(context, 8),
+      TextButton(
+        onPressed: _busy ? null : () => first ? _state.signOut() : Navigator.of(context).pop(),
+        child: Text(first ? 'Sign out' : 'Cancel'),
+      ),
+    ]);
+  }
+}
+
+class _Destination {
+  const _Destination(this.label, this.icon, this.page);
+
+  final String label;
+  final IconData icon;
+  final Widget page;
+}
+
+const _destinations = [
+  _Destination('Dashboard', Icons.dashboard_outlined, DashboardPage()),
+  _Destination('Stock', Icons.inventory_2_outlined, StockPage()),
+  _Destination('Sales', Icons.bar_chart, SalesPage()),
+];
+
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  var _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = OwnerScope.of(context);
+    final user = state.user ?? const <String, Object?>{};
+    final account = PopupMenuButton<String>(
+      tooltip: 'Account',
+      icon: const Icon(Icons.account_circle_outlined),
+      onSelected: (choice) async {
+        if (choice == 'password') {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PasswordPage()));
+        } else if (choice == 'signout') {
+          await state.signOut();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(enabled: false, child: Text('${user.str('name')} (${user.str('role')})')),
+        const PopupMenuItem(value: 'password', child: Text('Change password')),
+        const PopupMenuItem(value: 'signout', child: Text('Sign out')),
+      ],
+    );
+    final pages = IndexedStack(index: _index, children: [for (final d in _destinations) d.page]);
+    if (isWide(context)) {
+      return Scaffold(
+        body: Row(children: [
+          NavigationRail(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            labelType: NavigationRailLabelType.all,
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(state.orgName.isEmpty ? 'Phoebix' : state.orgName, style: TextStyles.h2),
+            ),
+            trailing: Expanded(child: Align(alignment: Alignment.bottomCenter,
+                child: Padding(padding: const EdgeInsets.only(bottom: 12), child: account))),
+            destinations: [
+              for (final d in _destinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
+            ],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: pages),
+        ]),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(_destinations[_index].label), actions: [account]),
+      body: pages,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: [for (final d in _destinations) NavigationDestination(icon: Icon(d.icon), label: d.label)],
+      ),
+    );
+  }
+}
