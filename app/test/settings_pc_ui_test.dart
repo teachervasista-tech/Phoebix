@@ -8,7 +8,9 @@ import 'package:phoebix/api/api.dart';
 import 'package:phoebix/services/container.dart';
 import 'package:phoebix/services/licensing.dart';
 import 'package:phoebix/ui/app.dart';
+import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
+import 'hq_support.dart';
 import 'keygen_fake.dart';
 import 'support.dart';
 import 'ui_support.dart';
@@ -103,5 +105,48 @@ void main() {
     expect(find.textContaining('On: the New Sale page offers UPI'), findsOneWidget);
     expect(services.payments.isConfigured(), isTrue);
     expect(find.text('secret-value'), findsNothing, reason: 'the secret is not shown again');
+  });
+
+  testWidgets('desktop: Settings connects the PC to a head office, shows how sending goes, and disconnects',
+      (tester) async {
+    desktop(tester);
+    final hq = Hq();
+    final services = (await tester.runAsync(() async {
+      final shop = await demoShop();
+      final services = Services(shop.db, gateway: FakeGateway(), hasher: fastHash, hqTransport: hq.transport,
+          appVersion: '2.1.0');
+      await services.admin();
+      await services.auth.changePassword('admin123', 'counter-2026');
+      services.auth.logout();
+      return services;
+    }))!;
+    await tester.pumpWidget(PhoebixApp(api: LocalApi(services)));
+    await signIn(tester, 'admin', 'counter-2026');
+    await openPage(tester, 'Settings');
+
+    await tester.ensureVisible(find.byKey(const Key('hq-connect')));
+    await tester.enterText(find.byKey(const Key('hq-server')), 'http://hq.example.com');
+    await tester.enterText(find.byKey(const Key('hq-code')), formatEnrolCode(hq.code(branch: 'KPHB')));
+    await tester.tap(find.byKey(const Key('hq-connect')));
+    await settle(tester);
+    expect(find.textContaining('must start with https://'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('hq-server')), server);
+    await tester.tap(find.byKey(const Key('hq-connect')));
+    for (var i = 0; i < 4; i++) {
+      await settle(tester);
+    }
+    await tester.ensureVisible(find.byKey(const Key('hq-status')));
+    final status = tester.widget<Text>(find.byKey(const Key('hq-status'))).data!;
+    expect(status, contains('Connected to Sri Sai Pharmacy as KPHB'));
+    expect(status, contains('nothing waiting'));
+    expect(hq.records()['product'], isNotEmpty);
+
+    await tester.tap(find.text('Disconnect…'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Disconnect'));
+    await settle(tester);
+    expect(find.byKey(const Key('hq-connect')), findsOneWidget);
+    expect(hq.store.branches(hq.org).single['revoked_at'], isNotNull);
   });
 }

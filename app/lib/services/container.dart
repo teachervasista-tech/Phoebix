@@ -9,6 +9,7 @@ import 'billing.dart';
 import 'catalog.dart';
 import 'core.dart';
 import 'devices.dart';
+import 'hq.dart';
 import 'licensing.dart';
 import 'payments.dart';
 import 'phonepe.dart';
@@ -22,7 +23,7 @@ import 'shifts.dart';
 class Services {
   Services(this.db, {Session? session, PaymentGateway? gateway, Map<String, (int, DateTime?)>? loginFailures,
       this.backupDir = '', this.license, this.hasher = hashPassword, this.relay,
-      this.relayUrl = activationRelayUrl})
+      this.relayUrl = activationRelayUrl, this.hqTransport, this.appVersion = ''})
       : session = session ?? Session(),
         gateway = gateway ?? PhonePeGateway.forDatabase(db),
         loginFailures = loginFailures ?? {} {
@@ -43,6 +44,7 @@ class Services {
     reports = ReportService(db, this.session, backupWarning: backup.warning);
     devices = DeviceService(db, this.session);
     registration = RegistrationService(db, license: license, transport: relay, relayUrl: relayUrl);
+    hq = HqService(db, this.session, license: license, transport: hqTransport, appVersion: appVersion);
   }
 
   final Database db;
@@ -65,6 +67,12 @@ class Services {
   final RelayTransport? relay;
   final String relayUrl;
 
+  /// Sends to the head office (tests use the server in memory); null: HTTPS.
+  final HqTransport? hqTransport;
+
+  /// This Phoebix's version, told to the head office.
+  final String appVersion;
+
   late final AuthService auth;
   late final UserService users;
   late final SettingsService settings;
@@ -82,8 +90,10 @@ class Services {
   late final DeviceService devices;
   late final BackupService backup;
   late final RegistrationService registration;
+  late final HqService hq;
 
   /// Another set of services over the same database with its own signed-in user (one per paired device).
   Services forSession([Session? session]) => Services(db, session: session ?? Session(), gateway: gateway,
-      loginFailures: loginFailures, backupDir: backupDir, license: license, hasher: hasher, relay: relay, relayUrl: relayUrl);
+      loginFailures: loginFailures, backupDir: backupDir, license: license, hasher: hasher, relay: relay, relayUrl: relayUrl,
+      hqTransport: hqTransport, appVersion: appVersion);
 }

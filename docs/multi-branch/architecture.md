@@ -2,6 +2,29 @@
 
 Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
 
+## Status
+- **Phase 1 (done):** `phoebix_core` and `phoebix_ui_kit` extracted.
+- **Phase 2, sync (done):** protocol package, branch outbox and push, Settings → Head office, server with
+  enrolment and push, `bin/admin.dart` for groups and codes. The owner app and its read API are next.
+
+Where phase 2 differs from the design below, and why:
+- **Server database: SQLite**, not Postgres, behind `HqStore` (`server/lib/store.dart`): it runs and is tested on a
+  developer PC with no setup and hosts as one process and a file. Postgres can replace it behind the same methods.
+- **The outbox is filled by SQLite triggers** (`app/lib/data/schema.dart`), not by calls in each repository: no
+  write path can be missed, and the triggers record nothing until the shop enrols. A record's state is read when it
+  is sent, so a record changed many times goes once. A `reset` row makes the server forget the branch's records
+  first (on enrolment, after a restore from a backup).
+- **No `phoebix_hq_client` package yet.** The push needs the branch's database and services, so it is
+  `app/lib/services/hq.dart`; only the message shapes are shared, in `phoebix_sync_protocol`. Commands (owner →
+  branch) are not in this phase, so there is no pull yet.
+- **The server stores each record as the branch sends it** (`branch_rows`: branch, entity, id, JSON), not in
+  per-entity tables. The owner API will read reports from it; per-entity tables or rollups come when they are
+  needed for speed.
+- **Entitlement:** the machine file is checked out with `include=license.entitlements,license`, so the
+  `MULTI_BRANCH` entitlement is read offline from the signed file. Keygen documents the include; the shape of the
+  entitlement objects inside the file is assumed to be JSON:API's (`type: entitlements`, `attributes.code`) and must
+  be checked against a real licence before release.
+
 ## Summary
 - Each branch runs today's Phoebix app with its own local SQLite database. Billing stays fully
   offline.

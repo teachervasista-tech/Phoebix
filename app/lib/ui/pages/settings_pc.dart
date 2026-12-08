@@ -1,5 +1,5 @@
 /// The Settings panels that belong to the PC alone: backups and
-/// restore, the licence, and the PhonePe keys for online payments. A phone working on the PC's data does
+/// restore, the licence, the head office, and the PhonePe keys for online payments. A phone working on the PC's data does
 /// not show them.
 library;
 
@@ -304,6 +304,120 @@ class _LicencePanelState extends State<LicencePanel> {
       ]),
     );
   }
+}
+
+// ---- head office --------------------------------------------------------------------------------------------
+
+/// Connecting this PC, as one branch of a pharmacy group, to the group's head office; then how sending goes.
+/// A licence without branches sees why it cannot connect, and nothing else.
+class HeadOfficePanel extends StatefulWidget {
+  const HeadOfficePanel({super.key});
+
+  @override
+  State<HeadOfficePanel> createState() => _HeadOfficePanelState();
+}
+
+class _HeadOfficePanelState extends State<HeadOfficePanel> {
+  late final AppState _app = AppScope.of(context, listen: false);
+  final _server = TextEditingController();
+  final _code = TextEditingController();
+  var _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _server.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(String method, Map<String, Object?> args, String done) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _app.api.call(method, args);
+      _code.clear();
+      if (mounted) toast(context, done);
+    } on ApiError catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      _app.dataChanged();
+    }
+  }
+
+  Future<void> _disconnect() async {
+    if (!await confirm(context, 'Disconnect from the head office',
+        'Stop sending this branch\'s bills, stock and accounts to the head office?\n\nNothing is deleted here. To '
+        'connect again you need a new enrolment code.', action: 'Disconnect')) {
+      return;
+    }
+    await _run('hq.disconnect', const {}, 'Disconnected from the head office.');
+  }
+
+  @override
+  Widget build(BuildContext context) => Loader<Json>(
+        load: () => _app.api.record('hq.status'),
+        builder: (context, s, reload) {
+          final wide = isWide(context);
+          Widget field(Widget child) => SizedBox(width: wide ? 300 : double.infinity, child: child);
+          final List<Widget> body;
+          if (!s.flag('available') && !s.flag('enrolled')) {
+            body = [Text(s.str('reason'), key: const Key('hq-unavailable'), style: TextStyles.muted)];
+          } else if (!s.flag('enrolled')) {
+            body = [
+              const Text('For a pharmacy with several branches: this computer sends its bills, stock and accounts to '
+                  'the head office, where the owner sees every branch together. Billing never waits for it, and '
+                  'works offline as before.', style: TextStyles.small),
+              const SizedBox(height: 10),
+              Wrap(spacing: 12, runSpacing: 10, children: [
+                field(TextField(key: const Key('hq-server'), controller: _server,
+                    decoration: const InputDecoration(labelText: 'Head-office address', hintText: 'https://…'))),
+                field(TextField(key: const Key('hq-code'), controller: _code,
+                    decoration: const InputDecoration(labelText: 'Enrolment code', hintText: '7K4-Q2M-95X'),
+                    onSubmitted: (_) => _run('hq.enrol', {'server': _server.text, 'code': _code.text},
+                        'Connected to the head office.'))),
+              ]),
+              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
+              const SizedBox(height: 10),
+              Align(alignment: Alignment.centerRight, child: FilledButton(
+                key: const Key('hq-connect'),
+                onPressed: _busy ? null : () => _run('hq.enrol', {'server': _server.text, 'code': _code.text},
+                    'Connected to the head office.'),
+                child: Text(_busy ? 'Connecting…' : 'Connect'),
+              )),
+            ];
+          } else {
+            final pending = s.integer('pending');
+            final last = s.str('lastPushAt');
+            body = [
+              Text(
+                [
+                  '✔ Connected to ${s.str('orgName')} as ${s.str('branchName')}',
+                  'Last sent ${last.isEmpty ? 'never' : _when(last)} · '
+                      '${pending == 0 ? 'nothing waiting' : '$pending changes waiting'} · ${s.str('server')}',
+                ].join('\n'),
+                key: const Key('hq-status'),
+              ),
+              if (s.str('lastError').isNotEmpty)
+                Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.str('lastError'),
+                    key: const Key('hq-last-error'), style: const TextStyle(color: Palette.coral))),
+              if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+                OutlinedButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect…')),
+                FilledButton(key: const Key('hq-sync'),
+                    onPressed: _busy ? null : () => _run('hq.syncNow', const {}, 'Sent to the head office.'),
+                    child: Text(_busy ? 'Sending…' : 'Sync now')),
+              ]),
+            ];
+          }
+          return Panel(title: 'Head office',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: body));
+        },
+      );
 }
 
 // ---- online payments ----------------------------------------------------------------------------------------

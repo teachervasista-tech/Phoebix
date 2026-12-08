@@ -212,6 +212,14 @@ Future<Rec> verifyMachineFile(String text, String licenseKey, String fingerprint
   return payload;
 }
 
+/// The entitlement codes a verified machine file carries ('MULTI_BRANCH'); none when it was checked out without
+/// them (before this version of Phoebix, until its next renewal).
+List<String> entitlementsOf(Rec payload) => [
+      for (final i in records(payload['included']))
+        if (i['type'] == 'entitlements' && recordOf(i['attributes'])['code'] is String)
+          recordOf(i['attributes'])['code']! as String,
+    ];
+
 List<int> _hex(String text) =>
     [for (var i = 0; i + 1 < text.length; i += 2) int.parse(text.substring(i, i + 2), radix: 16)];
 
@@ -245,6 +253,9 @@ class LicenseService {
   Rec last = const {'ok': false, 'message': 'The licence has not been checked yet.'};
 
   bool get ok => last['ok'] == true;
+
+  /// Whether the licence checked last carries [code] (an entitlement such as 'MULTI_BRANCH').
+  bool entitled(String code) => ok && (last['entitlements'] is List) && (last['entitlements']! as List).contains(code);
 
   bool get configured => accountId.trim().isNotEmpty && publicKeyHex.trim().length == 64;
 
@@ -315,7 +326,9 @@ class LicenseService {
 
   Future<String> _checkOut(String key, String machineId) async {
     final (status, payload) = await _call('POST', '/machines/${Uri.encodeComponent(machineId)}/actions/check-out',
-        key: key, query: {'encrypt': 'true', 'ttl': '${ttl.inSeconds}', 'include': 'license'});
+        // The licence and its entitlements (such as MULTI_BRANCH) go inside the signed file, so they can be read
+        // offline and cannot be added by editing it.
+        key: key, query: {'encrypt': 'true', 'ttl': '${ttl.inSeconds}', 'include': 'license.entitlements,license'});
     if (status >= 400 || payload['errors'] != null) {
       throw LicenseError('Could not download the licence file: ${_errorsText(payload)}');
     }
@@ -358,6 +371,7 @@ class LicenseService {
     return _result(true, 'Licensed', state, {
       'renewBy': _time(recordOf(payload['meta'])['expiry'])!.toIso8601String(),
       'licenseName': '${attributes['name'] ?? ''}', 'licenseExpiry': attributes['expiry'],
+      'entitlements': entitlementsOf(payload),
     });
   }
 

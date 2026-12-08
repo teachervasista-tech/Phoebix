@@ -31,8 +31,10 @@ class FakeKeygen {
 
   static String _hexOf(List<int> bytes) => [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
 
-  void addLicense(String key, {int max = 1, String status = 'ACTIVE', String? expiry}) =>
-      licenses[key] = {'id': _uuid(), 'status': status, 'expiry': expiry, 'max': max, 'name': 'Test Pharmacy'};
+  void addLicense(String key, {int max = 1, String status = 'ACTIVE', String? expiry,
+          List<String> entitlements = const []}) =>
+      licenses[key] = {'id': _uuid(), 'status': status, 'expiry': expiry, 'max': max, 'name': 'Test Pharmacy',
+          'entitlements': entitlements};
 
   Map<String, J> _machinesOf(String key) =>
       {for (final e in machines.entries) if (e.value['licenseKey'] == key) e.key: e.value};
@@ -85,22 +87,30 @@ class FakeKeygen {
       }
       if (path.endsWith('/actions/check-out')) {
         final ttl = int.parse(uri.queryParameters['ttl']!);
+        final include = (uri.queryParameters['include'] ?? '').split(',');
         return (200, <String, Object?>{'data': {'type': 'machine-files', 'attributes': {
-          'certificate': await certificate(authKey, id, ttl)}}});
+          'certificate': await certificate(authKey, id, ttl, withEntitlements: include.contains('license.entitlements'))}}});
       }
     }
     return (404, <String, Object?>{'errors': [{'title': 'Not found'}]});
   }
 
-  Future<String> certificate(String key, String machineId, int ttl, {SimpleKeyPair? signWith}) async {
+  Future<String> certificate(String key, String machineId, int ttl, {SimpleKeyPair? signWith,
+      bool withEntitlements = false}) async {
     final lic = licenses[key]!;
     final fingerprint = machines[machineId]!['fingerprint']! as String;
     final issued = now();
     final payload = {
       'meta': {'issued': issued.toIso8601String(), 'expiry': issued.add(Duration(seconds: ttl)).toIso8601String(), 'ttl': ttl},
       'data': {'type': 'machines', 'id': machineId, 'attributes': {'fingerprint': fingerprint}},
-      'included': [{'type': 'licenses', 'id': lic['id'],
-          'attributes': {'name': lic['name'], 'status': lic['status'], 'expiry': lic['expiry']}}],
+      'included': [
+        {'type': 'licenses', 'id': lic['id'],
+            'attributes': {'name': lic['name'], 'status': lic['status'], 'expiry': lic['expiry']}},
+        // As Keygen's JSON:API includes them: one object per entitlement.
+        if (withEntitlements)
+          for (final code in lic['entitlements']! as List<String>)
+            {'type': 'entitlements', 'id': _uuid(), 'attributes': {'code': code, 'name': code}},
+      ],
     };
     final aesKey = hash.sha256.convert(utf8.encode(key + fingerprint)).bytes;
     final nonce = List.generate(12, (_) => Random.secure().nextInt(256));

@@ -1,6 +1,8 @@
 // Layer rules:
 //   phoebix_core    (../packages) pure Dart business rules: no I/O, no Flutter, nothing of an app
 //   phoebix_ui_kit  (../packages) shared look and widgets: no app's state, API or database
+//   phoebix_sync_protocol (../packages) what a branch and the head office say: pure Dart, nothing of an app
+//   phoebix_hq_server (../server) the head office: nothing of the branch app
 //   data     database only
 //   services use cases over domain + data; no Flutter, so the PC hub and tests run them headless
 //   api      the interface the UI talks to (local services or the remote PC)
@@ -21,12 +23,15 @@ const forbidden = <String, List<String>>{
   'ui': ['data', 'services', 'hub', 'package:drift', 'package:sqlite3'],
 };
 
-/// What each shared package under ../packages must not import: they are used by the branch app, the owner app
-/// and the HQ server alike.
+/// What each workspace package beside the app (its folder from the repository root) must not import: they are
+/// used by the branch app, the owner app and the HQ server alike.
 const packageForbidden = <String, List<String>>{
-  'phoebix_core': ['package:flutter', 'dart:io', 'dart:ui', 'package:sqlite3', 'package:phoebix/',
-                   'package:phoebix_ui_kit/'],
-  'phoebix_ui_kit': ['dart:io', 'package:sqlite3', 'package:phoebix/'],
+  'packages/phoebix_core': ['package:flutter', 'dart:io', 'dart:ui', 'package:sqlite3', 'package:phoebix/',
+                            'package:phoebix_ui_kit/'],
+  'packages/phoebix_ui_kit': ['dart:io', 'package:sqlite3', 'package:phoebix/'],
+  'packages/phoebix_sync_protocol': ['package:flutter', 'dart:io', 'dart:ui', 'package:phoebix/',
+                                     'package:phoebix_ui_kit/'],
+  'server': ['package:flutter', 'package:phoebix/', 'package:phoebix_ui_kit/'],
 };
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
@@ -60,7 +65,7 @@ void main() {
   test('shared packages import nothing of an app', () {
     final problems = <String>[];
     for (final entry in packageForbidden.entries) {
-      final dir = Directory(p.join('..', 'packages', entry.key, 'lib'));
+      final dir = Directory(p.joinAll(['..', ...entry.key.split('/'), 'lib']));
       expect(dir.existsSync(), isTrue, reason: '${dir.path} is missing');
       for (final file in dir.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         for (final match in _import.allMatches(file.readAsStringSync())) {

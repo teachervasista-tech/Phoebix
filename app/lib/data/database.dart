@@ -222,7 +222,8 @@ class Repos {
         ledger = LedgerRepo(db),
         shifts = ShiftRepo(db),
         attachments = AttachmentRepo(db),
-        devices = DeviceRepo(db);
+        devices = DeviceRepo(db),
+        sync = SyncRepo(db);
 
   final UserRepo users;
   final SettingsRepo settings;
@@ -240,6 +241,7 @@ class Repos {
   final ShiftRepo shifts;
   final AttachmentRepo attachments;
   final DeviceRepo devices;
+  final SyncRepo sync;
 }
 
 // ---- repositories ------------------------------------------------------------------
@@ -303,6 +305,60 @@ class SettingsRepo {
   void put(String key, Object? value) => _db.execute(
       'INSERT INTO settings (key,value_json) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json',
       [key, _encode(value)]);
+
+  void remove(String key) => _db.execute('DELETE FROM settings WHERE key=?', [key]);
+}
+
+/// The head-office outbox (see [syncSchema]): what changed since the last push, and the records as they are now.
+class SyncRepo {
+  SyncRepo(this._db);
+
+  final sql.Database _db;
+
+  bool get enabled => _int(_db.select('SELECT enabled FROM sync_state WHERE id=1').first.columnAt(0)) == 1;
+
+  /// Turns the triggers on or off. Off also empties the outbox.
+  void setEnabled(bool on) {
+    _db.execute('UPDATE sync_state SET enabled=? WHERE id=1', [on ? 1 : 0]);
+    if (!on) _db.execute('DELETE FROM sync_outbox');
+  }
+
+  /// Queues a fresh start: a reset row, then every record of every synced table.
+  void queueEverything() {
+    const at = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
+    _db.execute("INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('', '', 'reset', $at)");
+    for (final MapEntry(key: table, value: (entity, key)) in syncedTables.entries) {
+      final only = table == 'settings' ? " WHERE key = '$syncedSettingsKey'" : '';
+      _db.execute("INSERT INTO sync_outbox (entity, entity_id, op, at) SELECT '$entity', $key, 'upsert', $at "
+          'FROM $table$only ORDER BY $key');
+    }
+  }
+
+  /// The oldest [limit] outbox rows: {seq, entity, id, op, at}.
+  List<Rec> pending(int limit) => [
+        for (final r in _db.select('SELECT seq, entity, entity_id, op, at FROM sync_outbox ORDER BY seq LIMIT ?', [limit]))
+          {'seq': r['seq'], 'entity': r['entity'], 'id': r['entity_id'], 'op': r['op'], 'at': r['at']},
+      ];
+
+  int pendingCount() => _int(_db.select('SELECT COUNT(*) FROM sync_outbox').first.columnAt(0));
+
+  /// The head office has stored everything up to [seq].
+  void forget(int seq) => _db.execute('DELETE FROM sync_outbox WHERE seq <= ?', [seq]);
+
+  /// What [entity] [id] holds now, column by column as stored (password hashes left out), or null when it is
+  /// gone.
+  Rec? current(String entity, String id) {
+    final MapEntry(key: table, value: (_, key)) = syncedTables.entries.firstWhere((e) => e.value.$1 == entity);
+    final rows = _db.select('SELECT * FROM $table WHERE $key = ?', [id]);
+    if (rows.isEmpty) return null;
+    if (table == 'settings') {
+      final value = jsonDecode(rows.first['value_json'] as String);
+      return value is Map ? value.cast<String, Object?>() : {'value': value};
+    }
+    final hidden = unsyncedColumns[table] ?? const <String>{};
+    final row = rows.first;
+    return {for (final k in row.keys) if (!hidden.contains(k)) k: row[k]};
+  }
 }
 
 class ProductRepo {

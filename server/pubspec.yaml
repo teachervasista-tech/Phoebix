@@ -1,0 +1,20 @@
+name: phoebix_hq_server
+description: "The Phoebix head-office server: branches enrol with a one-time code and push their changes here, for the owner app to read."
+publish_to: 'none'
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  args: ^2.7.0
+  crypto: ^3.0.8
+  phoebix_sync_protocol:
+    path: ../packages/phoebix_sync_protocol
+  shelf: ^1.4.2
+  sqlite3: ^3.9.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: any

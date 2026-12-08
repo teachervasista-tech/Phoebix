@@ -2,9 +2,14 @@
 /// Raise [schemaVersion] and add a step to [migrations] for every change after the first release.
 library;
 
-const schemaVersion = 2;
+import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
-const schema = r'''
+const schemaVersion = 3;
+
+/// Every table, index and trigger, created when missing each time a database opens (before [migrations] run).
+final schema = '$_tables${syncSchema()}';
+
+const _tables = r'''
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,4 +123,58 @@ CREATE INDEX IF NOT EXISTS idx_attachments_owner ON attachments(owner_type, owne
 const migrations = <int, String>{
   // 1 -> 2: each bill keeps the store details (GSTIN, address, state) it was made under.
   1: 'ALTER TABLE sales ADD COLUMN store_json TEXT;',
+  // 2 -> 3: the head-office outbox. Its tables and triggers are new, so [schema] has already made them.
+  2: 'SELECT 1;',
 };
+
+// ---- head office ---------------------------------------------------------------------------------------------
+
+/// The tables a branch sends to its head office: table -> (entity, key column). Payments in progress, attached
+/// prescriptions and paired devices stay on the PC; so do all settings except the store profile.
+const syncedTables = <String, (String, String)>{
+  'users': (Entity.user, 'id'),
+  'products': (Entity.product, 'id'),
+  'batches': (Entity.batch, 'id'),
+  'customers': (Entity.customer, 'id'),
+  'offers': (Entity.offer, 'id'),
+  'doctors': (Entity.doctor, 'id'),
+  'distributors': (Entity.distributor, 'id'),
+  'sales': (Entity.sale, 'id'),
+  'sale_returns': (Entity.saleReturn, 'id'),
+  'purchases': (Entity.purchase, 'id'),
+  'purchase_returns': (Entity.purchaseReturn, 'id'),
+  'ledger_payments': (Entity.ledgerPayment, 'id'),
+  'shifts': (Entity.shift, 'id'),
+  'settings': (Entity.store, 'key'),
+};
+
+/// Columns never sent: a user's password hash stays on the PC.
+const unsyncedColumns = <String, Set<String>>{'users': {'password_hash'}};
+
+/// The one settings row that is sent.
+const syncedSettingsKey = 'store';
+
+/// The outbox: which records changed, in order. Triggers fill it in the same transaction as the change, so no
+/// write path can be missed, but only while [sync_state] is on (the shop is enrolled with a head office): a
+/// single shop records nothing. What a record holds is read when it is sent, so a record changed many times
+/// is sent once. A 'reset' row asks the head office to forget the branch's records before the rows after it.
+String syncSchema() {
+  final buffer = StringBuffer(r'''
+CREATE TABLE IF NOT EXISTS sync_outbox (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT, entity TEXT NOT NULL, entity_id TEXT NOT NULL,
+  op TEXT NOT NULL CHECK (op IN ('upsert','delete','reset')), at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sync_state (id INTEGER PRIMARY KEY CHECK (id = 1), enabled INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO sync_state (id, enabled) VALUES (1, 0);
+''');
+  for (final MapEntry(key: table, value: (entity, key)) in syncedTables.entries) {
+    for (final (event, row, op) in [('INSERT', 'NEW', 'upsert'), ('UPDATE', 'NEW', 'upsert'), ('DELETE', 'OLD', 'delete')]) {
+      final only = table == 'settings' ? " AND $row.key = '$syncedSettingsKey'" : '';
+      buffer.writeln('CREATE TRIGGER IF NOT EXISTS sync_${table}_${event.toLowerCase()} AFTER $event ON $table '
+          'WHEN (SELECT enabled FROM sync_state WHERE id = 1) = 1$only BEGIN '
+          "INSERT INTO sync_outbox (entity, entity_id, op, at) VALUES ('$entity', $row.$key, '$op', "
+          "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')); END;");
+    }
+  }
+  return buffer.toString();
+}

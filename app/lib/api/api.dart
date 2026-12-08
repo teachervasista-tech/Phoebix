@@ -253,11 +253,13 @@ Future<void> _worker((SendPort, String, Json?, HubFactory?, String, String, bool
     final license = licensed ? await LicenseService.forThisDevice('$folder${sep}license') : null;
     // Checked offline here so the window opens at once; the app checks online right after.
     await license?.status();
-    services = Services(db, backupDir: backups, license: license);
+    services = Services(db, backupDir: backups, license: license, appVersion: appVersion);
     hub = startHub?.call(services, folder);
     // A hub that cannot start (port taken) reports it in Settings; the app itself still opens.
     if (license == null || license.ok) await hub?.apply();
     unawaited(services.backup.autoBackup('startup'));
+    // Sends to the head office every minute while connected; does nothing for a single shop.
+    services.hq.start();
   } catch (error) {
     out.send(['failed', '$error']);
     return;
@@ -267,6 +269,7 @@ Future<void> _worker((SendPort, String, Json?, HubFactory?, String, String, bool
   await for (final message in inbox) {
     final call = message as List<Object?>;
     if (call[0] == 'close') {
+      await services.hq.stop();
       await hub?.stop();
       services.db.close();
       (call[1]! as SendPort).send(true);

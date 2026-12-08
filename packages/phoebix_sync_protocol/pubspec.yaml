@@ -1,0 +1,12 @@
+name: phoebix_sync_protocol
+description: "What a Phoebix branch and the head-office server say to each other: enrolment, pushing changes, protocol versions. Pure Dart."
+publish_to: 'none'
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: any

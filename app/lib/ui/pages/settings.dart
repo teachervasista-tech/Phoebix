@@ -288,6 +288,8 @@ class _SettingsPageState extends State<SettingsPage> {
         const BackupPanel(),
         if (_app.licence?.flag('required') ?? false) ...[const SizedBox(height: 12), const LicencePanel()],
         const SizedBox(height: 12),
+        const HeadOfficePanel(),
+        const SizedBox(height: 12),
         const PaymentsPanel(),
         const SizedBox(height: 12),
         phones,

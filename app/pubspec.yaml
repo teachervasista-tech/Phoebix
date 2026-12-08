@@ -43,6 +43,8 @@ dependencies:
   path_provider: ^2.1.6
   phoebix_core:
     path: ../packages/phoebix_core
+  phoebix_sync_protocol:
+    path: ../packages/phoebix_sync_protocol
   phoebix_ui_kit:
     path: ../packages/phoebix_ui_kit
   pdf: ^3.13.1
@@ -65,6 +67,10 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   path: ^1.9.1
+  # The head-office server, so tests can enrol and push to a real one in memory.
+  phoebix_hq_server:
+    path: ../server
+  shelf: ^1.4.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

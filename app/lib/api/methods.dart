@@ -176,13 +176,22 @@ final Map<String, Method> methods = {
   'backup.now': Method((s, a) => s.backup.backupNow(), remote: false),
   'backup.list': Method((s, a) => s.backup.listBackups(), remote: false),
   'backup.cloudSuggestions': Method((s, a) => s.backup.cloudSuggestions(), remote: false),
-  'backup.restore': Method((s, a) => s.backup.restore(a.str('path')), remote: false),
+  'backup.restore': Method((s, a) async {
+    final result = await s.backup.restore(a.str('path'));
+    s.hq.afterRestore();
+    return result;
+  }, remote: false),
   // The closing backup runs whoever is signed in (or nobody), as the Python app's did.
   'backup.auto': Method((s, a) => s.backup.autoBackup(a.str('reason', 'close'), force: a.flag('force')),
       remote: false, signedOut: true),
 
   // ---- this PC only: its licence (phones are covered by the PC's) -------------------------------------------
   // ---- first run on a PC: register the shop, then activate --------------------------------------------
+  // ---- head office (this PC only) ------------------------------------------------------------------------
+  'hq.status': Method((s, a) => s.hq.status(), remote: false),
+  'hq.enrol': Method((s, a) => s.hq.enrol(_opt(a, 'server'), _opt(a, 'code')), remote: false),
+  'hq.syncNow': Method((s, a) => s.hq.syncNow(), remote: false),
+  'hq.disconnect': Method((s, a) => s.hq.disconnect(), remote: false),
   'registration.status': Method((s, a) => s.registration.status(), remote: false, signedOut: true),
   'registration.submit': Method((s, a) => s.registration.submit(a.obj('data'), version: appVersion),
       remote: false, signedOut: true),

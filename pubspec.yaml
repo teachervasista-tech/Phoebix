@@ -10,3 +10,5 @@ workspace:
   - app
   - packages/phoebix_core
   - packages/phoebix_ui_kit
+  - packages/phoebix_sync_protocol
+  - server
