@@ -8,11 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api.dart';
-import '../domain/errors.dart';
-import '../domain/json.dart';
-import '../domain/rules.dart' as rules;
+import 'package:phoebix_core/errors.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/rules.dart' as rules;
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 const _businessFields = [

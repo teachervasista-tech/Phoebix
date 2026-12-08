@@ -11,7 +11,7 @@ library;
 
 import 'dart:async';
 
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../services/catalog.dart';
 import '../services/container.dart';
 import '../services/purchasing.dart';

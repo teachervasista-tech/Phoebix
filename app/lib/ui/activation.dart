@@ -5,10 +5,10 @@ library;
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import 'registration.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 class ActivationPage extends StatefulWidget {

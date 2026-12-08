@@ -10,7 +10,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 
 /// Phoebix's version (the same as pubspec.yaml; a test checks they agree). 2.0.0 is the Flutter app, after the
 /// Python app's 1.x releases.

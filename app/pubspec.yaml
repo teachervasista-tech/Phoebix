@@ -21,6 +21,9 @@ version: 2.0.0+1
 environment:
   sdk: ^3.13.2
 
+# A member of the Phoebix workspace (../pubspec.yaml): run `flutter pub get` here or at the root.
+resolution: workspace
+
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
 # consider running `flutter pub upgrade --major-versions`. Alternatively,
@@ -38,6 +41,10 @@ dependencies:
   mobile_scanner: ^7.5.0
   open_filex: ^5.0.0
   path_provider: ^2.1.6
+  phoebix_core:
+    path: ../packages/phoebix_core
+  phoebix_ui_kit:
+    path: ../packages/phoebix_ui_kit
   pdf: ^3.13.1
   printing: ^5.15.1
   qr_flutter: ^4.1.0

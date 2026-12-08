@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 class _CenteredCard extends StatelessWidget {

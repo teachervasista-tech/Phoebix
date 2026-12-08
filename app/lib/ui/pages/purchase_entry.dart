@@ -7,13 +7,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../api/api.dart';
-import '../../domain/json.dart';
-import '../../domain/money.dart';
-import '../../domain/text.dart';
-import '../../domain/trade.dart' as trade;
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/text.dart';
+import 'package:phoebix_core/trade.dart' as trade;
 import '../state.dart';
 import '../tables.dart';
-import '../theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 
 const lineFields = [

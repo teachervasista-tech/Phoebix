@@ -7,11 +7,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../api/api.dart';
-import '../../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../../platform/files.dart';
 import '../state.dart';
 import '../tables.dart';
-import '../theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 
 String _when(String stamp) => stamp.isEmpty ? '' : stamp.replaceAll('T', ' ').padRight(16).substring(0, 16);

@@ -3,8 +3,8 @@
 library;
 
 import '../data/database.dart';
-import '../domain/money.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/text.dart';
 import 'core.dart';
 
 int _cash(Object? value, String label) {

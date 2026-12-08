@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phoebix/domain/trade.dart' as trade;
+import 'package:phoebix_core/trade.dart' as trade;
 import 'package:phoebix/services/core.dart';
 import 'package:phoebix/services/purchasing.dart';
 import 'package:phoebix/services/xlsx.dart';

@@ -2,9 +2,9 @@
 library;
 
 import '../data/database.dart';
-import '../domain/rules.dart' as rules;
-import '../domain/security.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/rules.dart' as rules;
+import 'package:phoebix_core/security.dart';
+import 'package:phoebix_core/text.dart';
 import 'core.dart';
 
 const maxFailures = 5;

@@ -5,15 +5,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:phoebix/domain/barcodes.dart';
-import 'package:phoebix/domain/errors.dart';
-import 'package:phoebix/domain/json.dart';
-import 'package:phoebix/domain/models.dart';
-import 'package:phoebix/domain/money.dart';
-import 'package:phoebix/domain/rules.dart';
-import 'package:phoebix/domain/security.dart';
-import 'package:phoebix/domain/trade.dart';
+import 'package:test/test.dart';
+import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/errors.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/rules.dart';
+import 'package:phoebix_core/security.dart';
+import 'package:phoebix_core/trade.dart';
 
 Json _j(Object? value) => value is Map ? value.cast<String, Object?>() : <String, Object?>{};
 List<Json> _js(Object? value) => value is List ? [for (final v in value) _j(v)] : const [];

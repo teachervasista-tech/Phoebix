@@ -1,0 +1,12 @@
+# The Phoebix workspace: one `flutter pub get` here resolves every package below together, with one
+# pubspec.lock. See docs/multi-branch/architecture.md for what each package is for and what it may import.
+name: phoebix_workspace
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+workspace:
+  - app
+  - packages/phoebix_core
+  - packages/phoebix_ui_kit

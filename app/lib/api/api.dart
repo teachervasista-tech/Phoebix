@@ -11,7 +11,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../data/database.dart';
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../services/bootstrap.dart';
 import '../services/container.dart';
 import '../services/core.dart';

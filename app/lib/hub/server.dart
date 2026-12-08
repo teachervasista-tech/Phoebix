@@ -12,7 +12,7 @@ import 'dart:io';
 import '../api/api.dart';
 import '../api/protocol.dart';
 import '../api/protocol.dart' as protocol show pairingLink;
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../services/container.dart';
 import '../services/core.dart';
 import 'tls.dart';

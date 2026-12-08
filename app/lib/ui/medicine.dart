@@ -4,12 +4,12 @@ library;
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/barcodes.dart';
-import '../domain/json.dart';
-import '../domain/money.dart';
-import '../domain/rules.dart' show formatStock, isExpired;
+import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/rules.dart' show formatStock, isExpired;
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 typedef AddToBill = void Function(String productId);

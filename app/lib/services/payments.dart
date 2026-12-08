@@ -2,7 +2,7 @@
 library;
 
 import '../data/database.dart';
-import '../domain/rules.dart' as rules;
+import 'package:phoebix_core/rules.dart' as rules;
 import 'billing.dart';
 import 'core.dart';
 import 'phonepe.dart' show defaultPhonePeSettings, phonePeConfig;

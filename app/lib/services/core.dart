@@ -4,7 +4,7 @@ library;
 import 'dart:math';
 
 import '../data/database.dart';
-import '../domain/errors.dart';
+import 'package:phoebix_core/errors.dart';
 
 /// A problem the user can fix; its message is shown as it is.
 class ServiceError implements Exception {

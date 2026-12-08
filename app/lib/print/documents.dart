@@ -8,9 +8,9 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../domain/json.dart';
-import '../domain/money.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/text.dart';
 
 /// The fonts documents are set in (Roboto, which has the rupee sign); the screens load them from the app.
 class PrintFonts {

@@ -2,7 +2,7 @@
 library;
 
 import '../data/database.dart';
-import '../domain/security.dart';
+import 'package:phoebix_core/security.dart';
 import 'accounts.dart';
 import 'backup.dart';
 import 'billing.dart';

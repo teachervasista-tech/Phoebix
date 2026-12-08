@@ -7,3 +7,7 @@ data/
 backups/
 window-profile/
 .env
+
+# Dart workspace (app/ and packages/): tool caches and build output.
+.dart_tool/
+build/

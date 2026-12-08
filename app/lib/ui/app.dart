@@ -7,14 +7,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../platform/window.dart';
 import 'activation.dart';
 import 'login.dart';
 import 'registration.dart';
 import 'shell.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 
 class PhoebixApp extends StatefulWidget {
   const PhoebixApp(

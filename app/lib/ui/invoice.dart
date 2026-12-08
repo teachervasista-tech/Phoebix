@@ -5,13 +5,13 @@ library;
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
-import '../domain/money.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/money.dart';
 import '../platform/files.dart';
 import '../print/documents.dart';
 import 'printing.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 export '../print/documents.dart' show discText, qtyText;

@@ -13,17 +13,17 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api.dart';
-import '../../domain/json.dart';
-import '../../domain/models.dart';
-import '../../domain/money.dart';
-import '../../domain/rules.dart' as rules;
-import '../../domain/text.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/rules.dart' as rules;
+import 'package:phoebix_core/text.dart';
 import '../invoice.dart';
 import '../medicine.dart';
 import '../people.dart';
 import '../scan.dart';
 import '../state.dart';
-import '../theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 
 const maxTabs = 8;

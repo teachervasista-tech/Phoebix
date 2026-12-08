@@ -13,7 +13,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 
 import '../data/database.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/text.dart';
 import 'core.dart';
 
 const hubKey = 'hub';

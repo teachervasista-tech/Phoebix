@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phoebix/domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import 'package:phoebix/print/documents.dart';
 import 'package:phoebix/services/container.dart';
 

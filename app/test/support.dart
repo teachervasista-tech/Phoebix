@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:phoebix/data/database.dart';
-import 'package:phoebix/domain/security.dart';
+import 'package:phoebix_core/security.dart';
 import 'package:phoebix/services/bootstrap.dart';
 import 'package:phoebix/services/container.dart';
 import 'package:phoebix/services/payments.dart';

@@ -1,0 +1,20 @@
+name: phoebix_ui_kit
+description: "Phoebix look and building blocks: theme, page frame, panels, tables, date range bar, stat tiles. Shared by the branch app and the owner app; knows nothing of either app's state or API."
+publish_to: 'none'
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  file_picker: ^13.4.1
+  flutter:
+    sdk: flutter
+  phoebix_core:
+    path: ../phoebix_core
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

@@ -2,11 +2,11 @@
 library;
 
 import '../data/database.dart';
-import '../domain/exact.dart';
-import '../domain/models.dart';
-import '../domain/rules.dart' as rules;
-import '../domain/text.dart';
-import '../domain/trade.dart' as trade;
+import 'package:phoebix_core/exact.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/rules.dart' as rules;
+import 'package:phoebix_core/text.dart';
+import 'package:phoebix_core/trade.dart' as trade;
 import 'billing.dart';
 import 'catalog.dart';
 import 'core.dart';

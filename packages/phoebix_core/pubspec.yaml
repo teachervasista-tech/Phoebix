@@ -1,0 +1,15 @@
+name: phoebix_core
+description: "Phoebix business rules and models: GST, money, packs, barcodes, validation. Pure Dart, shared by the branch app, the owner app and the HQ server."
+publish_to: 'none'
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: any

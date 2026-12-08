@@ -11,7 +11,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
 
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import 'api.dart';
 import 'protocol.dart';
 

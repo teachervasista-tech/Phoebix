@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'api/api.dart';
-import 'domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import 'hub/server.dart';
 import 'platform/paths.dart';
 import 'ui/app.dart';

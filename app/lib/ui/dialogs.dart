@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
-import '../domain/money.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/text.dart';
 import 'invoice.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 const shortcutGroups = [

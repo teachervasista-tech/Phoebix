@@ -5,12 +5,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoebix/data/database.dart';
-import 'package:phoebix/domain/barcodes.dart';
-import 'package:phoebix/domain/models.dart';
-import 'package:phoebix/domain/money.dart';
-import 'package:phoebix/domain/rules.dart' as rules;
-import 'package:phoebix/domain/text.dart';
-import 'package:phoebix/domain/trade.dart' as trade;
+import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/rules.dart' as rules;
+import 'package:phoebix_core/text.dart';
+import 'package:phoebix_core/trade.dart' as trade;
 import 'package:phoebix/services/bootstrap.dart';
 import 'package:phoebix/services/container.dart';
 import 'package:phoebix/services/core.dart';

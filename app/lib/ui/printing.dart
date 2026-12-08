@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import '../print/documents.dart';
 import 'state.dart';
 import 'widgets.dart';

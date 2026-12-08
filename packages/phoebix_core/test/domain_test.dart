@@ -1,15 +1,15 @@
 // Domain checks beyond Python parity: rules the Dart port sets on purpose.
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:phoebix/domain/barcodes.dart';
-import 'package:phoebix/domain/errors.dart';
-import 'package:phoebix/domain/exact.dart';
-import 'package:phoebix/domain/models.dart';
-import 'package:phoebix/domain/money.dart';
-import 'package:phoebix/domain/rules.dart';
-import 'package:phoebix/domain/security.dart';
-import 'package:phoebix/domain/text.dart';
+import 'package:test/test.dart';
+import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/errors.dart';
+import 'package:phoebix_core/exact.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/rules.dart';
+import 'package:phoebix_core/security.dart';
+import 'package:phoebix_core/text.dart';
 
 void main() {
   test('a redeemed point is worth one rupee', () {

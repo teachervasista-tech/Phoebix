@@ -5,7 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../domain/money.dart';
+import 'package:phoebix_core/money.dart';
 import 'dialogs.dart';
 import 'pages/customers.dart';
 import 'pages/dashboard.dart';
@@ -17,7 +17,7 @@ import 'pages/rewards.dart';
 import 'pages/settings.dart';
 import 'pages/users.dart';
 import 'state.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 /// Key -> action. Global actions are handled here; the rest go to the visible page.

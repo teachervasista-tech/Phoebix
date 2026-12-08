@@ -1,5 +1,6 @@
 // Layer rules:
-//   domain   pure Dart business rules: no I/O, no Flutter, no other layer
+//   phoebix_core    (../packages) pure Dart business rules: no I/O, no Flutter, nothing of an app
+//   phoebix_ui_kit  (../packages) shared look and widgets: no app's state, API or database
 //   data     database only
 //   services use cases over domain + data; no Flutter, so the PC hub and tests run them headless
 //   api      the interface the UI talks to (local services or the remote PC)
@@ -12,14 +13,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 const forbidden = <String, List<String>>{
-  'domain': ['package:flutter', 'dart:io', 'data', 'services', 'api', 'hub', 'platform', 'print', 'ui',
-             'package:drift', 'package:sqlite3'],
   'data': ['package:flutter', 'services', 'api', 'hub', 'print', 'ui'],
   'services': ['package:flutter', 'api', 'hub', 'ui'],
   'api': ['ui', 'hub'],
   'hub': ['package:flutter', 'ui'],
   'print': ['package:flutter', 'data', 'services', 'api', 'hub', 'ui', 'package:printing'],
   'ui': ['data', 'services', 'hub', 'package:drift', 'package:sqlite3'],
+};
+
+/// What each shared package under ../packages must not import: they are used by the branch app, the owner app
+/// and the HQ server alike.
+const packageForbidden = <String, List<String>>{
+  'phoebix_core': ['package:flutter', 'dart:io', 'dart:ui', 'package:sqlite3', 'package:phoebix/',
+                   'package:phoebix_ui_kit/'],
+  'phoebix_ui_kit': ['dart:io', 'package:sqlite3', 'package:phoebix/'],
 };
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''', multiLine: true);
@@ -44,6 +51,21 @@ void main() {
           final bad = entry.value.any((banned) => to == banned || to.startsWith('$banned/') ||
               (banned.contains(':') && to.startsWith(banned)));
           if (bad) problems.add('${file.path} (${entry.key}) must not import ${match.group(1)}');
+        }
+      }
+    }
+    expect(problems, isEmpty);
+  });
+
+  test('shared packages import nothing of an app', () {
+    final problems = <String>[];
+    for (final entry in packageForbidden.entries) {
+      final dir = Directory(p.join('..', 'packages', entry.key, 'lib'));
+      expect(dir.existsSync(), isTrue, reason: '${dir.path} is missing');
+      for (final file in dir.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        for (final match in _import.allMatches(file.readAsStringSync())) {
+          final uri = match.group(1)!;
+          if (entry.value.any(uri.startsWith)) problems.add('${file.path} must not import $uri');
         }
       }
     }

@@ -2,9 +2,9 @@
 library;
 
 import '../data/database.dart';
-import '../domain/money.dart';
-import '../domain/security.dart';
-import '../domain/text.dart';
+import 'package:phoebix_core/money.dart';
+import 'package:phoebix_core/security.dart';
+import 'package:phoebix_core/text.dart';
 import 'catalog.dart';
 import 'core.dart';
 

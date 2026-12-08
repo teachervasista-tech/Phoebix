@@ -16,8 +16,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../data/database.dart';
-import '../domain/models.dart';
-import '../domain/rules.dart' as rules;
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/rules.dart' as rules;
 import 'catalog.dart';
 import 'core.dart';
 import 'licensing.dart';

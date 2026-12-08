@@ -15,7 +15,7 @@ import '../api/remote.dart';
 import '../platform/link_store.dart';
 import 'app.dart';
 import 'scan.dart';
-import 'theme.dart';
+import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
 
 /// Loads and saves the pairing; [pair] is injectable for tests.

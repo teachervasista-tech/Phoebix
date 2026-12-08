@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 
 /// A request for the page being opened, such as showing one of its tabs: 'reports' + 'sales'.
 class PageRequest {

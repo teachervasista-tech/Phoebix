@@ -4,7 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../api/api.dart';
-import '../domain/json.dart';
+import 'package:phoebix_core/json.dart';
 import 'state.dart';
 import 'widgets.dart';
 

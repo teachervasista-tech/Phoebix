@@ -30,6 +30,12 @@ if (-not $SkipTests) {
     Write-Host 'Running the tests...'
     flutter test
     if ($LASTEXITCODE -ne 0) { Fail 'the tests failed.' }
+    # The business rules live in the shared phoebix_core package, with their own tests (plain Dart).
+    Push-Location ..\packages\phoebix_core
+    dart test
+    $coreTests = $LASTEXITCODE
+    Pop-Location
+    if ($coreTests -ne 0) { Fail 'the phoebix_core tests failed.' }
 }
 
 Write-Host "Building Phoebix $version for Windows..."
