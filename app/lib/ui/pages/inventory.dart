@@ -38,6 +38,9 @@ List<FieldSpec> productFields(Json? p, Json scan) {
     FieldSpec('unitsPerPack', 'Tablets per strip (1 if not sold loose)', initial: '${p?.integer('unitsPerPack', 1) ?? 1}'),
     FieldSpec('allowLoose', 'Allow loose tablet sale', kind: FieldKind.choice, options: const ['Yes', 'No'],
         initial: (p == null || p.flag('allowLoose')) ? 'Yes' : 'No'),
+    if (p != null && p.str('centralId').isNotEmpty)
+      FieldSpec('localPrice', 'Own price at this branch', kind: FieldKind.choice, options: const ['No', 'Yes'],
+          initial: p.flag('localPrice') ? 'Yes' : 'No'),
     FieldSpec('price', 'Selling price per strip/pack (₹) *', initial: p == null ? '' : typedRupees(p.money('price'))),
     FieldSpec('mrp', 'MRP per strip/pack (₹) *', initial: p == null ? '' : typedRupees(p.money('mrp'))),
     FieldSpec('gst', 'GST % *', kind: FieldKind.choice, options: [for (final g in rules.gstRates) '$g'],
@@ -244,7 +247,9 @@ class _InventoryPageState extends State<InventoryPage> {
     await showForm(context,
         title: 'Edit ${product.str('name')}',
         submitText: 'Save changes',
-        note: 'Changing tablets per strip converts the stock on hand (e.g. 5 strips → 50 tablets). Administrators only.',
+        note: 'Changing tablets per strip converts the stock on hand (e.g. 5 strips → 50 tablets). Administrators only.'
+            '${product.str('centralId').isEmpty ? '' : ' This product comes from the head office: its details, and its '
+                'price unless this branch keeps its own, change when the head office changes them.'}',
         fields: productFields(product, const {}),
         onSubmit: (v) async =>
             updated = await _app.api.record('inventory.updateProduct', {'productId': product.str('id'), 'data': v}));

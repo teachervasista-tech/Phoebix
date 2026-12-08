@@ -44,7 +44,8 @@ Row productRecord(Row row, List<Row> batches) {
       'emoji': row['emoji'], 'tone': row['tone'], 'unitsPerPack': _int(row['units_per_pack']) < 1 ? 1 : row['units_per_pack'],
       'allowLoose': _bool(row['allow_loose']), 'barcode': row['barcode'], 'manufacturer': row['manufacturer'],
       'composition': row['composition'], 'minStock': row['min_stock'], 'maxStock': row['max_stock'],
-      'maxDiscount': row['max_discount'], 'batches': batches, 'stock': stock,
+      'maxDiscount': row['max_discount'], 'centralId': row['central_id'] ?? '', 'localPrice': _bool(row['local_price']),
+      'batches': batches, 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first['batch'], 'expiry': batches.isEmpty ? '' : batches.first['expiry']};
 }
 

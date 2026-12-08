@@ -120,4 +120,19 @@ class OwnerApi {
   /// What [from] has in stock to send: {products: [{productId, name, barcode, unitsPerPack, stock, expiry}], more}.
   Future<Json> transferStock(String from, {String search = ''}) =>
       _send('GET', 'transfer-stock', query: {'from': from, if (search.isNotEmpty) 'q': search});
+
+  /// The central product list: {products: [{id, details, linked, ownPrice, otherPrice}], more, total}.
+  Future<Json> centralProducts({String search = ''}) =>
+      _send('GET', 'products', query: {if (search.isNotEmpty) 'q': search});
+
+  /// {product, branches: [{id, name, waiting, productId, price, mrp, localPrice}]}.
+  Future<Json> centralProduct(String id) => _send('GET', 'products/${Uri.encodeComponent(id)}');
+
+  /// A new central product ([id] null) or a change to one, from the product form (prices in rupees). Gives
+  /// what [centralProduct] gives.
+  Future<Json> saveCentralProduct(String? id, Json form) =>
+      _send('POST', id == null ? 'products' : 'products/${Uri.encodeComponent(id)}', body: form);
+
+  /// Adds [branch]'s products to the central list: {added, skipped}.
+  Future<Json> importCentralProducts(String branch) => _send('POST', 'products/import', body: {'branch': branch});
 }

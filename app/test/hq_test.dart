@@ -208,7 +208,7 @@ void main() {
     final db = Database.open(file);
     await bootstrap(db, sample: sampleData(), hasher: fastHash);
     db.close();
-    // Back to version 2: no outbox, no triggers.
+    // Back to version 2: no outbox, no triggers, no central products.
     final raw = sql.sqlite3.open(file);
     for (final r in raw.select("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name LIKE 'sync_%'")) {
       raw.execute('DROP TRIGGER ${r['name']}');
@@ -216,6 +216,7 @@ void main() {
     raw
       ..execute('DROP TABLE sync_outbox')
       ..execute('DROP TABLE sync_state')
+      ..execute('ALTER TABLE products DROP COLUMN central_id; ALTER TABLE products DROP COLUMN local_price;')
       ..execute('PRAGMA user_version = 2')
       ..close();
 

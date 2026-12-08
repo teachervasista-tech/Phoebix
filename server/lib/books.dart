@@ -76,9 +76,11 @@ class Book {
   }
 }
 
-/// How a product is matched across branches until there is a central product list: by barcode when it has one,
-/// else by its name.
+/// How a product is matched across branches: by its central product when the branch linked it to one, else by
+/// barcode when it has one, else by its name.
 String productKey(Row product) {
+  final central = '${product['centralId'] ?? ''}';
+  if (central.isNotEmpty) return 'c:$central';
   final barcode = '${product['barcode'] ?? ''}'.trim();
   return barcode.isNotEmpty ? 'b:$barcode' : 'n:${'${product['name']}'.trim().toLowerCase()}';
 }

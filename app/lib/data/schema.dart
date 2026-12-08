@@ -4,7 +4,7 @@ library;
 
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
-const schemaVersion = 4;
+const schemaVersion = 5;
 
 /// Every table, index and trigger, created when missing each time a database opens (before [migrations] run).
 final schema = '$_tables${syncSchema()}';
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS products (
   barcode TEXT NOT NULL DEFAULT '',
   manufacturer TEXT NOT NULL DEFAULT '', composition TEXT NOT NULL DEFAULT '',
   min_stock INTEGER NOT NULL DEFAULT 0, max_stock INTEGER NOT NULL DEFAULT 0,
-  max_discount INTEGER NOT NULL DEFAULT 10000
+  max_discount INTEGER NOT NULL DEFAULT 10000,
+  central_id TEXT NOT NULL DEFAULT '', local_price INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS batches (
   id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -134,6 +135,9 @@ const migrations = <int, String>{
   2: 'SELECT 1;',
   // 3 -> 4: stock transfers between branches. A new table with its triggers, made by [schema].
   3: 'SELECT 1;',
+  // 4 -> 5: a product linked to the head office's central list, and whether this branch keeps its own price.
+  4: "ALTER TABLE products ADD COLUMN central_id TEXT NOT NULL DEFAULT '';"
+      'ALTER TABLE products ADD COLUMN local_price INTEGER NOT NULL DEFAULT 0;',
 };
 
 // ---- head office ---------------------------------------------------------------------------------------------

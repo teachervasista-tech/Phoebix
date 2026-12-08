@@ -40,6 +40,9 @@ const healthPath = '/v1/health';
 ///     GET transfers?status=                                   POST transfers {from, to, note, lines: [{productId, units}]}
 ///     GET transfers/ID                                        POST transfers/ID/cancel
 ///     GET transfer-stock?from=BRANCH&q= (what the branch can send)
+///     GET products?q= (the central list)                       POST products {product form} (a new one)
+///     GET products/ID (with each branch's price)               POST products/ID {product form}
+///     POST products/import {branch} (the central list from a branch's products)
 /// The day is the owner's own date, so 'today' is theirs and not the server's.
 const ownerPath = '/v1/owner';
 
@@ -100,7 +103,26 @@ abstract final class CommandKind {
   /// requested one; the receiving branch receives one in transit; either one notes a cancelled or received one.
   static const transfer = 'transfer';
 
-  static const all = {transfer};
+  /// data: a product of the head office's central list, as [CentralProduct] gives it. The branch links it to its
+  /// own product (the one already linked, else [CentralProduct.productId], else by barcode, else by name) or adds
+  /// it with no stock, and takes its details. It keeps its own price when it chose to.
+  static const product = 'product';
+
+  static const all = {transfer, product};
+}
+
+/// The fields of a central product in a [CommandKind.product] command. Prices are paise per pack.
+abstract final class CentralProduct {
+  /// The head office's id for the product ('CP-0001'); the branch keeps it on its product.
+  static const id = 'centralId';
+
+  /// The branch's own product the head office matched it to when it sent the command, or absent.
+  static const productId = 'productId';
+
+  static const details = [
+    'name', 'brand', 'category', 'hsn', 'gst', 'price', 'mrp', 'unitsPerPack', 'allowLoose', 'barcode',
+    'manufacturer', 'composition',
+  ];
 }
 
 /// Where a stock transfer stands. It only moves forward: requested → in transit → received, or requested →

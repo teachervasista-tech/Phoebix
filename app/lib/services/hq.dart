@@ -6,8 +6,9 @@
 /// * From then on the database's triggers note every change in the outbox (data/schema.dart), and
 ///   [HqService.pushPending] sends it in batches: every minute, on Sync now, and after enrolling. The branch keeps
 ///   working offline; what was not sent waits in the outbox.
-/// * After each push the branch fetches the head office's commands (stock transfers to dispatch or receive),
-///   stores them (services/transfers.dart acts on them with staff) and confirms them, so they come once.
+/// * After each push the branch fetches the head office's commands and confirms them, so they come once: stock
+///   transfers to dispatch or receive are stored (services/transfers.dart acts on them with staff), and products
+///   of the central list are taken in (services/central.dart).
 library;
 
 import 'dart:async';
@@ -17,6 +18,7 @@ import 'dart:io';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
 import '../data/database.dart';
+import 'central.dart';
 import 'core.dart';
 import 'licensing.dart';
 
@@ -244,10 +246,16 @@ class HqService {
       final ids = db.write((r) {
         final stored = <int>[];
         for (final c in commands) {
-          if (c.kind != CommandKind.transfer) continue;
-          // One for another branch is not this branch's to act on; confirmed all the same.
-          final direction = _directionOf(c.data, saved['branchId']);
-          if (direction != null) r.transfers.apply(c.data, direction, clock().toIso8601String());
+          switch (c.kind) {
+            case CommandKind.transfer:
+              // One for another branch is not this branch's to act on; confirmed all the same.
+              final direction = _directionOf(c.data, saved['branchId']);
+              if (direction != null) r.transfers.apply(c.data, direction, clock().toIso8601String());
+            case CommandKind.product:
+              applyCentralProduct(r, c.data);
+            default:
+              continue;
+          }
           stored.add(c.id);
         }
         return stored;

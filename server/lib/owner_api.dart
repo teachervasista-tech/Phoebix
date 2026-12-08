@@ -1,5 +1,5 @@
-/// The owner app's routes under [ownerPath]: signing in, and read-only figures across the branches the person
-/// may see. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
+/// The owner app's routes under [ownerPath]: signing in, figures across the branches the person may see, stock
+/// transfers and the central product list. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
 /// last push; 'now' and each branch's 'lastPushAt' let the app say how fresh.
 library;
 
@@ -144,6 +144,18 @@ Future<(int, Map<String, Object?>)> ownerRoute(HqStore store, Request request, S
               'stock': p['stock'], 'expiry': p['expiry']},
     ];
     return (200, {'products': products.take(50).toList(), 'more': products.length > 50});
+  }
+  if (route == 'GET /products') return (200, {'now': now, ...store.centralProducts(owner, search: query['q'] ?? '')});
+  if (route == 'POST /products') return (201, store.saveCentralProduct(owner, null, await body()));
+  if (route == 'POST /products/import') {
+    final json = await body();
+    return (200, store.importCentralProducts(owner, json is Map ? json['branch'] : null));
+  }
+  final productRoute = RegExp(r'^(GET|POST) /products/([^/]+)$').firstMatch(route);
+  if (productRoute != null) {
+    final id = Uri.decodeComponent(productRoute.group(2)!);
+    if (productRoute.group(1) == 'GET') return (200, {'now': now, ...store.centralProduct(owner, id)});
+    return (200, store.saveCentralProduct(owner, id, await body()));
   }
   final transferRoute = RegExp(r'^(GET|POST) /transfers/([^/]+)(/cancel)?$').firstMatch(route);
   if (transferRoute != null) {

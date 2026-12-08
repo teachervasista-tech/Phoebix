@@ -14,8 +14,13 @@ Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
   each push. An owner or manager makes a transfer in the owner app (Transfers → New transfer, limited to what the
   source last sent). The source branch's staff dispatch it from the new Transfers page (FEFO batches, fewer units
   allowed, never more), which takes the stock off. The destination receives it, counting what arrived, which adds
-  the stock. Requested → In transit → Received. The owner can cancel only while it is still requested. Central
-  products and branch users are still to come.
+  the stock. Requested → In transit → Received. The owner can cancel only while it is still requested.
+- **Phase 3, central products and prices (done):** owners keep one product list for every branch (owner app →
+  Products), filled from a branch's products or added one at a time. Every change goes to every branch as a command.
+  The branch links it to its own product, or adds it with no stock, and takes its details and price. A branch admin
+  can choose Own price at this branch (Inventory → Edit) to keep a different price; otherwise the head office's price
+  is the price, and a price changed at the branch without that choice is refused. Managers can see the list but not
+  change it. Branch users are still to come.
 
 Where phase 3 differs from the design below, and why:
 - **Commands are pulled after a push, not on their own loop:** `GET /v1/sync/commands` returns what is not yet
@@ -29,7 +34,19 @@ Where phase 3 differs from the design below, and why:
 - **The protocol stays at version 1:** `transfer` is a new entity and the command routes are new, and a branch only
   has transfers once a new server sends it some.
 - **A received product is matched by barcode, then by name,** and made from the sender's details when the branch
-  doesn't have it. The batch is added to a batch with the same number and expiry, otherwise it is made.
+  doesn't have it. The batch is added to a batch with the same number and expiry, otherwise it is made. Since central
+  products, a product linked to one is matched by that first.
+- **The link to the central list lives on the branch's product** (`central_id`, `local_price`, schema 5), not in a
+  table at the head office: it reaches the server with the branch's pushes like any other change, so the server
+  reads each branch's price from what the branch sent. The server sends its best guess at the branch's own product
+  with each command (the one already linked, else by barcode, else by name); the branch decides.
+- **A branch that drifts is set back:** when a branch that follows the head office pushes another price (changed
+  before the rule existed, or by an older app), the server sends it the central price again, once while one is on
+  its way. Details other than the price are taken at the next change.
+- **The pack size follows the central list** unless loose units are on hand, which cannot be counted in the new
+  size; then the branch keeps its own until the next change after they are sold.
+- **No per-branch choice of which branches get a change,** and no removing a product from the list yet: every
+  change goes to every branch, and a branch's product stays a branch product.
 
 Where phase 2 differs from the design below, and why:
 - **Server database: SQLite**, not Postgres, behind `HqStore` (`server/lib/store.dart`): it runs and is tested on a

@@ -63,19 +63,23 @@ changed at first sign-in. Five wrong passwords lock a username for a minute, as 
 | `GET /v1/health` | anyone | `{ok, protocol}` |
 | `POST /v1/enrol` | a branch with a code | uses the code up; gives the branch id and token |
 | `POST /v1/sync/push` | a branch (Bearer token) | stores up to 500 changes; gives `ackedThrough` |
-| `GET /v1/sync/commands` | a branch (Bearer token) | up to 100 commands it has not acknowledged yet (transfers to dispatch, to receive, cancelled) |
+| `GET /v1/sync/commands` | a branch (Bearer token) | up to 100 commands it has not acknowledged yet (transfers to dispatch, to receive, cancelled; central products) |
 | `POST /v1/sync/commands/ack` | a branch (Bearer token) | `{ids}`: those commands are done with |
 | `DELETE /v1/branch` | a branch (Bearer token) | the branch disconnects; its token stops working |
 | `POST /v1/owner/login` | anyone | `{username, password}`; gives a session `token` and the `user` |
 | `POST /v1/owner/logout`, `POST /v1/owner/password`, `GET /v1/owner/me` | owner (Bearer token) | sign out; change the password `{current, next}`; who and which branches |
 | `GET /v1/owner/dashboard?day=` | owner | each branch's day and week, totals, stock alerts |
 | `GET /v1/owner/branches/<id>?day=` | owner | one branch's dashboard, as the branch shows it |
-| `GET /v1/owner/stock?q=&filter=low\|expiring` | owner | stock per branch, products matched by barcode, else name |
+| `GET /v1/owner/stock?q=&filter=low\|expiring` | owner | stock per branch, products matched by central product, else barcode, else name |
 | `GET /v1/owner/sales?start=&end=` | owner | bills, takings, payment modes, refunds and days per branch |
 | `GET /v1/owner/transfers?status=` | owner | transfers between the owner's branches, newest first |
 | `POST /v1/owner/transfers` | owner | `{from, to, lines: [{productId, units}], note}`: asks the source branch to send it; no more than it last sent it had |
 | `GET /v1/owner/transfers/<id>`, `POST /v1/owner/transfers/<id>/cancel` | owner | one transfer; cancel it while it is still requested |
 | `GET /v1/owner/transfer-stock?from=&q=` | owner | what a branch has in stock to send (50 at a time) |
+| `GET /v1/owner/products?q=` | owner | the central product list (300 at a time), with how many branches keep their own price or have not taken the latest |
+| `GET /v1/owner/products/<id>` | owner | one central product and its price at each branch |
+| `POST /v1/owner/products`, `POST /v1/owner/products/<id>` | owners only | a new central product, or a change to one, from the product form (prices in rupees); every branch is sent it |
+| `POST /v1/owner/products/import` | owners only | `{branch}`: adds that branch's products to the list (those not in it yet, by barcode, else name) |
 
 Every request carries `x-phoebix-protocol`. The server accepts the current version and the one before it. The
 messages are defined in [packages/phoebix_sync_protocol](../packages/phoebix_sync_protocol/).

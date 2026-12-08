@@ -438,11 +438,12 @@ class ProductRepo {
 
   void add(Rec p) => _db.execute(
       'INSERT INTO products (id,name,brand,category,hsn,reorder,price,mrp,gst,emoji,tone,units_per_pack,allow_loose,'
-      'barcode,manufacturer,composition,min_stock,max_stock,max_discount) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'barcode,manufacturer,composition,min_stock,max_stock,max_discount,central_id) '
+      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [p['id'], p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['reorder'] ?? 0, p['price'],
           p['mrp'], p['gst'] ?? 0, p['emoji'] ?? '', p['tone'] ?? '', p['unitsPerPack'] ?? 1,
           _bool(p['allowLoose']) ? 1 : 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '',
-          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000]);
+          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000, p['centralId'] ?? '']);
 
   void setLimits(String id, int reorder, int minStock, int maxStock, int maxDiscount) => _db.execute(
       'UPDATE products SET reorder=?, min_stock=?, max_stock=?, max_discount=? WHERE id=?',
@@ -468,6 +469,36 @@ class ProductRepo {
     final row = _first(_db.select('SELECT * FROM products WHERE barcode=?', [barcode]));
     return row == null ? null : _hydrate(row, _batchesOf(row['id']! as String));
   }
+
+  /// The product linked to the head office's central product [centralId].
+  Rec? byCentral(String centralId) {
+    if (centralId.isEmpty) return null;
+    final row = _first(_db.select('SELECT * FROM products WHERE central_id=? ORDER BY id LIMIT 1', [centralId]));
+    return row == null ? null : _hydrate(row, _batchesOf(row['id']! as String));
+  }
+
+  /// The product not yet linked to a central product that one would be: [productId] when given and unlinked,
+  /// else the one with [barcode], else the one called [name] (any case).
+  String? linkable({String? productId, required String barcode, required String name}) {
+    for (final (where, value) in [('id=?', productId), ('barcode=?', barcode), ('lower(name)=lower(?)', name.trim())]) {
+      if (value == null || value.isEmpty) continue;
+      final row = _first(_db.select("SELECT id FROM products WHERE $where AND central_id='' ORDER BY id LIMIT 1", [value]));
+      if (row != null) return row['id']! as String;
+    }
+    return null;
+  }
+
+  /// Links [id] to the central product [centralId] and takes its details; its price and MRP only when this branch
+  /// does not keep its own price.
+  void applyCentral(String id, String centralId, Rec p) => _db.execute(
+      'UPDATE products SET central_id=?, name=?, brand=?, category=?, hsn=?, gst=?, manufacturer=?, composition=?, '
+      'price=CASE WHEN local_price=1 THEN price ELSE ? END, mrp=CASE WHEN local_price=1 THEN mrp ELSE ? END WHERE id=?',
+      [centralId, p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['gst'] ?? 0,
+          p['manufacturer'] ?? '', p['composition'] ?? '', p['price'], p['mrp'], id]);
+
+  /// Whether this branch keeps its own price for [id] instead of the head office's.
+  void setLocalPrice(String id, bool local) =>
+      _db.execute('UPDATE products SET local_price=? WHERE id=?', [local ? 1 : 0, id]);
 
   /// Edit the descriptive and price fields (pack size changes go through [setPack]).
   void updateDetails(String id, Rec p) => _db.execute(

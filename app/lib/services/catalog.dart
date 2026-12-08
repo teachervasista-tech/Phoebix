@@ -72,18 +72,31 @@ class InventoryService {
     });
   }
 
-  /// Edit a product's details, prices, barcode and pack size (administrators).
+  /// Edit a product's details, prices, barcode and pack size (administrators). A product of the head office's
+  /// central list takes the head office's price unless [data]'s localPrice ('Yes') says this branch keeps its own.
   Rec updateProduct(String productId, Rec data) {
     session.requireAdmin();
     final clean = wrap(() => rules.validateProduct({...data, 'stock': 0}));
     return db.write((r) {
-      if (r.products.get(productId) == null) throw const ServiceError('Product not found.');
+      final current = r.products.get(productId);
+      if (current == null) throw const ServiceError('Product not found.');
+      final central = '${current['centralId'] ?? ''}'.isNotEmpty;
+      final local = data.containsKey('localPrice')
+          ? data['localPrice'] == 'Yes' || data['localPrice'] == true
+          : current['localPrice'] == true;
+      if (central && !local && (clean.product.price != current['price'] || clean.product.mrp != current['mrp'])) {
+        throw ServiceError(_headOfficePrice(clean.product.name));
+      }
       _checkBarcodeFree(r, clean.product.barcode, productId);
       r.products.updateDetails(productId, _productRow(clean.product));
       wrap(() => r.products.setPack(productId, clean.product.unitsPerPack, clean.product.allowLoose));
+      if (central) r.products.setLocalPrice(productId, local);
       return r.products.get(productId)!;
     });
   }
+
+  static String _headOfficePrice(String name) => "$name's price comes from the head office. To set this branch's own "
+      'price, choose Yes for Own price at this branch.';
 
   /// Stock received: [quantity] packs plus [loose] single units. A typed price or MRP (per pack, rupees) that
   /// differs from the product's changes it, which only an administrator may do.
@@ -104,6 +117,9 @@ class InventoryService {
         if (newPrice != product.price || newMrp != product.mrp) {
           if (user['role'] != 'admin') {
             throw const ServiceError('Only an administrator can change prices. Leave price and MRP as they are.');
+          }
+          if ('${found['centralId'] ?? ''}'.isNotEmpty && found['localPrice'] != true) {
+            throw ServiceError('${_headOfficePrice(product.name)} Edit the product to do that.');
           }
           r.products.setPrices(productId, newPrice, newMrp);
         }

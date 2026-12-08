@@ -781,7 +781,8 @@ void main() {
       final copy = '${dir.path}/v1.sqlite3';
       svc.db.copyTo(copy);
       sqlite3.open(copy)
-        ..execute('ALTER TABLE sales DROP COLUMN store_json; PRAGMA user_version = 1;')
+        ..execute('ALTER TABLE sales DROP COLUMN store_json; ALTER TABLE products DROP COLUMN central_id; '
+            'ALTER TABLE products DROP COLUMN local_price; PRAGMA user_version = 1;')
         ..close();
       final upgraded = Database.open(copy);
       expect(upgraded.read((r) => r.sales.all()), hasLength(6));

@@ -1,6 +1,7 @@
 /// What the head-office server keeps, in one SQLite file: pharmacy groups (orgs), one-time enrolment codes, the
-/// branches that enrolled with them, the latest state of every record each branch has pushed, and the owner app's
-/// accounts and sessions.
+/// branches that enrolled with them, the latest state of every record each branch has pushed, the owner app's
+/// accounts and sessions, stock transfers (transfers.dart), the central product list (central.dart) and the
+/// commands waiting for each branch.
 ///
 /// Only hashes of enrolment codes, branch tokens, passwords and session tokens are stored, so a copy of this file
 /// cannot be used to enrol, to push as a branch or to sign in. A Postgres store can replace this one behind the same methods when there are many
@@ -17,6 +18,9 @@ import 'package:phoebix_core/security.dart';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import 'books.dart';
+
+part 'central.dart';
 part 'transfers.dart';
 
 const _schema = r'''
@@ -58,6 +62,11 @@ CREATE TABLE IF NOT EXISTS transfers (
 CREATE TABLE IF NOT EXISTS commands (
   id INTEGER PRIMARY KEY AUTOINCREMENT, branch_id TEXT NOT NULL REFERENCES branches(id), kind TEXT NOT NULL,
   data TEXT NOT NULL, created_at TEXT NOT NULL, acked_at TEXT
+);
+CREATE TABLE IF NOT EXISTS central_products (
+  org_id TEXT NOT NULL REFERENCES orgs(id), id TEXT NOT NULL, seq INTEGER NOT NULL, data TEXT NOT NULL,
+  created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at TEXT NOT NULL,
+  PRIMARY KEY (org_id, id)
 );
 CREATE INDEX IF NOT EXISTS idx_commands_branch ON commands(branch_id, acked_at);
 CREATE TABLE IF NOT EXISTS owner_sessions (
@@ -387,6 +396,7 @@ class HqStore {
         ..execute('INSERT INTO branches (id, org_id, name, token_hash, app_version, enrolled_at) VALUES (?, ?, ?, ?, ?, ?)',
             [id, row['org_id'], name, _hash(token), request.appVersion, _now])
         ..execute('UPDATE enrol_codes SET used_at = ?, used_by = ? WHERE code_hash = ?', [_now, id, _hash(code)]);
+      _centralToNewBranch(row['org_id'] as String, id);
       return EnrolReply(orgId: row['org_id'] as String, orgName: row['org_name'] as String, branchId: id,
           branchName: name, token: token);
     });
@@ -416,6 +426,7 @@ class HqStore {
             upsert.execute([branch.id, c.entity, c.id, c.seq, c.deleted ? null : jsonEncode(c.data), c.deleted ? 1 : 0,
                 c.at, now]);
             if (c.entity == Entity.transfer && c.data != null) _transferFromBranch(branch, c.data!);
+            if (c.entity == Entity.product && c.data != null) _productFromBranch(branch, c.id, c.data!);
           }
         } finally {
           upsert.close();

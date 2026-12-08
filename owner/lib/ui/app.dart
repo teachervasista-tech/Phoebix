@@ -10,6 +10,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 import '../api.dart';
 import '../state.dart';
 import 'dashboard.dart';
+import 'products.dart';
 import 'sales.dart';
 import 'stock.dart';
 import 'transfers.dart';
@@ -241,6 +242,7 @@ const _destinations = [
   _Destination('Stock', Icons.inventory_2_outlined, StockPage()),
   _Destination('Sales', Icons.bar_chart, SalesPage()),
   _Destination('Transfers', Icons.local_shipping_outlined, TransfersPage()),
+  _Destination('Products', Icons.medication_outlined, ProductsPage()),
 ];
 
 class Shell extends StatefulWidget {

@@ -47,6 +47,9 @@ class OwnerState extends ChangeNotifier {
 
   String get orgName => user?.obj('org').str('name') ?? '';
 
+  /// An owner, not a manager: only owners change the central product list.
+  bool get isOwner => user?.str('role') == 'owner';
+
   /// Signs in to [server] (checked: https, or http on this computer).
   Future<void> signIn(String server, String username, String password) async {
     final String address;

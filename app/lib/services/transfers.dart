@@ -3,7 +3,8 @@
 /// * an outgoing one is dispatched: staff confirm what they send (no more than asked for), and the stock leaves
 ///   its batches, soonest expiry first, expired batches never;
 /// * an incoming one is received: staff confirm what arrived (no more than was sent), and it is added as the same
-///   batches. A product this branch does not have (by barcode, else by name) is created from the sender's details.
+///   batches. A product this branch does not have (by central product, else by barcode, else by name) is created
+///   from the sender's details.
 /// What this branch did reaches the head office with its next push.
 library;
 
@@ -88,7 +89,7 @@ class TransferService {
             'gst': found['gst'], 'unitsPerPack': product.packSize, 'allowLoose': found['allowLoose'],
             'barcode': found['barcode'] ?? '', 'manufacturer': found['manufacturer'] ?? '',
             'composition': found['composition'] ?? '', 'batch': batch.batch, 'expiry': batch.expiry, 'units': take,
-            'purchaseRate': intOf(raw['purchaseRate']),
+            'purchaseRate': intOf(raw['purchaseRate']), 'centralId': found['centralId'] ?? '',
           });
         }
       }
@@ -148,17 +149,21 @@ class TransferService {
     return result;
   }
 
-  /// This branch's product for a sent [line]: by barcode, else by name, else a new one from the sender's details.
+  /// This branch's product for a sent [line]: by central product, else by barcode, else by name, else a new one
+  /// from the sender's details.
   static Rec _productFor(Repos r, Rec line) {
     final barcode = '${line['barcode'] ?? ''}'.trim();
-    final found = (barcode.isEmpty ? null : r.products.byBarcode(barcode)) ?? r.products.byName('${line['name']}');
+    final central = '${line['centralId'] ?? ''}';
+    final found = r.products.byCentral(central) ??
+        (barcode.isEmpty ? null : r.products.byBarcode(barcode)) ??
+        r.products.byName('${line['name']}');
     if (found != null) return found;
     final id = r.products.newId();
     r.products.add({
       'id': id, 'name': line['name'], 'brand': line['brand'], 'category': line['category'], 'hsn': line['hsn'],
       'price': line['price'], 'mrp': line['mrp'], 'gst': line['gst'], 'unitsPerPack': line['unitsPerPack'],
       'allowLoose': line['allowLoose'], 'barcode': barcode, 'manufacturer': line['manufacturer'],
-      'composition': line['composition'],
+      'composition': line['composition'], 'centralId': central,
     });
     return r.products.get(id)!;
   }
