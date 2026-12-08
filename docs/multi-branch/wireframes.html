@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoebix multi-branch wireframes</title>
+<meta name="claude:search" content="Low-fidelity wireframes for a pharmacy chain's owner app and the new head-office screens in the branch point-of-sale app. Pick a screen from the tabs to see its layout: group dashboard, branch detail, stock across branches, stock transfer, central price list, reports, users and branch enrolment. Drawn as grey boxes with a dark blue header and one magenta accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain design review: calm, exact, nothing decorative.
+   IDEA: a wireframe sheet pinned on the wall: each screen in its own device frame.
+   PICTURE: the selected screen, drawn large, as the first thing under the title.
+   COLOUR and TYPE: oxford blue band, white frames, grey boxes, magenta only for actions and alerts. Red Hat Display/Text.
+   LAYOUT: title band with screen tabs, then the frame and a short note column beside it, which stacks below 900px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f6,#070f26);--ink:light-dark(#111a33,#e6ebf5);--mut:light-dark(#5b6683,#97a3bf);
+ --band:light-dark(#0b1f4b,#0b1f4b);--card:light-dark(#fff,#0f1a38);--box:light-dark(#e3e8f1,#1a2750);
+ --line:light-dark(#cfd6e4,#26355f);--acc:#e0115f;--ok:light-dark(#1d7a4f,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:20px;margin-bottom:8px}
+.top{background:var(--band);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.top p{color:#c4cde3;max-width:70ch;margin:10px 0 20px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;color:#c4cde3;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px}
+.tabs a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs .grp{flex:none;align-self:center;color:#8a97ba;font-size:13px;padding:0 6px 0 14px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.note ul{padding-left:18px;margin:8px 0 0}.note li{margin-bottom:6px}
+.note .who{font-size:13px;color:var(--mut)}
+/* device frame */
+.dev{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -24px #0b1f4b66}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.bar b{font-family:"Red Hat Display";font-size:16px}.bar .sp{flex:1}
+.sel{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--box);white-space:nowrap}
+.app{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.nav{border-right:1px solid var(--line);padding:10px 8px;font-size:14px}
+.nav div{padding:7px 10px;border-radius:8px;color:var(--mut)}.nav .on{background:var(--box);color:var(--ink);font-weight:600}
+.body{padding:16px;display:grid;gap:14px}
+@media(max-width:600px){.app{grid-template-columns:minmax(0,1fr)}.nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.nav div{flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--box);border-radius:10px;padding:10px 12px}.kpi small{color:var(--mut);display:block;font-size:13px}
+.kpi b{font-size:clamp(18px,2.2vw,22px);white-space:nowrap}.kpi i{font-style:normal;font-size:13px;color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.pane{border:1px solid var(--line);border-radius:10px;padding:12px}.pane h3{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:600}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.row .tr{background:var(--box);border-radius:4px;height:14px}.row .fl{background:var(--ink);opacity:.75;height:100%;border-radius:4px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alert{font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}.alert:last-child{border:0}.alert b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:600}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}.dot.off{background:var(--acc)}
+.btn{display:inline-block;border-radius:8px;padding:5px 12px;font-weight:600;font-size:14px;white-space:nowrap;border:1px solid var(--line)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.field{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.inp{border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:120px;color:var(--mut)}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}.chip.on{background:var(--ink);color:var(--bg)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}.steps span{background:var(--box);border-radius:99px;padding:3px 10px}.steps .now{background:var(--acc);color:#fff}
+.qr{width:120px;height:120px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--card) 0 50%) 0 0/20px 20px;border:8px solid var(--card);outline:1px solid var(--line)}
+.scroll{overflow-x:auto}.tag{font-size:13px;color:var(--mut)}
+.sample{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <h1>Phoebix multi-branch: owner app and branch screens</h1>
+ <p>Each branch keeps its own database and works offline. The owner app reads every branch through the head-office server and sends back only a few actions: transfers, prices and users.</p>
+ <nav class="tabs" id="tabs" aria-label="Screens"></nav>
+</header>
+<main>
+ <div><div class="dev" id="frame"></div><p class="sample">Branch names, products and figures are sample data.</p></div>
+ <aside class="note" id="note"></aside>
+</main>
+<script>
+{
+const BR=[["Main",82100,180,"2 min",1],["Ameerpet",61000,140,"5 min",1],["KPHB",41100,92,"3 h",0]];
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const NAV=["Dashboard","Branches","Stock","Transfers","Products","Reports","Users","Settings"];
+const shell=(on,body,extra="")=>`<div class="bar"><b>Phoebix HQ</b><span class="sel">All branches ▾</span><span class="sel">Today ▾</span>${extra}<span class="sp"></span><span class="tag">Owner ▾</span></div>
+ <div class="app"><div class="nav">${NAV.map(n=>`<div class="${n===on?"on":""}">${n}</div>`).join("")}</div><div class="body">${body}</div></div>`;
+const branchShell=(title,body)=>`<div class="bar"><b>Phoebix</b><span class="tag">Main · Ameerpet Rd</span><span class="sp"></span><span class="tag">admin ▾</span></div>
+ <div class="app"><div class="nav">${["Dashboard","New sale","Purchases","Inventory","Transfers","Customers","Reports","Settings"].map(n=>`<div class="${n===title?"on":""}">${n}</div>`).join("")}</div><div class="body">${body}</div></div>`;
+const max=Math.max(...BR.map(b=>b[1]));
+
+const S=[
+{id:"dashboard",grp:"Owner app",name:"Dashboard",who:"Owner, every morning and on the go.",
+ notes:["Totals cover all branches; the selector at the top narrows everything to one.","The branch table shows how fresh each branch's data is, so a quiet branch isn't mistaken for a slow day.","Alerts link to the screen that fixes them: expiring stock opens Stock, no sync opens Branches."],
+ html:()=>shell("Dashboard",`<div class="kpis"><div class="kpi"><small>Sales</small><b>₹1,84,200</b> <i>▲ 8% vs last week</i></div><div class="kpi"><small>Bills</small><b>412</b></div><div class="kpi"><small>Gross margin</small><b>21.4%</b></div><div class="kpi"><small>Customer dues</small><b>₹62,400</b></div></div>
+ <div class="two"><div class="pane"><h3>Sales by branch, today</h3>${BR.map(b=>`<div class="row"><span>${b[0]}</span><span class="tr"><span class="fl" style="display:block;width:${b[1]/max*100}%"></span></span><span class="num">${rs(b[1])}</span></div>`).join("")}</div>
+ <div class="pane"><h3>Alerts</h3><div class="alert"><b>Ameerpet</b>: 14 batches expire within 90 days</div><div class="alert"><b>KPHB</b>: no sync for 3 hours</div><div class="alert"><b>Main</b>: 9 products out of stock</div></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Branch</th><th class="n">Today</th><th class="n">Bills</th><th>Last sync</th><th>Status</th></tr></thead><tbody>${BR.map(b=>`<tr><td>${b[0]}</td><td class="n">${rs(b[1])}</td><td class="n">${b[2]}</td><td>${b[3]}</td><td><span class="dot ${b[4]?"":"off"}"></span>${b[4]?"Online":"Offline"}</td></tr>`).join("")}</tbody></table></div>`)},
+{id:"branch",grp:"Owner app",name:"Branch detail",who:"Owner checking one branch.",
+ notes:["Same figures as the branch's own Dashboard page, taken from the server's copy.","Read-only: corrections are made at the branch.","Shift summary shows who was on the till and any cash difference."],
+ html:()=>shell("Branches",`<div class="field"><b style="font-size:18px">Ameerpet</b><span class="dot"></span><span class="tag">Last sync 5 min · GSTIN 36ABCDE1234F1Z5</span></div>
+ <div class="kpis"><div class="kpi"><small>Sales today</small><b>₹61,000</b></div><div class="kpi"><small>Bills</small><b>140</b></div><div class="kpi"><small>Items sold</small><b>512</b></div><div class="kpi"><small>Out of stock</small><b>3</b></div></div>
+ <div class="two"><div class="pane"><h3>Recent bills</h3><table><tbody><tr><td>B-01873</td><td>Walk-in</td><td class="n">₹420</td></tr><tr><td>B-01872</td><td>R. Kumar</td><td class="n">₹1,260</td></tr><tr><td>B-01871</td><td>Walk-in</td><td class="n">₹85</td></tr></tbody></table></div>
+ <div class="pane"><h3>Shifts</h3><table><tbody><tr><td>Ravi</td><td>08:00–14:00</td><td class="n">₹0 diff</td></tr><tr><td>Anitha</td><td>14:00–now</td><td class="n">open</td></tr></tbody></table></div></div>`)},
+{id:"stock",grp:"Owner app",name:"Stock across branches",who:"Owner or manager balancing stock.",
+ notes:["One row per product, one column per branch, so shortages next to surpluses stand out.","Filters: low stock and expiring within 90 days.","Transfer opens the transfer form with the product and the best source branch already filled in."],
+ html:()=>shell("Stock",`<div class="field"><span class="inp">Search products…</span><span class="chip on">Low stock</span><span class="chip">Expiring ≤ 90 days</span></div>
+ <div class="scroll"><table><thead><tr><th>Product</th><th class="n">Main</th><th class="n">Ameerpet</th><th class="n">KPHB</th><th class="n">Total</th><th></th></tr></thead><tbody>
+ ${[["Dolo 650 tab 15s",120,8,0],["Pan-D cap 10s",40,55,12],["Azithral 500 tab 3s",6,30,2],["Shelcal 500 tab 15s",0,18,25]].map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(v=>`<td class="n"${v<10?' style="color:var(--acc);font-weight:600"':""}>${v}</td>`).join("")}<td class="n">${p[1]+p[2]+p[3]}</td><td><span class="btn">Transfer →</span></td></tr>`).join("")}</tbody></table></div>`)},
+{id:"transfer",grp:"Owner app",name:"New transfer",who:"Owner or manager moving stock.",
+ notes:["Batches come from the source branch's latest sync, with expiry shown.","Send creates a command: the source branch deducts stock and the receiving branch accepts it.","Statuses: Sent, In transit, Received. A partial receipt records the difference."],
+ html:()=>shell("Transfers",`<div class="field">From <span class="sel">Main ▾</span> To <span class="sel">KPHB ▾</span><span class="sp"></span></div>
+ <div class="scroll"><table><thead><tr><th>Product</th><th>Batch</th><th>Expiry</th><th class="n">Available</th><th class="n">Send</th></tr></thead><tbody>
+ <tr><td>Dolo 650 tab 15s</td><td>B2311</td><td>03/27</td><td class="n">120</td><td class="n"><span class="inp" style="min-width:60px;display:inline-block">40</span></td></tr>
+ <tr><td>Azithral 500 tab 3s</td><td>AZ908</td><td>11/26</td><td class="n">30</td><td class="n"><span class="inp" style="min-width:60px;display:inline-block">10</span></td></tr></tbody></table></div>
+ <div class="field"><span class="btn">+ Add item</span><span class="inp">Note: urgent</span><span class="sp" style="flex:1"></span><span class="btn p">Send transfer</span></div>
+ <div class="steps"><span>Sent</span><span class="now">In transit</span><span>Received at KPHB</span></div>`)},
+{id:"products",grp:"Owner app",name:"Central products",who:"Owner setting prices for the chain.",
+ notes:["One master list of products and selling prices.","Choose which branches receive a change. A branch with “local price” keeps its own price, shown as an override.","Changes reach a branch at its next sync."],
+ html:()=>shell("Products",`<div class="field"><span class="inp">Search…</span><span class="sp" style="flex:1"></span><span class="btn">Import Excel</span><span class="btn p">+ Product</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Product</th><th class="n">MRP</th><th class="n">Price</th><th>GST</th><th>Overrides</th></tr></thead><tbody>
+ <tr><td>Dolo 650 tab 15s</td><td class="n">₹33.60</td><td class="n">₹31.92</td><td>12%</td><td>—</td></tr>
+ <tr><td>Pan-D cap 10s</td><td class="n">₹199.00</td><td class="n">₹189.05</td><td>12%</td><td>KPHB ₹185.00</td></tr></tbody></table></div>
+ <div class="pane"><h3>Push changes to</h3><div class="field"><span class="chip on">✓ Main</span><span class="chip on">✓ Ameerpet</span><span class="chip">KPHB</span><span class="sp" style="flex:1"></span><span class="btn p">Push 2 changes</span></div></div>`)},
+{id:"reports",grp:"Owner app",name:"Reports",who:"Owner and accountant.",
+ notes:["Same tabs as the branch Reports page, built from the shared report widgets.","Compare branches puts the branches side by side as columns.","The GST report is per GSTIN, because each branch files separately. Export to CSV or PDF."],
+ html:()=>shell("Reports",`<div class="field">${["Overview","Sales","Returns","Stock","GST","Payments & dues","Shifts"].map((t,i)=>`<span class="chip ${i==1?"on":""}">${t}</span>`).join("")}<span class="sp" style="flex:1"></span><span class="chip on">Compare branches</span></div>
+ <div class="scroll"><table><thead><tr><th>Month</th><th class="n">Main</th><th class="n">Ameerpet</th><th class="n">KPHB</th><th class="n">Total</th></tr></thead><tbody>
+ ${[["Sep",21.4,16.2,10.8],["Oct",22.9,17.0,11.6],["Nov",23.5,18.1,12.9]].map(m=>`<tr><td>${m[0]} 2026</td>${m.slice(1).map(v=>`<td class="n">₹${v.toFixed(1)} L</td>`).join("")}<td class="n">₹${(m[1]+m[2]+m[3]).toFixed(1)} L</td></tr>`).join("")}</tbody></table></div>
+ <div class="field"><span class="btn">Export CSV</span><span class="btn">PDF</span></div>`)},
+{id:"users",grp:"Owner app",name:"Users",who:"Owner managing staff.",
+ notes:["Head-office users (owner, manager) sign in to this app.","Branch staff are listed per branch. Create or disable is sent to the branch as a command.","Passwords are never synced: a new staff member sets theirs at first sign-in, as today."],
+ html:()=>shell("Users",`<div class="field"><span class="chip on">Head office</span><span class="chip">Main</span><span class="chip">Ameerpet</span><span class="chip">KPHB</span><span class="sp" style="flex:1"></span><span class="btn p">+ User</span></div>
+ <table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Branches</th><th>Status</th></tr></thead><tbody>
+ <tr><td>S. Owner</td><td>Owner</td><td>All</td><td><span class="dot"></span>Active</td></tr><tr><td>P. Rao</td><td>Manager</td><td>Ameerpet, KPHB</td><td><span class="dot"></span>Active</td></tr><tr><td>Ravi</td><td>Staff</td><td>Ameerpet</td><td><span class="dot"></span>Active</td></tr></tbody></table>`)},
+{id:"enrol",grp:"Owner app",name:"Add a branch",who:"Owner, once per branch.",
+ notes:["Creates a branch and shows a one-time code (valid 24 h) and a QR code.","At the branch PC: Settings, Head office, Connect, then enter the code.","Revoke cuts a branch off at once, for example a stolen PC."],
+ html:()=>shell("Settings",`<div class="pane"><h3>New branch</h3><div class="field">Name <span class="inp">KPHB</span> GSTIN <span class="inp">36ABCDE…</span></div></div>
+ <div class="two"><div class="pane"><h3>Enrolment code</h3><b style="font-size:28px;letter-spacing:.05em">7K4-Q2M-91X</b><p class="tag">Valid for 24 hours. Enter it at the branch PC under Settings › Head office.</p></div><div class="pane" style="display:grid;place-items:center"><div class="qr" role="img" aria-label="QR code placeholder"></div></div></div>
+ <table><thead><tr><th>Branch</th><th>Enrolled</th><th></th></tr></thead><tbody>${BR.map(b=>`<tr><td>${b[0]}</td><td>Nov 2026</td><td><span class="btn">Revoke</span></td></tr>`).join("")}</tbody></table>`)},
+{id:"branch-hq",grp:"Branch app",name:"Head office",who:"Branch admin. Locked for single-shop licences.",
+ notes:["New card in the branch's Settings page. Every other branch screen is unchanged.","Without the multi-branch licence it shows a locked card and the app makes no head-office calls.","Pending shows unsent changes; billing goes on while offline."],
+ html:()=>branchShell("Settings",`<div class="field"><span class="chip">Store</span><span class="chip">Bank</span><span class="chip">Backup</span><span class="chip">Licence</span><span class="chip on">Head office</span></div>
+ <div class="pane"><h3>Head office</h3><p style="margin:0 0 6px"><span class="dot"></span><b>Connected</b> as <b>Main</b></p><p class="tag" style="margin:0 0 10px">Last sync 2 min ago · 0 changes pending · Protocol 1</p><div class="field"><span class="btn p">Sync now</span><span class="btn">Disconnect</span></div></div>
+ <div class="pane"><h3>Not yet connected? (other branches)</h3><div class="field">Enrolment code <span class="inp">___-___-___</span><span class="btn p">Connect</span></div></div>`)},
+{id:"branch-in",grp:"Branch app",name:"Incoming transfers",who:"Branch staff receiving stock.",
+ notes:["Lists transfers sent to this branch.","Receive opens the items with batch and expiry. Staff confirm the quantities and stock is added as batches.","A shortfall is recorded and shown to the owner."],
+ html:()=>branchShell("Transfers",`<div class="field"><span class="chip on">Incoming</span><span class="chip">Outgoing</span></div>
+ <table class="stack"><thead><tr><th>Transfer</th><th>From</th><th class="n">Items</th><th>Status</th><th></th></tr></thead><tbody>
+ <tr><td>TR-0042</td><td>Main</td><td class="n">6</td><td>In transit</td><td><span class="btn p">Receive</span></td></tr>
+ <tr><td>TR-0039</td><td>KPHB</td><td class="n">2</td><td><span class="dot"></span>Received</td><td></td></tr></tbody></table>`)}
+];
+
+const tabs=document.getElementById("tabs"),frame=document.getElementById("frame"),note=document.getElementById("note");
+let g="";tabs.innerHTML=S.map(s=>{const h=(s.grp!==g?`<span class="grp">${s.grp}</span>`:"");g=s.grp;return h+`<a href="#${s.id}" id="t-${s.id}">${s.name}</a>`}).join("");
+const show=()=>{const id=location.hash.slice(1);const s=S.find(x=>x.id===id)||S[0];
+ frame.innerHTML=s.html();frame.setAttribute("aria-label",s.name+" wireframe");
+ note.innerHTML=`<h2>${s.name}</h2><div class="who">${s.grp} · ${s.who}</div><ul>${s.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`;
+ for(const a of tabs.querySelectorAll("a"))a.toggleAttribute("aria-current",a.id==="t-"+s.id),a.id==="t-"+s.id&&a.setAttribute("aria-current","page");};
+addEventListener("hashchange",show);show();
+}
+</script>
+</body>
+</html>
