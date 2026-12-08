@@ -103,11 +103,12 @@ extension Transfers on HqStore {
               data: (jsonDecode(r['data'] as String) as Map).cast<String, Object?>()),
       ];
 
-  /// [branch] stored these commands; they are not sent again.
+  /// [branch] stored these commands; they are not sent again, and a temporary password's hash is forgotten.
   void ackCommands(Branch branch, List<int> ids) {
     if (ids.isEmpty) return;
-    _db.execute('UPDATE commands SET acked_at = ? WHERE branch_id = ? AND acked_at IS NULL AND id IN '
-        '(${List.filled(ids.length, '?').join(', ')})', [_now, branch.id, ...ids]);
+    _db.execute("UPDATE commands SET acked_at = ?, data = CASE WHEN kind = ? THEN json_remove(data, '\$.passwordHash') "
+        'ELSE data END WHERE branch_id = ? AND acked_at IS NULL AND id IN '
+        '(${List.filled(ids.length, '?').join(', ')})', [_now, CommandKind.user, branch.id, ...ids]);
   }
 
   /// A transfer row [branch] pushed ([data]: its transfers table's columns): moves the head office's transfer on

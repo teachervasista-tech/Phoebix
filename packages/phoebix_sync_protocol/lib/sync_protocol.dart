@@ -43,6 +43,8 @@ const healthPath = '/v1/health';
 ///     GET products?q= (the central list)                       POST products {product form} (a new one)
 ///     GET products/ID (with each branch's price)               POST products/ID {product form}
 ///     POST products/import {branch} (the central list from a branch's products)
+///     GET users (each branch's staff)                          POST users {branch, username, name, role} -> {password}
+///     POST users/BRANCH/USERNAME/active {active}               POST users/BRANCH/USERNAME/password -> {password}
 /// The day is the owner's own date, so 'today' is theirs and not the server's.
 const ownerPath = '/v1/owner';
 
@@ -108,7 +110,32 @@ abstract final class CommandKind {
   /// it with no stock, and takes its details. It keeps its own price when it chose to.
   static const product = 'product';
 
-  static const all = {transfer, product};
+  /// data: a change to one of the branch's staff accounts, as [BranchUser] describes it.
+  static const user = 'user';
+
+  static const all = {transfer, product, user};
+}
+
+/// The fields of a [CommandKind.user] command. The account is named by its username, which is unique at a branch.
+abstract final class BranchUser {
+  static const action = 'action';
+  static const username = 'username';
+
+  /// A new account: [username], 'name', 'role' (admin or staff) and [passwordHash]. A username the branch already
+  /// has is left alone.
+  static const add = 'add';
+
+  /// Switched off or on: 'active' (true or false). The branch keeps at least one active administrator.
+  static const setActive = 'active';
+
+  /// A new temporary password: [passwordHash].
+  static const resetPassword = 'password';
+
+  /// A hash of the temporary password the head office gave the owner (phoebix_core's hashPassword). The person must
+  /// choose their own at their first sign-in. The head office forgets it once the branch confirms the command.
+  static const passwordHash = 'passwordHash';
+
+  static const actions = {add, setActive, resetPassword};
 }
 
 /// The fields of a central product in a [CommandKind.product] command. Prices are paise per pack.

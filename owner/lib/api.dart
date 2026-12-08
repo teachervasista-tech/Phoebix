@@ -135,4 +135,23 @@ class OwnerApi {
 
   /// Adds [branch]'s products to the central list: {added, skipped}.
   Future<Json> importCentralProducts(String branch) => _send('POST', 'products/import', body: {'branch': branch});
+
+  /// Each branch's staff: {branches: [{id, name, lastPushAt, users: [{username, name, role, active, mustChange}],
+  /// waiting: [{action, username, ...}]}]}.
+  Future<Json> staff() => _send('GET', 'users');
+
+  /// A new account at [branch]; [role] is admin or staff. Gives {username, password}: the temporary password.
+  Future<Json> addStaff({required String branch, required String username, required String name,
+          required String role}) =>
+      _send('POST', 'users', body: {'branch': branch, 'username': username, 'name': name, 'role': role});
+
+  String _staffPath(String branch, String username) =>
+      'users/${Uri.encodeComponent(branch)}/${Uri.encodeComponent(username)}';
+
+  Future<Json> setStaffActive(String branch, String username, {required bool active}) =>
+      _send('POST', '${_staffPath(branch, username)}/active', body: {'active': active});
+
+  /// Gives {username, password}: the new temporary password.
+  Future<Json> resetStaffPassword(String branch, String username) =>
+      _send('POST', '${_staffPath(branch, username)}/password');
 }

@@ -8,7 +8,8 @@
 ///   working offline; what was not sent waits in the outbox.
 /// * After each push the branch fetches the head office's commands and confirms them, so they come once: stock
 ///   transfers to dispatch or receive are stored (services/transfers.dart acts on them with staff), and products
-///   of the central list are taken in (services/central.dart).
+///   of the central list are taken in (services/central.dart), and so are changes to staff accounts
+///   (services/accounts.dart).
 library;
 
 import 'dart:async';
@@ -18,6 +19,7 @@ import 'dart:io';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
 import '../data/database.dart';
+import 'accounts.dart';
 import 'central.dart';
 import 'core.dart';
 import 'licensing.dart';
@@ -253,6 +255,8 @@ class HqService {
               if (direction != null) r.transfers.apply(c.data, direction, clock().toIso8601String());
             case CommandKind.product:
               applyCentralProduct(r, c.data);
+            case CommandKind.user:
+              applyBranchUser(r, c.data, clock().toIso8601String());
             default:
               continue;
           }

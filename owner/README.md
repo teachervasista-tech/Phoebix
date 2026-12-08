@@ -4,8 +4,8 @@ The owner's app: every branch of the pharmacy in one place, read from the head-o
 ([server/](../server/)). It runs on Android, Windows and the web. A single shop never needs it.
 
 It reads only from the head office, never from a branch. The figures are as fresh as each branch's last push,
-and every page says how fresh. Its actions are stock transfers and the central product list. Branch users come
-later in phase 3.
+and every page says how fresh. Its actions are stock transfers, the central product list and branch staff
+accounts.
 
 | Page | What it shows |
 |---|---|
@@ -15,6 +15,7 @@ later in phase 3.
 | Sales | bills, takings, items, refunds and payment modes per branch for a range of days |
 | Transfers | stock sent between branches: asked for, sent, received. New transfer picks two branches and products from the source's stock. The source dispatches it, the destination receives it, both in the branch app. A transfer can be cancelled until it is dispatched |
 | Products | the central product list: every branch takes these details, and these prices unless it keeps its own. Owners fill it from a branch (Import from a branch), add products and change them; each product shows its price at every branch. Managers can look but not change it |
+| Staff | each branch's accounts. Add staff (cashier or administrator), switch an account off or on, or give it a new password: the temporary password is shown once, to hand over, and the person chooses their own at the first sign-in. Managers look after the staff of their branches |
 
 ## Accounts
 

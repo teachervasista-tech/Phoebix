@@ -63,7 +63,7 @@ changed at first sign-in. Five wrong passwords lock a username for a minute, as 
 | `GET /v1/health` | anyone | `{ok, protocol}` |
 | `POST /v1/enrol` | a branch with a code | uses the code up; gives the branch id and token |
 | `POST /v1/sync/push` | a branch (Bearer token) | stores up to 500 changes; gives `ackedThrough` |
-| `GET /v1/sync/commands` | a branch (Bearer token) | up to 100 commands it has not acknowledged yet (transfers to dispatch, to receive, cancelled; central products) |
+| `GET /v1/sync/commands` | a branch (Bearer token) | up to 100 commands it has not acknowledged yet (transfers to dispatch, to receive, cancelled; central products; staff accounts) |
 | `POST /v1/sync/commands/ack` | a branch (Bearer token) | `{ids}`: those commands are done with |
 | `DELETE /v1/branch` | a branch (Bearer token) | the branch disconnects; its token stops working |
 | `POST /v1/owner/login` | anyone | `{username, password}`; gives a session `token` and the `user` |
@@ -80,6 +80,10 @@ changed at first sign-in. Five wrong passwords lock a username for a minute, as 
 | `GET /v1/owner/products/<id>` | owner | one central product and its price at each branch |
 | `POST /v1/owner/products`, `POST /v1/owner/products/<id>` | owners only | a new central product, or a change to one, from the product form (prices in rupees); every branch is sent it |
 | `POST /v1/owner/products/import` | owners only | `{branch}`: adds that branch's products to the list (those not in it yet, by barcode, else name) |
+| `GET /v1/owner/users` | owner | each branch's staff accounts as it last sent them, and the changes on their way |
+| `POST /v1/owner/users` | owner, or a manager for their branches | `{branch, username, name, role}`: a new account; gives the temporary password, once |
+| `POST /v1/owner/users/<branch>/<username>/active` | owner, or a manager for their branches | `{active}`: switches the account off or on |
+| `POST /v1/owner/users/<branch>/<username>/password` | owner, or a manager for their branches | a new temporary password, given once |
 
 Every request carries `x-phoebix-protocol`. The server accepts the current version and the one before it. The
 messages are defined in [packages/phoebix_sync_protocol](../packages/phoebix_sync_protocol/).

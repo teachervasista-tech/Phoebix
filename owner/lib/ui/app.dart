@@ -12,6 +12,7 @@ import '../state.dart';
 import 'dashboard.dart';
 import 'products.dart';
 import 'sales.dart';
+import 'staff.dart';
 import 'stock.dart';
 import 'transfers.dart';
 
@@ -243,6 +244,7 @@ const _destinations = [
   _Destination('Sales', Icons.bar_chart, SalesPage()),
   _Destination('Transfers', Icons.local_shipping_outlined, TransfersPage()),
   _Destination('Products', Icons.medication_outlined, ProductsPage()),
+  _Destination('Staff', Icons.badge_outlined, StaffPage()),
 ];
 
 class Shell extends StatefulWidget {

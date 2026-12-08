@@ -1,10 +1,11 @@
-/// Sign-in, password change and user administration.
+/// Sign-in, password change and user administration, here and from the head office.
 library;
 
 import '../data/database.dart';
 import 'package:phoebix_core/rules.dart' as rules;
 import 'package:phoebix_core/security.dart';
 import 'package:phoebix_core/text.dart';
+import 'package:phoebix_sync_protocol/sync_protocol.dart' show BranchUser;
 import 'core.dart';
 
 const maxFailures = 5;
@@ -16,6 +17,35 @@ const _dummyHash = r'pbkdf2_sha256$240000$d3b37f24d84b869d3d2f83c48b5cabbb$'
     'bc26845236fea891d7d0c3813a5a1f0d865600fe49f9ccb70cfe6fe9be837ec4';
 
 Rec publicUser(Rec user) => Map.of(user)..remove('passwordHash');
+
+/// A change to a staff account the head office sent (services/hq.dart; see [BranchUser]): a new account with a
+/// temporary password, switching one off or on, or a new temporary password. A temporary password must be changed
+/// at the first sign-in. What cannot be done is passed over: a username this branch already has, an account it
+/// does not have, or switching off its last active administrator.
+void applyBranchUser(Repos r, Rec data, String now) {
+  final username = '${data[BranchUser.username] ?? ''}'.trim().toLowerCase();
+  if (!rules.usernamePattern.hasMatch(username)) return;
+  final user = r.users.byUsername(username);
+  final hash = data[BranchUser.passwordHash];
+  final validHash = hash is String && hash.startsWith(r'pbkdf2_sha256$');
+  switch (data[BranchUser.action]) {
+    case BranchUser.add:
+      final name = '${data['name'] ?? ''}'.trim();
+      final role = data['role'];
+      if (user != null || !validHash || name.isEmpty || (role != 'admin' && role != 'staff')) return;
+      r.users.add(username, name, role! as String, hash, true, now);
+    case BranchUser.setActive:
+      final active = data['active'];
+      if (user == null || active is! bool) return;
+      if (!active && user['role'] == 'admin' && user['active'] == true && r.users.activeAdminCount() <= 1) return;
+      r.users.update(user['id']! as int, user['name']! as String, user['role']! as String, active,
+          user['passwordHash']! as String, user['mustChangePassword'] == true);
+    case BranchUser.resetPassword:
+      if (user == null || !validHash) return;
+      r.users.update(user['id']! as int, user['name']! as String, user['role']! as String, user['active'] == true,
+          hash, true);
+  }
+}
 
 class AuthService {
   AuthService(this.db, this.session,

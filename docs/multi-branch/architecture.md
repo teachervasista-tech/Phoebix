@@ -20,7 +20,13 @@ Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
   The branch links it to its own product, or adds it with no stock, and takes its details and price. A branch admin
   can choose Own price at this branch (Inventory → Edit) to keep a different price; otherwise the head office's price
   is the price, and a price changed at the branch without that choice is refused. Managers can see the list but not
-  change it. Branch users are still to come.
+  change it.
+- **Phase 3, branch users (done):** owners, and managers for the branches given to them, look after each branch's
+  staff accounts in the owner app (Staff): add an account (cashier or administrator), switch one off or on, give a
+  new temporary password. Each change goes to the branch as a command. The head office makes the temporary password,
+  shows it once and sends only its hash, which it forgets once the branch confirms; the person chooses their own at
+  the first sign-in. A branch keeps at least one active administrator. The branch's own administrators manage users
+  as before. Owner and manager accounts stay with Vasista Tech (`bin/admin.dart`) for now. Phase 3 is complete.
 
 Where phase 3 differs from the design below, and why:
 - **Commands are pulled after a push, not on their own loop:** `GET /v1/sync/commands` returns what is not yet
@@ -47,6 +53,11 @@ Where phase 3 differs from the design below, and why:
   size; then the branch keeps its own until the next change after they are sold.
 - **No per-branch choice of which branches get a change,** and no removing a product from the list yet: every
   change goes to every branch, and a branch's product stays a branch product.
+- **Staff accounts are named by username** in commands, since each branch numbers its users itself. A change the
+  branch cannot make (the username is taken there, the account is gone, it would switch off the last active
+  administrator) is confirmed and passed over; the owner sees how things stand from the branch's next push. Someone
+  signed in when their account is switched off stays signed in until they sign out, as when a branch administrator
+  switches them off.
 
 Where phase 2 differs from the design below, and why:
 - **Server database: SQLite**, not Postgres, behind `HqStore` (`server/lib/store.dart`): it runs and is tested on a

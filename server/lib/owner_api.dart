@@ -1,5 +1,5 @@
 /// The owner app's routes under [ownerPath]: signing in, figures across the branches the person may see, stock
-/// transfers and the central product list. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
+/// transfers, the central product list and branch staff accounts. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
 /// last push; 'now' and each branch's 'lastPushAt' let the app say how fresh.
 library;
 
@@ -156,6 +156,22 @@ Future<(int, Map<String, Object?>)> ownerRoute(HqStore store, Request request, S
     final id = Uri.decodeComponent(productRoute.group(2)!);
     if (productRoute.group(1) == 'GET') return (200, {'now': now, ...store.centralProduct(owner, id)});
     return (200, store.saveCentralProduct(owner, id, await body()));
+  }
+  if (route == 'GET /users') return (200, {'now': now, ...store.staffFor(owner)});
+  if (route == 'POST /users') {
+    final json = await body();
+    if (json is! Map) throw const Refusal(400, 'The request is not an account.');
+    return (201, await store.addBranchUser(owner, branch: json['branch'], username: json['username'],
+        name: json['name'], role: json['role']));
+  }
+  final userRoute = RegExp(r'^POST /users/([^/]+)/([^/]+)/(active|password)$').firstMatch(route);
+  if (userRoute != null) {
+    final branch = Uri.decodeComponent(userRoute.group(1)!);
+    final username = Uri.decodeComponent(userRoute.group(2)!);
+    if (userRoute.group(3) == 'password') return (200, await store.resetBranchUserPassword(owner, branch, username));
+    final json = await body();
+    store.setBranchUserActive(owner, branch, username, active: json is Map ? json['active'] : null);
+    return (200, <String, Object?>{'ok': true});
   }
   final transferRoute = RegExp(r'^(GET|POST) /transfers/([^/]+)(/cancel)?$').firstMatch(route);
   if (transferRoute != null) {

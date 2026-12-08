@@ -1,7 +1,7 @@
 /// What the head-office server keeps, in one SQLite file: pharmacy groups (orgs), one-time enrolment codes, the
 /// branches that enrolled with them, the latest state of every record each branch has pushed, the owner app's
-/// accounts and sessions, stock transfers (transfers.dart), the central product list (central.dart) and the
-/// commands waiting for each branch.
+/// accounts and sessions, stock transfers (transfers.dart), the central product list (central.dart), changes to
+/// branch staff accounts (staff.dart) and the commands waiting for each branch.
 ///
 /// Only hashes of enrolment codes, branch tokens, passwords and session tokens are stored, so a copy of this file
 /// cannot be used to enrol, to push as a branch or to sign in. A Postgres store can replace this one behind the same methods when there are many
@@ -21,6 +21,7 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 import 'books.dart';
 
 part 'central.dart';
+part 'staff.dart';
 part 'transfers.dart';
 
 const _schema = r'''
