@@ -103,4 +103,21 @@ class OwnerApi {
       query: {if (search.isNotEmpty) 'q': search, if (filter.isNotEmpty) 'filter': filter, 'day': day});
 
   Future<Json> sales(String start, String end) => _send('GET', 'sales', query: {'start': start, 'end': end});
+
+  /// {transfers}, newest first; only [status] ones when given.
+  Future<Json> transfers({String status = ''}) =>
+      _send('GET', 'transfers', query: {if (status.isNotEmpty) 'status': status});
+
+  Future<Json> transfer(String id) => _send('GET', 'transfers/${Uri.encodeComponent(id)}');
+
+  /// [lines]: {productId, units} as the sending branch knows the product. Gives {transfer}.
+  Future<Json> createTransfer({required String from, required String to, required List<Json> lines,
+          String note = ''}) =>
+      _send('POST', 'transfers', body: {'from': from, 'to': to, 'note': note, 'lines': lines});
+
+  Future<Json> cancelTransfer(String id) => _send('POST', 'transfers/${Uri.encodeComponent(id)}/cancel');
+
+  /// What [from] has in stock to send: {products: [{productId, name, barcode, unitsPerPack, stock, expiry}], more}.
+  Future<Json> transferStock(String from, {String search = ''}) =>
+      _send('GET', 'transfer-stock', query: {'from': from, if (search.isNotEmpty) 'q': search});
 }

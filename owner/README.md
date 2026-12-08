@@ -4,8 +4,8 @@ The owner's app: every branch of the pharmacy in one place, read from the head-o
 ([server/](../server/)). It runs on Android, Windows and the web. A single shop never needs it.
 
 It reads only from the head office, never from a branch. The figures are as fresh as each branch's last push,
-and every page says how fresh. Phase 2b is read-only. Transfers, the central product list and branch users come
-in phase 3.
+and every page says how fresh. Its one action so far is stock transfers. The central product list and branch users
+come later in phase 3.
 
 | Page | What it shows |
 |---|---|
@@ -13,6 +13,7 @@ in phase 3.
 | Branch (tap a branch) | that branch's own dashboard: the same figures, worked out by the same `phoebix_core` code |
 | Stock | each product's stock at every branch, matched by barcode (else by name); search; low or expiring only |
 | Sales | bills, takings, items, refunds and payment modes per branch for a range of days |
+| Transfers | stock sent between branches: asked for, sent, received. New transfer picks two branches and products from the source's stock. The source dispatches it, the destination receives it, both in the branch app. A transfer can be cancelled until it is dispatched |
 
 ## Accounts
 

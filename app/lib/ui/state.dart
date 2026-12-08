@@ -38,6 +38,9 @@ class AppState extends ChangeNotifier {
 
   Json? user;
   Json store = const {};
+
+  /// For the menu: {connected, toDispatch, toReceive} (transfer.summary). Transfers shows only when connected.
+  Json transfers = const {};
   Json? shift;
   String page = 'dashboard';
 
@@ -152,6 +155,16 @@ class AppState extends ChangeNotifier {
   Future<void> loadShell() async {
     store = await api.record('settings.store');
     shift = await api.maybeRecord('shifts.current');
+    transfers = await api.record('transfer.summary');
+  }
+
+  /// Whether [page] is in this user's menu.
+  bool shows(PageInfo page) => (!page.adminOnly || isAdmin) && (!page.headOffice || transfers.flag('connected'));
+
+  /// The menu's transfers: after connecting to a head office, and after dispatching or receiving.
+  Future<void> reloadTransfers() async {
+    transfers = await api.record('transfer.summary');
+    notifyListeners();
   }
 
   /// A user record was saved; when it is the signed-in user, show the new details (the menu's name).
@@ -195,7 +208,7 @@ class AppState extends ChangeNotifier {
 
   /// Show [key]; returns false (and changes nothing) when the page is not open to this user.
   bool open(String key, {String? action, Object? value}) {
-    if (!pages.any((p) => p.key == key && (!p.adminOnly || isAdmin))) return false;
+    if (!pages.any((p) => p.key == key && shows(p))) return false;
     page = key;
     request = action == null ? null : PageRequest(key, action, value);
     notifyListeners();
@@ -229,12 +242,15 @@ class AppState extends ChangeNotifier {
 
 /// One entry of the menu.
 class PageInfo {
-  const PageInfo(this.key, this.label, this.icon, {this.adminOnly = false, this.hint});
+  const PageInfo(this.key, this.label, this.icon, {this.adminOnly = false, this.headOffice = false, this.hint});
 
   final String key;
   final String label;
   final IconData icon;
   final bool adminOnly;
+
+  /// Only on a PC connected to a head office (a branch of a pharmacy group).
+  final bool headOffice;
 
   /// Keyboard shortcut shown next to the label on the desktop.
   final String? hint;
@@ -245,6 +261,7 @@ const pages = [
   PageInfo('pos', 'New Sale', Icons.receipt_long_outlined, hint: 'F1'),
   PageInfo('purchases', 'Purchases', Icons.inventory_2_outlined, hint: 'F2'),
   PageInfo('inventory', 'Inventory', Icons.medication_outlined),
+  PageInfo('transfers', 'Transfers', Icons.local_shipping_outlined, headOffice: true),
   PageInfo('customers', 'Customers', Icons.people_outline),
   PageInfo('rewards', 'Rewards & Offers', Icons.card_giftcard_outlined, adminOnly: true),
   PageInfo('reports', 'Reports', Icons.bar_chart_outlined),

@@ -36,6 +36,9 @@ List<Json> _list(Json a, String key) => a.objects(key);
 
 String? _opt(Json a, String key) => a.strOrNull(key);
 
+/// A list of plain values (quantities), each as sent.
+List<Object?> _numbers(Json a, String key) => [...?(a[key] as List?)];
+
 final Map<String, Method> methods = {
   // ---- accounts -----------------------------------------------------------------------------------
   'auth.login': Method((s, a) => s.auth.login(_opt(a, 'username'), _opt(a, 'password')), signedOut: true),
@@ -141,6 +144,12 @@ final Map<String, Method> methods = {
       s.purchases.labelsForPurchase(a.str('purchaseId'), assign: a.flag('assign', true))),
   'purchases.labelsForProducts': Method((s, a) => s.purchases.labelsForProducts(
       [for (final id in (a['productIds'] as List? ?? const [])) '$id'], copies: a.integer('copies', 1))),
+
+  // ---- stock transfers with other branches (head office) ---------------------------------------------------
+  'transfer.summary': Method((s, a) => s.transfers.summary()),
+  'transfer.list': Method((s, a) => s.transfers.list()),
+  'transfer.dispatch': Method((s, a) => s.transfers.dispatch(a.str('transferId'), _numbers(a, 'units'))),
+  'transfer.receive': Method((s, a) => s.transfers.receive(a.str('transferId'), _numbers(a, 'units'))),
 
   // ---- shifts, search, reports ---------------------------------------------------------------------------
   'shifts.current': Method((s, a) => s.shifts.current()),

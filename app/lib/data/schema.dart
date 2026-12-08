@@ -4,7 +4,7 @@ library;
 
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
-const schemaVersion = 3;
+const schemaVersion = 4;
 
 /// Every table, index and trigger, created when missing each time a database opens (before [migrations] run).
 final schema = '$_tables${syncSchema()}';
@@ -111,6 +111,13 @@ CREATE TABLE IF NOT EXISTS devices (
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL, last_seen TEXT, revoked_at TEXT
 );
+CREATE TABLE IF NOT EXISTS transfers (
+  id TEXT PRIMARY KEY, direction TEXT NOT NULL CHECK (direction IN ('in', 'out')),
+  from_name TEXT NOT NULL, to_name TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+  lines_json TEXT NOT NULL DEFAULT '[]', sent_json TEXT NOT NULL DEFAULT '[]', received_json TEXT NOT NULL DEFAULT '[]',
+  created_by TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, dispatched_by TEXT NOT NULL DEFAULT '',
+  dispatched_at TEXT, received_by TEXT NOT NULL DEFAULT '', received_at TEXT, updated_at TEXT NOT NULL
+);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode) WHERE barcode <> '';
 CREATE INDEX IF NOT EXISTS idx_batches_product ON batches(product_id);
 CREATE INDEX IF NOT EXISTS idx_purchases_distributor ON purchases(distributor_id);
@@ -125,6 +132,8 @@ const migrations = <int, String>{
   1: 'ALTER TABLE sales ADD COLUMN store_json TEXT;',
   // 2 -> 3: the head-office outbox. Its tables and triggers are new, so [schema] has already made them.
   2: 'SELECT 1;',
+  // 3 -> 4: stock transfers between branches. A new table with its triggers, made by [schema].
+  3: 'SELECT 1;',
 };
 
 // ---- head office ---------------------------------------------------------------------------------------------
@@ -145,6 +154,7 @@ const syncedTables = <String, (String, String)>{
   'purchase_returns': (Entity.purchaseReturn, 'id'),
   'ledger_payments': (Entity.ledgerPayment, 'id'),
   'shifts': (Entity.shift, 'id'),
+  'transfers': (Entity.transfer, 'id'),
   'settings': (Entity.store, 'key'),
 };
 

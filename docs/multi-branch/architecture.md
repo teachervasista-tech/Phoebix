@@ -10,6 +10,26 @@ Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
   sign-in, lockout as in the branch app, 30-day sign-ins), the read-only owner API under `/v1/owner/`, and
   `owner/` (Android, Windows, Web): Dashboard, Branch, Stock across branches, Sales by branch. The web build is
   served by the server at `/owner/`. Transfers, central products and branch users (commands) are phase 3.
+- **Phase 3, commands and stock transfers (done):** the server queues commands for a branch, which pulls them after
+  each push. An owner or manager makes a transfer in the owner app (Transfers → New transfer, limited to what the
+  source last sent). The source branch's staff dispatch it from the new Transfers page (FEFO batches, fewer units
+  allowed, never more), which takes the stock off. The destination receives it, counting what arrived, which adds
+  the stock. Requested → In transit → Received. The owner can cancel only while it is still requested. Central
+  products and branch users are still to come.
+
+Where phase 3 differs from the design below, and why:
+- **Commands are pulled after a push, not on their own loop:** `GET /v1/sync/commands` returns what is not yet
+  acknowledged, and `POST /v1/sync/commands/ack` with the ids takes it away. A branch acknowledges a command once it
+  is stored, so the same command arriving twice changes nothing. A branch leaves a kind it doesn't know
+  unacknowledged, so an update can apply it later.
+- **No separate command table on the branch:** a transfer command is stored straight into the branch's `transfers`
+  table (schema 4). The branch's answers (dispatched, received) go up as ordinary `transfer` records through the
+  outbox, and the server moves its own copy on from those. A status only moves forward, and what left the shelf wins
+  over a late cancel.
+- **The protocol stays at version 1:** `transfer` is a new entity and the command routes are new, and a branch only
+  has transfers once a new server sends it some.
+- **A received product is matched by barcode, then by name,** and made from the sender's details when the branch
+  doesn't have it. The batch is added to a batch with the same number and expiry, otherwise it is made.
 
 Where phase 2 differs from the design below, and why:
 - **Server database: SQLite**, not Postgres, behind `HqStore` (`server/lib/store.dart`): it runs and is tested on a
@@ -20,7 +40,7 @@ Where phase 2 differs from the design below, and why:
   first (on enrolment, after a restore from a backup).
 - **No `phoebix_hq_client` package yet.** The push needs the branch's database and services, so it is
   `app/lib/services/hq.dart`; only the message shapes are shared, in `phoebix_sync_protocol`. Commands (owner →
-  branch) are not in this phase, so there is no pull yet.
+  branch) came in phase 3.
 - **The server stores each record as the branch sends it** (`branch_rows`: branch, entity, id, JSON), not in
   per-entity tables. The owner API rebuilds each branch's records from it with the same `phoebix_core` functions
   the branch's repositories use (`records.dart`), and works out figures with the branch's dashboard code

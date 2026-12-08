@@ -15,6 +15,7 @@ import 'pages/purchases.dart';
 import 'pages/reports.dart';
 import 'pages/rewards.dart';
 import 'pages/settings.dart';
+import 'pages/transfers.dart';
 import 'pages/users.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
@@ -54,6 +55,7 @@ Widget _pageFor(String key) => switch (key) {
       'users' => const UsersPage(),
       'purchases' => const PurchasesPage(),
       'settings' => const SettingsPage(),
+      'transfers' => const TransfersPage(),
       _ => throw ArgumentError('No page $key'),
     };
 
@@ -129,6 +131,12 @@ class _ShellState extends State<Shell> {
   }
 }
 
+/// How many transfers wait for this branch, for the menu ('2 waiting'), or null.
+String? _waiting(Map<String, Object?> summary) {
+  final n = [summary['toDispatch'], summary['toReceive']].fold(0, (sum, v) => sum + (v is int ? v : 0));
+  return n == 0 ? null : '$n waiting';
+}
+
 class _Menu extends StatelessWidget {
   const _Menu({this.onChosen});
 
@@ -174,8 +182,9 @@ class _Menu extends StatelessWidget {
                     style: TextStyles.small),
               ),
               for (final p in pages)
-                if (!p.adminOnly || state.isAdmin)
-                  item(p.icon, p.label, () => state.open(p.key), selected: state.page == p.key, hint: p.hint),
+                if (state.shows(p))
+                  item(p.icon, p.label, () => state.open(p.key), selected: state.page == p.key,
+                      hint: p.key == 'transfers' ? _waiting(state.transfers) : p.hint),
               const SizedBox(height: 8),
               item(Icons.search, 'Search', () => showGlobalSearch(context), hint: 'Ctrl+Space'),
             ]),

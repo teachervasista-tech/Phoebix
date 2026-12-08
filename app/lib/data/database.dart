@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:phoebix_core/records.dart' as records;
+import 'package:phoebix_sync_protocol/sync_protocol.dart' show TransferStatus;
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'schema.dart';
@@ -214,6 +215,7 @@ class Repos {
         shifts = ShiftRepo(db),
         attachments = AttachmentRepo(db),
         devices = DeviceRepo(db),
+        transfers = TransferRepo(db),
         sync = SyncRepo(db);
 
   final UserRepo users;
@@ -232,6 +234,7 @@ class Repos {
   final ShiftRepo shifts;
   final AttachmentRepo attachments;
   final DeviceRepo devices;
+  final TransferRepo transfers;
   final SyncRepo sync;
 }
 
@@ -348,6 +351,58 @@ class SyncRepo {
   }
 }
 
+/// Stock transfers with other branches of the head office: 'out' ones this branch dispatches, 'in' ones it
+/// receives. The head office sends them (services/hq.dart); this branch moves them on (services/transfers.dart).
+class TransferRepo {
+  TransferRepo(this._db);
+
+  final sql.Database _db;
+
+  static Rec _map(Rec row) => records.renamed(row, const {'from_name': 'fromName', 'to_name': 'toName',
+      'created_by': 'createdBy', 'created_at': 'createdAt', 'dispatched_by': 'dispatchedBy',
+      'dispatched_at': 'dispatchedAt', 'received_by': 'receivedBy', 'received_at': 'receivedAt',
+      'updated_at': 'updatedAt'}, json: const ['lines_json', 'sent_json', 'received_json'])!;
+
+  /// Newest first.
+  List<Rec> all() => [for (final r in _db.select('SELECT * FROM transfers ORDER BY created_at DESC, id DESC')) _map(_row(r))];
+
+  Rec? get(String? id) {
+    final row = _first(_db.select('SELECT * FROM transfers WHERE id=?', [id]));
+    return row == null ? null : _map(row);
+  }
+
+  /// Stores [transfer] as the head office sent it ({id, status, from, to, note, lines, sent, received, ...}),
+  /// unless this branch already has it as far along or further. True when it changed.
+  bool apply(Rec transfer, String direction, String now) {
+    final id = transfer['id'];
+    final status = '${transfer['status']}';
+    if (id is! String || TransferStatus.rank(status) < 0) return false;
+    final existing = get(id);
+    if (existing != null && TransferStatus.rank(status) <= TransferStatus.rank('${existing['status']}')) return false;
+    String name(Object? branch) => branch is Map ? '${branch['name'] ?? ''}' : '';
+    String list(Object? value) => jsonEncode(value is List ? value : const <Object?>[]);
+    _db.execute('INSERT INTO transfers (id, direction, from_name, to_name, status, note, lines_json, sent_json, '
+        'received_json, created_by, created_at, dispatched_by, dispatched_at, received_by, received_at, updated_at) '
+        'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (id) DO UPDATE SET status=excluded.status, '
+        'sent_json=excluded.sent_json, received_json=excluded.received_json, dispatched_by=excluded.dispatched_by, '
+        'dispatched_at=excluded.dispatched_at, received_by=excluded.received_by, received_at=excluded.received_at, '
+        'updated_at=excluded.updated_at',
+        [id, direction, name(transfer['from']), name(transfer['to']), status, '${transfer['note'] ?? ''}',
+            list(transfer['lines']), list(transfer['sent']), list(transfer['received']),
+            '${transfer['createdBy'] ?? ''}', '${transfer['createdAt'] ?? now}', '${transfer['dispatchedBy'] ?? ''}',
+            transfer['dispatchedAt'], '${transfer['receivedBy'] ?? ''}', transfer['receivedAt'], now]);
+    return true;
+  }
+
+  void dispatched(String id, List<Rec> sent, String by, String at) => _db.execute(
+      'UPDATE transfers SET status=?, sent_json=?, dispatched_by=?, dispatched_at=?, updated_at=? WHERE id=?',
+      [TransferStatus.inTransit, jsonEncode(sent), by, at, at, id]);
+
+  void received(String id, List<Rec> received, String by, String at) => _db.execute(
+      'UPDATE transfers SET status=?, received_json=?, received_by=?, received_at=?, updated_at=? WHERE id=?',
+      [TransferStatus.received, jsonEncode(received), by, at, at, id]);
+}
+
 class ProductRepo {
   ProductRepo(this._db);
 
@@ -401,6 +456,12 @@ class ProductRepo {
 
   Set<String> barcodes() =>
       {for (final r in _db.select("SELECT barcode FROM products WHERE barcode <> ''")) r.columnAt(0) as String};
+
+  /// The product called [name] (any case), the first by id when several are.
+  Rec? byName(String name) {
+    final row = _first(_db.select('SELECT * FROM products WHERE lower(name) = lower(?) ORDER BY id LIMIT 1', [name.trim()]));
+    return row == null ? null : _hydrate(row, _batchesOf(row['id']! as String));
+  }
 
   Rec? byBarcode(String barcode) {
     if (barcode.isEmpty) return null;

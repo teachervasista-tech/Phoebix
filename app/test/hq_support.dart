@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:phoebix/services/licensing.dart';
+import 'package:phoebix_core/security.dart';
 import 'package:phoebix_hq_server/handler.dart';
 import 'package:phoebix_hq_server/store.dart';
 import 'package:shelf/shelf.dart' show Request;
@@ -10,7 +11,7 @@ const server = 'http://localhost:8080';
 
 /// The head office, reached through its real handler without a network.
 class Hq {
-  final store = HqStore.memory();
+  final store = HqStore.memory(hasher: (password) => hashPassword(password, rounds: 1));
   late final handler = hqHandler(store);
   var offline = false;
   late final String org = store.createOrg('Sri Sai Pharmacy');

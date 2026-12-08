@@ -340,6 +340,8 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
       await _app.api.call(method, args);
       _code.clear();
       if (mounted) toast(context, done);
+      // Connected or disconnected, or new transfers fetched: the menu's Transfers entry follows.
+      await _app.reloadTransfers();
     } on ApiError catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {

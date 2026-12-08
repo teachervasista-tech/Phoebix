@@ -27,6 +27,22 @@ void main() {
     expect(EnrolRequest.fromJson(wire(request.toJson())).toJson(), request.toJson());
   });
 
+  test('commands and their confirmation survive the trip as JSON', () {
+    const command = Command(id: 12, kind: CommandKind.transfer, data: {'id': 'TR-0001', 'status': 'requested'});
+    final back = commandsFromJson(wire({'commands': [command.toJson()]}));
+    expect(back.single.toJson(), command.toJson());
+    expect(ackedFromJson(wire({'ids': [12, 13]})), [12, 13]);
+    expect(() => ackedFromJson({'ids': ['12']}), throwsA(isA<ProtocolError>()));
+    expect(() => commandsFromJson({'commands': [{'id': 1, 'kind': 'transfer'}]}), throwsA(isA<ProtocolError>()));
+  });
+
+  test('a transfer only moves forward', () {
+    expect(TransferStatus.rank(TransferStatus.inTransit), greaterThan(TransferStatus.rank(TransferStatus.cancelled)),
+        reason: 'what left the shelf wins over a late cancel');
+    expect(TransferStatus.rank(TransferStatus.received), greaterThan(TransferStatus.rank(TransferStatus.inTransit)));
+    expect(TransferStatus.rank('odd'), -1);
+  });
+
   test('a malformed push is refused with a reason', () {
     Matcher refused(String text) => throwsA(isA<ProtocolError>().having((e) => e.message, 'message', contains(text)));
     expect(() => PushRequest.fromJson({'changes': 'x'}), refused('changes must be a list'));

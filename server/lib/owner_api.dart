@@ -119,6 +119,42 @@ Future<(int, Map<String, Object?>)> ownerRoute(HqStore store, Request request, S
       'branches': [for (final b in branches) {'id': b['id'], 'name': b['name'], ...book(b).salesBetween(start, end)}],
     });
   }
+  if (route == 'GET /transfers') {
+    final status = query['status'] ?? '';
+    if (status.isNotEmpty && !TransferStatus.all.contains(status)) throw const Refusal(400, 'Unknown status.');
+    return (200, {'now': now, 'transfers': store.transfersFor(owner, status: status)});
+  }
+  if (route == 'POST /transfers') {
+    final json = await body();
+    if (json is! Map) throw const Refusal(400, 'The request is not a transfer.');
+    final transfer = store.createTransfer(owner, from: json['from'], to: json['to'], lines: json['lines'],
+        note: json['note']);
+    return (201, {'transfer': transfer});
+  }
+  if (route == 'GET /transfer-stock') {
+    final from = branches.where((b) => b['id'] == query['from']).firstOrNull;
+    if (from == null) throw const Refusal(400, 'Choose the branch to send from.');
+    final search = (query['q'] ?? '').trim().toLowerCase();
+    final products = [
+      for (final p in book(from).products)
+        if ((p['stock']! as int) > 0 &&
+            (search.isEmpty ||
+                ['name', 'brand', 'barcode', 'composition'].any((k) => '${p[k] ?? ''}'.toLowerCase().contains(search))))
+          {'productId': p['id'], 'name': p['name'], 'barcode': p['barcode'], 'unitsPerPack': p['unitsPerPack'],
+              'stock': p['stock'], 'expiry': p['expiry']},
+    ];
+    return (200, {'products': products.take(50).toList(), 'more': products.length > 50});
+  }
+  final transferRoute = RegExp(r'^(GET|POST) /transfers/([^/]+)(/cancel)?$').firstMatch(route);
+  if (transferRoute != null) {
+    final id = Uri.decodeComponent(transferRoute.group(2)!);
+    if (transferRoute.group(1) == 'GET' && transferRoute.group(3) == null) {
+      return (200, {'now': now, 'transfer': store.transferFor(owner, id)});
+    }
+    if (transferRoute.group(1) == 'POST' && transferRoute.group(3) != null) {
+      return (200, {'transfer': store.cancelTransfer(owner, id)});
+    }
+  }
   throw const Refusal(404, 'Not found.');
 }
 

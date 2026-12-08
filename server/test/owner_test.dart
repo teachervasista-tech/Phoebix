@@ -7,54 +7,6 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-const login = '$ownerPath/login';
-
-Change row(int seq, String entity, String id, Map<String, Object?> data) =>
-    Change(seq: seq, entity: entity, id: id, at: '2026-12-08T09:00:00Z', data: {'id': id, ...data});
-
-/// A products row as the branch's database holds it.
-Map<String, Object?> product(String name, {String barcode = '', int reorder = 1}) => {
-      'name': name, 'brand': '', 'category': 'Tablets', 'hsn': '3004', 'reorder': reorder, 'price': 3000,
-      'mrp': 3500, 'gst': 12, 'emoji': '', 'tone': '', 'units_per_pack': 10, 'allow_loose': 1, 'barcode': barcode,
-      'manufacturer': '', 'composition': '', 'min_stock': 0, 'max_stock': 0, 'max_discount': 0,
-    };
-
-Map<String, Object?> batch(String productId, int stock, String expiry) => {
-      'product_id': productId, 'batch': 'B$stock', 'expiry': expiry, 'stock': stock, 'purchase_rate': 2000,
-      'distributor_id': null,
-    };
-
-Map<String, Object?> bill(int seq, String date, int total, {String payment = 'Cash', String status = 'Paid'}) => {
-      'seq': seq, 'customer_id': null, 'customer_name': 'Walk-in', 'date': date, 'total': total, 'items': 2,
-      'payment': payment, 'status': status, 'earned': 0, 'redeemed': 0, 'lines_json': '[]', 'totals_json': '{}',
-      'created_at': '${date}T10:00:00Z',
-    };
-
-extension on Hq {
-  /// Signs [username] in with [password]: the session token.
-  Future<String> signIn(String username, String password) async {
-    final (status, reply) = await call('POST', login, body: {'username': username, 'password': password});
-    expect(status, 200, reason: '$reply');
-    return reply['token']! as String;
-  }
-
-  /// An owner of [org] who has already changed the temporary password: their session token.
-  Future<String> owner(String org, {String username = 'ravi', String role = 'owner', List<String> branches = const []})
-      async {
-    final temporary = await store.addOwner(org, username, 'Ravi Kumar', role: role, branchIds: branches);
-    final token = await signIn(username, temporary);
-    final (status, _) = await call('POST', '$ownerPath/password', token: token,
-        body: {'current': temporary, 'next': 'new-secret-1'});
-    expect(status, 200);
-    return token;
-  }
-
-  Future<void> push(String token, List<Change> changes) async {
-    final (status, reply) = await call('POST', pushPath, token: token, body: PushRequest(changes).toJson());
-    expect(status, 200, reason: '$reply');
-  }
-}
-
 void main() {
   test('an owner signs in with the temporary password and must change it before seeing anything', () async {
     final hq = Hq();

@@ -76,7 +76,8 @@ void main() {
     testWidgets('$size: every page opens without an error', (tester) async {
       setUp(tester);
       await openAsAdmin(tester, 'Dashboard');
-      for (final page in pages) {
+      // Head-office pages show only once the PC is connected: transfers_ui_test.dart opens those.
+      for (final page in pages.where((p) => !p.headOffice)) {
         await openPage(tester, page.label);
         expect(tester.takeException(), isNull, reason: page.label);
         // On a phone every button, field and row is at least 48 x 48 dp, Android's accessibility minimum.

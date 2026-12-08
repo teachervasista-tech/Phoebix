@@ -12,6 +12,7 @@ import '../state.dart';
 import 'dashboard.dart';
 import 'sales.dart';
 import 'stock.dart';
+import 'transfers.dart';
 
 class OwnerApp extends StatelessWidget {
   const OwnerApp({required this.state, this.compact = false, super.key});
@@ -239,6 +240,7 @@ const _destinations = [
   _Destination('Dashboard', Icons.dashboard_outlined, DashboardPage()),
   _Destination('Stock', Icons.inventory_2_outlined, StockPage()),
   _Destination('Sales', Icons.bar_chart, SalesPage()),
+  _Destination('Transfers', Icons.local_shipping_outlined, TransfersPage()),
 ];
 
 class Shell extends StatefulWidget {

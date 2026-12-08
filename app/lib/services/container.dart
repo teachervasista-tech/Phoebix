@@ -1,6 +1,8 @@
 /// Wires the data layer into the services: the one object the app (or the hub, per device) works with.
 library;
 
+import 'dart:async';
+
 import '../data/database.dart';
 import 'package:phoebix_core/security.dart';
 import 'accounts.dart';
@@ -19,6 +21,7 @@ import 'registration_config.dart';
 import 'reports.dart';
 import 'search.dart';
 import 'shifts.dart';
+import 'transfers.dart';
 
 class Services {
   Services(this.db, {Session? session, PaymentGateway? gateway, Map<String, (int, DateTime?)>? loginFailures,
@@ -45,6 +48,7 @@ class Services {
     devices = DeviceService(db, this.session);
     registration = RegistrationService(db, license: license, transport: relay, relayUrl: relayUrl);
     hq = HqService(db, this.session, license: license, transport: hqTransport, appVersion: appVersion);
+    transfers = TransferService(db, this.session, changed: () => unawaited(hq.pushPending()));
   }
 
   final Database db;
@@ -91,6 +95,7 @@ class Services {
   late final BackupService backup;
   late final RegistrationService registration;
   late final HqService hq;
+  late final TransferService transfers;
 
   /// Another set of services over the same database with its own signed-in user (one per paired device).
   Services forSession([Session? session]) => Services(db, session: session ?? Session(), gateway: gateway,

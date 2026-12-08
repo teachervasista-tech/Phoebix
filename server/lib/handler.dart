@@ -82,6 +82,15 @@ Handler hqHandler(HqStore store, {void Function(String message)? log, Handler? w
             final push = PushRequest.fromJson(await _body(request));
             final acked = store.store(branch, push, appVersion: request.headers['x-phoebix-app'] ?? '');
             return _json(200, PushReply(acked).toJson());
+          case 'GET $commandsPath':
+            _checkVersion(request);
+            final branch = store.branchFor(_bearer(request));
+            return _json(200, {'commands': [for (final c in store.commandsFor(branch)) c.toJson()]});
+          case 'POST $commandsAckPath':
+            _checkVersion(request);
+            final branch = store.branchFor(_bearer(request));
+            store.ackCommands(branch, ackedFromJson(await _body(request)));
+            return _json(200, {'ok': true});
           case 'DELETE $branchPath':
             final branch = store.branchFor(_bearer(request));
             store.revoke(branch.id);

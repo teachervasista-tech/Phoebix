@@ -7,6 +7,9 @@
 ///   forgets those changes. Sending the same changes again is harmless: the server keeps a row's latest state.
 /// * A push with [PushRequest.reset] replaces everything the server holds for the branch: the branch sends it
 ///   first when it starts over (on enrolment, after a restore from a backup).
+/// * Commands: after each push the branch fetches what the head office asks of it ([Command]s, such as a stock
+///   transfer to dispatch or receive) and confirms each once it has stored it. The branch acts on a command through
+///   its own services, and what it did reaches the head office in its next push, like any other change.
 ///
 /// Every request carries [protocolHeader]. The server accepts this version and the one before it, so branches,
 /// server and owner app can be updated in any order; an older branch is told to update and keeps billing.
@@ -19,6 +22,12 @@ const protocolHeader = 'x-phoebix-protocol';
 const enrolPath = '/v1/enrol';
 const pushPath = '/v1/sync/push';
 
+/// GET with the branch's token: up to [maxCommandsPerPull] [Command]s not yet confirmed, oldest first, as
+/// {commands: [...]}. POST [commandsAckPath] {ids: [...]} confirms them; they are not sent again.
+const commandsPath = '/v1/sync/commands';
+const commandsAckPath = '/v1/sync/commands/ack';
+const maxCommandsPerPull = 100;
+
 /// DELETE with the branch's token: the branch disconnects and its token stops working.
 const branchPath = '/v1/branch';
 const healthPath = '/v1/health';
@@ -28,6 +37,9 @@ const healthPath = '/v1/health';
 ///     POST password {current, next} -> {user}                 GET me -> {user, branches}
 ///     GET dashboard?day=YYYY-MM-DD                            GET branches/ID?day=YYYY-MM-DD
 ///     GET stock?q=&filter=low|expiring                        GET sales?start=YYYY-MM-DD&end=YYYY-MM-DD
+///     GET transfers?status=                                   POST transfers {from, to, note, lines: [{productId, units}]}
+///     GET transfers/ID                                        POST transfers/ID/cancel
+///     GET transfer-stock?from=BRANCH&q= (what the branch can send)
 /// The day is the owner's own date, so 'today' is theirs and not the server's.
 const ownerPath = '/v1/owner';
 
@@ -72,10 +84,48 @@ abstract final class Entity {
   /// The store profile (name, branch, address, GSTIN, drug licence): one record, id 'store'.
   static const store = 'store';
 
+  /// A stock transfer as the branch knows it ([TransferStatus]): only branches of a head office that sends
+  /// transfers have any, so an older server never receives one.
+  static const transfer = 'transfer';
+
   static const all = {
     user, product, batch, customer, offer, doctor, distributor, sale, saleReturn, purchase, purchaseReturn,
-    ledgerPayment, shift, store,
+    ledgerPayment, shift, store, transfer,
   };
+}
+
+/// What a [Command] asks. A branch leaves a kind it does not know unconfirmed, so an update can still act on it.
+abstract final class CommandKind {
+  /// data: the transfer as the head office holds it (see [TransferStatus]). The sending branch dispatches a
+  /// requested one; the receiving branch receives one in transit; either one notes a cancelled or received one.
+  static const transfer = 'transfer';
+
+  static const all = {transfer};
+}
+
+/// Where a stock transfer stands. It only moves forward: requested → in transit → received, or requested →
+/// cancelled. What left the shelf wins: a transfer dispatched before the branch heard it was cancelled goes on.
+abstract final class TransferStatus {
+  /// Created in the owner app; the sending branch has not dispatched it yet.
+  static const requested = 'requested';
+
+  /// Dispatched: the stock left the sending branch.
+  static const inTransit = 'in_transit';
+
+  /// Received: the stock was added at the receiving branch, perhaps less than was sent.
+  static const received = 'received';
+  static const cancelled = 'cancelled';
+
+  static const all = [requested, inTransit, received, cancelled];
+
+  /// How far along [status] is; a branch never moves a transfer back.
+  static int rank(String status) => switch (status) {
+        requested => 0,
+        cancelled => 1,
+        inTransit => 2,
+        received => 3,
+        _ => -1,
+      };
 }
 
 /// A message that does not follow the protocol.
@@ -178,6 +228,38 @@ class PushReply {
   final int ackedThrough;
 
   Map<String, Object?> toJson() => {'ackedThrough': ackedThrough};
+}
+
+/// Something the head office asks of one branch.
+class Command {
+  const Command({required this.id, required this.kind, required this.data});
+
+  factory Command.fromJson(Object? value) {
+    final json = _map(value, 'A command');
+    return Command(id: _int(json, 'id'), kind: _text(json, 'kind', max: 40), data: _map(json['data'], 'data'));
+  }
+
+  /// The server's number for it, to confirm it with.
+  final int id;
+  final String kind;
+  final Map<String, Object?> data;
+
+  Map<String, Object?> toJson() => {'id': id, 'kind': kind, 'data': data};
+}
+
+/// The commands in a reply to GET [commandsPath].
+List<Command> commandsFromJson(Object? value) {
+  final list = _map(value, 'The reply')['commands'];
+  if (list is! List) throw const ProtocolError('commands must be a list.');
+  return [for (final c in list) Command.fromJson(c)];
+}
+
+/// The ids in a POST to [commandsAckPath].
+List<int> ackedFromJson(Object? value) {
+  final list = _map(value, 'The request')['ids'];
+  if (list is! List || list.any((id) => id is! int)) throw const ProtocolError('ids must be a list of numbers.');
+  if (list.length > maxCommandsPerPull) throw const ProtocolError('Too many ids.');
+  return list.cast<int>();
 }
 
 class EnrolRequest {

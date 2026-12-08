@@ -6,7 +6,8 @@
 /// * From then on the database's triggers note every change in the outbox (data/schema.dart), and
 ///   [HqService.pushPending] sends it in batches: every minute, on Sync now, and after enrolling. The branch keeps
 ///   working offline; what was not sent waits in the outbox.
-/// * Nothing comes back down yet: the owner's actions (transfers, prices, users) follow in a later version.
+/// * After each push the branch fetches the head office's commands (stock transfers to dispatch or receive),
+///   stores them (services/transfers.dart acts on them with staff) and confirms them, so they come once.
 library;
 
 import 'dart:async';
@@ -175,32 +176,34 @@ class HqService {
     return status();
   }
 
-  /// Sends what waits in the outbox, a batch at a time, until it is empty or sending fails. One push runs at a
-  /// time; a call while one runs waits for it. Never throws: a failure is kept for [status].
-  Future<void> pushPending() => _pushing ??= _push().whenComplete(() => _pushing = null);
+  /// Sends what waits in the outbox, a batch at a time, until it is empty or sending fails, then fetches the
+  /// head office's commands. One exchange runs at a time; a call while one runs waits for it. Never throws: a
+  /// failure is kept for [status].
+  Future<void> pushPending() => _pushing ??= _exchange().whenComplete(() => _pushing = null);
 
-  Future<void> _push() async {
+  Future<void> _exchange() async {
+    if (await _push()) await _pull();
+  }
+
+  /// True when everything was sent.
+  Future<bool> _push() async {
     while (true) {
       final saved = _enrolment();
-      if (saved == null) return;
+      if (saved == null) return false;
       final reason = unavailableReason;
-      if (reason != null) return _note({'lastError': reason, 'lastErrorAt': clock().toIso8601String()});
+      if (reason != null) return _fail(reason);
       final (request, through) = db.read((r) => _batch(r.sync));
-      if (through == 0) return;
+      if (through == 0) return true;
       final int status;
       final Rec reply;
       try {
         (status, reply) = await transport('POST', '${saved['server']}$pushPath', _headers(token: '${saved['token']}'),
             request.toJson());
       } on Offline {
-        return _note({'lastError': 'Cannot reach the head office; changes wait on this computer.',
-            'lastErrorAt': clock().toIso8601String()});
+        return _fail('Cannot reach the head office; changes wait on this computer.');
       }
       final acked = status == 200 && reply['ackedThrough'] == request.lastSeq;
-      if (!acked) {
-        return _note({'lastError': status == 200 ? 'The head office did not confirm the changes.' : _refusal(status, reply),
-            'lastErrorAt': clock().toIso8601String()});
-      }
+      if (!acked) return _fail(status == 200 ? 'The head office did not confirm the changes.' : _refusal(status, reply));
       db.write((r) {
         r.sync.forget(through);
         if (r.settings.has(_key)) {
@@ -208,6 +211,67 @@ class HqService {
         }
       });
     }
+  }
+
+  /// Notes [message] for [status]; false, for [_push].
+  bool _fail(String message) {
+    _note({'lastError': message, 'lastErrorAt': clock().toIso8601String()});
+    return false;
+  }
+
+  /// Fetches the head office's commands, stores what this branch understands, and confirms it, until none are
+  /// left. A kind this version does not know stays unconfirmed, for an update to act on.
+  Future<void> _pull() async {
+    while (true) {
+      final saved = _enrolment();
+      if (saved == null) return;
+      final headers = _headers(token: '${saved['token']}');
+      final List<Command> commands;
+      try {
+        final (status, reply) = await transport('GET', '${saved['server']}$commandsPath', headers, null);
+        if (status != 200) {
+          _fail(_refusal(status, reply));
+          return;
+        }
+        commands = commandsFromJson(reply);
+      } on Offline {
+        _fail('Cannot reach the head office; changes wait on this computer.');
+        return;
+      } on ProtocolError {
+        _fail('The head office sent something this version of Phoebix does not understand. Update Phoebix.');
+        return;
+      }
+      final ids = db.write((r) {
+        final stored = <int>[];
+        for (final c in commands) {
+          if (c.kind != CommandKind.transfer) continue;
+          // One for another branch is not this branch's to act on; confirmed all the same.
+          final direction = _directionOf(c.data, saved['branchId']);
+          if (direction != null) r.transfers.apply(c.data, direction, clock().toIso8601String());
+          stored.add(c.id);
+        }
+        return stored;
+      });
+      if (ids.isEmpty) return;
+      try {
+        final (status, reply) = await transport('POST', '${saved['server']}$commandsAckPath', headers, {'ids': ids});
+        if (status != 200) {
+          _fail(_refusal(status, reply));
+          return;
+        }
+      } on Offline {
+        return; // Stored here already; the head office sends them again and they change nothing.
+      }
+      if (commands.length < maxCommandsPerPull) return;
+    }
+  }
+
+  static String? _directionOf(Rec transfer, Object? branchId) {
+    final from = transfer['from'];
+    final to = transfer['to'];
+    if (from is Map && from['id'] == branchId) return 'out';
+    if (to is Map && to['id'] == branchId) return 'in';
+    return null;
   }
 
   /// The next push from the outbox, and the last outbox seq it covers (0: nothing to send). A reset row starts

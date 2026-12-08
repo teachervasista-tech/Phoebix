@@ -17,6 +17,8 @@ import 'package:phoebix_core/security.dart';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+part 'transfers.dart';
+
 const _schema = r'''
 CREATE TABLE IF NOT EXISTS orgs (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS enrol_codes (
@@ -44,6 +46,20 @@ CREATE TABLE IF NOT EXISTS owner_user_branches (
   user_id INTEGER NOT NULL REFERENCES owner_users(id), branch_id TEXT NOT NULL REFERENCES branches(id),
   PRIMARY KEY (user_id, branch_id)
 );
+CREATE TABLE IF NOT EXISTS transfers (
+  org_id TEXT NOT NULL REFERENCES orgs(id), id TEXT NOT NULL, seq INTEGER NOT NULL,
+  from_branch TEXT NOT NULL REFERENCES branches(id), to_branch TEXT NOT NULL REFERENCES branches(id),
+  status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', lines TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '[]',
+  received TEXT NOT NULL DEFAULT '[]', created_by TEXT NOT NULL, created_at TEXT NOT NULL,
+  dispatched_by TEXT NOT NULL DEFAULT '', dispatched_at TEXT, received_by TEXT NOT NULL DEFAULT '', received_at TEXT,
+  cancelled_by TEXT NOT NULL DEFAULT '', cancelled_at TEXT, updated_at TEXT NOT NULL,
+  PRIMARY KEY (org_id, id)
+);
+CREATE TABLE IF NOT EXISTS commands (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, branch_id TEXT NOT NULL REFERENCES branches(id), kind TEXT NOT NULL,
+  data TEXT NOT NULL, created_at TEXT NOT NULL, acked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_commands_branch ON commands(branch_id, acked_at);
 CREATE TABLE IF NOT EXISTS owner_sessions (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES owner_users(id), created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL
@@ -399,6 +415,7 @@ class HqStore {
           for (final c in push.changes) {
             upsert.execute([branch.id, c.entity, c.id, c.seq, c.deleted ? null : jsonEncode(c.data), c.deleted ? 1 : 0,
                 c.at, now]);
+            if (c.entity == Entity.transfer && c.data != null) _transferFromBranch(branch, c.data!);
           }
         } finally {
           upsert.close();
