@@ -53,11 +53,12 @@ void main() {
     expect((returnable['lines']! as List).length, 1);
   });
 
-  test('the hub allowlist leaves out the device list, pairing, backups, the licence, registration and the PhonePe '
-      'keys', () {
+  test('the hub allowlist leaves out the device list, pairing, backups, the licence, registration, the head office '
+      'and the PhonePe keys', () {
     expect(methods.entries.where((e) => !e.value.remote).map((e) => e.key),
         everyElement(anyOf(startsWith('devices.'), startsWith('backup.'), startsWith('license.'),
-            startsWith('registration.'), 'payments.settings', 'payments.saveSettings')));
+            startsWith('registration.'), startsWith('hq.'), 'payments.settings', 'payments.saveSettings')));
+    expect(methods['hq.enrol']!.remote, isFalse);
     expect(methods['backup.restore']!.remote, isFalse);
     expect(methods['billing.checkout']!.remote, isTrue);
     expect(methods.entries.where((e) => e.value.signedOut).map((e) => e.key).toSet(),

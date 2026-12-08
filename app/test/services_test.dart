@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoebix/data/database.dart';
+import 'package:phoebix/data/schema.dart' show schemaVersion;
 import 'package:phoebix_core/barcodes.dart';
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
@@ -787,7 +788,7 @@ void main() {
       expect(upgraded.read((r) => r.sales.all()).first['store'], isNull);
       upgraded.close();
       final raw = sqlite3.open(copy);
-      expect(raw.select('PRAGMA user_version').first.columnAt(0), 2);
+      expect(raw.select('PRAGMA user_version').first.columnAt(0), schemaVersion, reason: 'upgraded all the way');
       raw.close();
     });
   });

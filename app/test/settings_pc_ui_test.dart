@@ -87,10 +87,12 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const Key('backup-now')));
     await tester.tap(find.byKey(const Key('backup-now')));
-    for (var i = 0; i < 4; i++) {
+    // A real backup (copy and zip): wait for it rather than a fixed time, which a busy test machine can outrun.
+    String backupStatus() => tester.widget<Text>(find.byKey(const Key('backup-status'))).data!;
+    for (var i = 0; i < 40 && !backupStatus().startsWith('Last backup '); i++) {
       await settle(tester);
     }
-    final status = tester.widget<Text>(find.byKey(const Key('backup-status'))).data!;
+    final status = backupStatus();
     expect(status, startsWith('Last backup '));
     expect(status, endsWith('· OK'));
     expect(Directory(backups).listSync().where((f) => f.path.endsWith('.zip')), hasLength(1));
