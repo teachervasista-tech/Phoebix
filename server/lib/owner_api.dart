@@ -1,5 +1,5 @@
 /// The owner app's routes under [ownerPath]: signing in, figures across the branches the person may see, stock
-/// transfers, the central product list and branch staff accounts. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
+/// transfers, the central product list, branch staff accounts and alerts. Each answer is worked out from what the branches last pushed (books.dart), so it is as fresh as their
 /// last push; 'now' and each branch's 'lastPushAt' let the app say how fresh.
 library;
 
@@ -172,6 +172,26 @@ Future<(int, Map<String, Object?>)> ownerRoute(HqStore store, Request request, S
     final json = await body();
     store.setBranchUserActive(owner, branch, username, active: json is Map ? json['active'] : null);
     return (200, <String, Object?>{'ok': true});
+  }
+  switch (route) {
+    case 'GET /alerts':
+      return (200, {'now': now, ...store.alertsFor(owner), 'pushKey': store.vapidKeys.publicKeyText});
+    case 'POST /alerts/seen':
+      final json = await body();
+      store.markAlertsSeen(owner, json is Map ? json['through'] : null);
+      return (200, {'unread': store.unreadAlerts(owner)});
+    case 'GET /alerts/settings':
+      return (200, store.alertSettings(owner));
+    case 'POST /alerts/settings':
+      final json = await body();
+      return (200, store.saveAlertSettings(owner, json is Map ? json['refundOver'] : null));
+    case 'POST /alerts/subscribe':
+      store.subscribePush(owner, await body());
+      return (200, <String, Object?>{'ok': true});
+    case 'POST /alerts/unsubscribe':
+      final json = await body();
+      store.unsubscribePush(owner, json is Map ? json['endpoint'] : null);
+      return (200, <String, Object?>{'ok': true});
   }
   final transferRoute = RegExp(r'^(GET|POST) /transfers/([^/]+)(/cancel)?$').firstMatch(route);
   if (transferRoute != null) {

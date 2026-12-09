@@ -11,6 +11,7 @@ import 'package:phoebix_sync_protocol/sync_protocol.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'push.dart';
 
 /// Where the sign-in is kept between launches: the server address, the session token and who it is.
 abstract final class Keys {
@@ -23,7 +24,8 @@ abstract final class Keys {
 String webServer() => kIsWeb && Uri.base.path.startsWith('/owner') ? Uri.base.origin : '';
 
 class OwnerState extends ChangeNotifier {
-  OwnerState(this.api, this.prefs, {String Function() defaultServer = webServer}) {
+  OwnerState(this.api, this.prefs, {String Function() defaultServer = webServer, BrowserPush? push})
+      : push = push ?? BrowserPush() {
     api.server = prefs.getString(Keys.server) ?? defaultServer();
     api.token = prefs.getString(Keys.token);
     final saved = prefs.getString(Keys.user);
@@ -32,6 +34,12 @@ class OwnerState extends ChangeNotifier {
 
   final OwnerApi api;
   final SharedPreferences prefs;
+
+  /// This browser's notifications (web only).
+  final BrowserPush push;
+
+  /// How many alerts the person has not seen yet (the badge on Alerts).
+  int unread = 0;
 
   /// Who is signed in: {username, name, role, mustChange, org: {id, name}}; null when signed out.
   Json? user;
@@ -74,7 +82,32 @@ class OwnerState extends ChangeNotifier {
     await _keep(api.token!, reply.obj('user'));
   }
 
+  /// Asks the head office how many alerts are unseen. Quiet when it cannot be reached; signs out when the
+  /// sign-in has ended.
+  Future<void> refreshAlerts() async {
+    if (!signedIn || mustChange) return;
+    try {
+      seeAlerts((await api.alerts()).integer('unread'));
+    } on ApiError catch (error) {
+      if (error.needsSignIn) await sessionEnded();
+    }
+  }
+
+  /// [count] alerts are unseen now.
+  void seeAlerts(int count) {
+    if (count == unread) return;
+    unread = count;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
+    try {
+      // A browser shared by others stops getting this person's alerts.
+      final endpoint = push.supported ? await push.unsubscribe() : null;
+      if (endpoint != null && api.token != null) await api.unsubscribePush(endpoint);
+    } on Object {
+      // Its subscription ends at the head office when the push service says it is gone.
+    }
     try {
       if (api.token != null) await api.logout();
     } on ApiError {
@@ -98,6 +131,7 @@ class OwnerState extends ChangeNotifier {
   Future<void> _forget(String why) async {
     api.token = null;
     user = null;
+    unread = 0;
     notice = why;
     await prefs.remove(Keys.token);
     await prefs.remove(Keys.user);

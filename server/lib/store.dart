@@ -1,7 +1,8 @@
 /// What the head-office server keeps, in one SQLite file: pharmacy groups (orgs), one-time enrolment codes, the
 /// branches that enrolled with them, the latest state of every record each branch has pushed, the owner app's
 /// accounts and sessions, stock transfers (transfers.dart), the central product list (central.dart), changes to
-/// branch staff accounts (staff.dart) and the commands waiting for each branch.
+/// branch staff accounts (staff.dart), alerts and browser push subscriptions (alerts.dart) and the commands
+/// waiting for each branch.
 ///
 /// Only hashes of enrolment codes, branch tokens, passwords and session tokens are stored, so a copy of this file
 /// cannot be used to enrol, to push as a branch or to sign in. A Postgres store can replace this one behind the same methods when there are many
@@ -13,13 +14,18 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:phoebix_core/errors.dart';
+import 'package:phoebix_core/models.dart';
+import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/rules.dart' as rules;
 import 'package:phoebix_core/security.dart';
+import 'package:phoebix_core/text.dart';
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'books.dart';
+import 'webpush.dart';
 
+part 'alerts.dart';
 part 'central.dart';
 part 'staff.dart';
 part 'transfers.dart';
@@ -70,6 +76,23 @@ CREATE TABLE IF NOT EXISTS central_products (
   PRIMARY KEY (org_id, id)
 );
 CREATE INDEX IF NOT EXISTS idx_commands_branch ON commands(branch_id, acked_at);
+CREATE TABLE IF NOT EXISTS alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, org_id TEXT NOT NULL REFERENCES orgs(id),
+  branch_id TEXT NOT NULL REFERENCES branches(id), kind TEXT NOT NULL, key TEXT NOT NULL, title TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, resolved_at TEXT, notified_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_alerts_branch ON alerts(branch_id, kind, key);
+CREATE INDEX IF NOT EXISTS idx_alerts_org ON alerts(org_id, id);
+CREATE INDEX IF NOT EXISTS idx_alerts_unsent ON alerts(notified_at) WHERE notified_at IS NULL;
+CREATE TABLE IF NOT EXISTS alert_marks (
+  user_id INTEGER PRIMARY KEY REFERENCES owner_users(id), seen_id INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS alert_settings (org_id TEXT PRIMARY KEY REFERENCES orgs(id), refund_over INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES owner_users(id), p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS server_keys (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS owner_sessions (
   token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES owner_users(id), created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL
@@ -169,6 +192,9 @@ class HqStore {
   /// Wrong passwords in a row per username, and when a lock ends. Kept in memory: a restart clears it.
   final _failures = <String, (int, DateTime?)>{};
 
+  /// The VAPID keys once read (alerts.dart).
+  VapidKeys? _vapid;
+
   String get _now => clock().toIso8601String();
 
   T _transaction<T>(T Function() work) {
@@ -184,6 +210,9 @@ class HqStore {
   }
 
   void close() => _db.close();
+
+  /// A consistent copy of the database at [path] (which must not exist), safe while the server runs.
+  void backupTo(String path) => _db.execute('VACUUM INTO ?', [path]);
 
   // ---- for Vasista Tech (bin/admin.dart) -----------------------------------------------------------------
 
@@ -432,6 +461,7 @@ class HqStore {
         } finally {
           upsert.close();
         }
+        _alertsAfterPush(branch, push);
         _db.execute('UPDATE branches SET last_push_at = ?, last_seq = MAX(last_seq, ?), '
             "app_version = CASE WHEN ? = '' THEN app_version ELSE ? END WHERE id = ?",
             [now, push.lastSeq, appVersion, appVersion, branch.id]);

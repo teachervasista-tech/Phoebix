@@ -2,6 +2,8 @@
 /// rail on a PC or tablet, a bottom bar on a phone).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_ui_kit/theme.dart';
@@ -9,6 +11,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../api.dart';
 import '../state.dart';
+import 'alerts.dart';
 import 'dashboard.dart';
 import 'products.dart';
 import 'sales.dart';
@@ -254,8 +257,38 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
+/// How often the shell asks for new alerts while the app is open.
+const alertsEvery = Duration(minutes: 1);
+
 class _ShellState extends State<Shell> {
   var _index = 0;
+  Timer? _timer;
+  AppLifecycleListener? _lifecycle;
+
+  /// Alerts are the rail's last entry on a PC or tablet; on a phone, a bell over the page.
+  static final _alerts = _destinations.length;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = OwnerScope.of(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) => state.refreshAlerts());
+    _timer = Timer.periodic(alertsEvery, (_) => state.refreshAlerts());
+    _lifecycle = AppLifecycleListener(onResume: state.refreshAlerts);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  Widget _bell(int unread, {required bool selected}) => Badge.count(
+        count: unread,
+        isLabelVisible: unread > 0,
+        child: Icon(selected ? Icons.notifications : Icons.notifications_outlined),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -277,12 +310,18 @@ class _ShellState extends State<Shell> {
         const PopupMenuItem(value: 'signout', child: Text('Sign out')),
       ],
     );
-    final pages = IndexedStack(index: _index, children: [for (final d in _destinations) d.page]);
-    if (isWide(context)) {
+    final wide = isWide(context);
+    final index = wide || _index < _alerts ? _index : 0;
+    // The alerts page is built only while it is shown: opening it marks the alerts seen.
+    final pages = IndexedStack(index: index, children: [
+      for (final d in _destinations) d.page,
+      if (wide && index == _alerts) const AlertsPage() else const SizedBox.shrink(),
+    ]);
+    if (wide) {
       return Scaffold(
         body: Row(children: [
           NavigationRail(
-            selectedIndex: _index,
+            selectedIndex: index,
             onDestinationSelected: (i) => setState(() => _index = i),
             labelType: NavigationRailLabelType.all,
             leading: Padding(
@@ -293,6 +332,8 @@ class _ShellState extends State<Shell> {
                 child: Padding(padding: const EdgeInsets.only(bottom: 12), child: account))),
             destinations: [
               for (final d in _destinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
+              NavigationRailDestination(icon: _bell(state.unread, selected: false),
+                  selectedIcon: _bell(state.unread, selected: true), label: const Text('Alerts')),
             ],
           ),
           const VerticalDivider(width: 1),
@@ -301,10 +342,18 @@ class _ShellState extends State<Shell> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(_destinations[_index].label), actions: [account]),
+      appBar: AppBar(title: Text(_destinations[index].label), actions: [
+        IconButton(
+          tooltip: state.unread == 0 ? 'Alerts' : 'Alerts: ${state.unread} new',
+          icon: _bell(state.unread, selected: false),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => Scaffold(appBar: AppBar(title: const Text('Alerts')), body: const AlertsPage()))),
+        ),
+        account,
+      ]),
       body: pages,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
+        selectedIndex: index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [for (final d in _destinations) NavigationDestination(icon: Icon(d.icon), label: d.label)],
       ),

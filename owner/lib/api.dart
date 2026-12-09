@@ -154,4 +154,23 @@ class OwnerApi {
   /// Gives {username, password}: the new temporary password.
   Future<Json> resetStaffPassword(String branch, String username) =>
       _send('POST', '${_staffPath(branch, username)}/password');
+
+  /// {now, alerts: [{id, kind, branch: {id, name}, title, detail, createdAt, resolvedAt, open}], unread, seenThrough,
+  /// pushKey}: newest first.
+  Future<Json> alerts() => _send('GET', 'alerts');
+
+  /// The alerts up to [through] (an alert id) have been seen.
+  Future<void> markAlertsSeen(int through) => _send('POST', 'alerts/seen', body: {'through': through});
+
+  /// {refundOver}: paise; 0 means refunds are not raised.
+  Future<Json> alertSettings() => _send('GET', 'alerts/settings');
+
+  /// [refundOver] in rupees, as typed; empty or 0: never. Gives what [alertSettings] gives.
+  Future<Json> saveAlertSettings(String refundOver) =>
+      _send('POST', 'alerts/settings', body: {'refundOver': refundOver});
+
+  /// A browser's push subscription ({endpoint, keys}), to send it new alerts.
+  Future<void> subscribePush(Json subscription) => _send('POST', 'alerts/subscribe', body: subscription);
+
+  Future<void> unsubscribePush(String endpoint) => _send('POST', 'alerts/unsubscribe', body: {'endpoint': endpoint});
 }
