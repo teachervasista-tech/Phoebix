@@ -1,0 +1,16 @@
+# What the image build may see. Only the branch app's pubspec is needed (the workspace resolves it).
+.git
+.claude
+.vscode
+**/.dart_tool
+**/build
+**/*.sqlite3
+**/*.sqlite3-*
+data
+dist
+release
+video
+docs
+deploy/.env
+app/**
+!app/pubspec.yaml

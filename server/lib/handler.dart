@@ -57,8 +57,9 @@ String _bearer(Request request,
 Handler hqHandler(HqStore store, {void Function(String message)? log, Handler? web}) => (request) async {
       final path = '/${request.url.path}';
       final route = '${request.method} $path';
-      if (web != null && (path == '/owner' || path.startsWith('/owner/'))) {
-        if (path == '/owner') return Response.found(request.requestedUri.replace(path: '/owner/'));
+      // Relative redirects: behind a TLS proxy the server sees http://, and the browser must stay on https://.
+      if (web != null && (path == '/' || path == '/owner')) return Response.found('/owner/');
+      if (web != null && path.startsWith('/owner/')) {
         return web(request.change(path: 'owner'));
       }
       try {

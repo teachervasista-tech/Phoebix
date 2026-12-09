@@ -27,6 +27,21 @@ Status: proposed · 2026-12-08 · Wireframes: [wireframes.html](wireframes.html)
   shows it once and sends only its hash, which it forgets once the branch confirms; the person chooses their own at
   the first sign-in. A branch keeps at least one active administrator. The branch's own administrators manage users
   as before. Owner and manager accounts stay with Vasista Tech (`bin/admin.dart`) for now. Phase 3 is complete.
+- **Phase 4, alerts (done):** the server raises alerts from what branches push, and once a minute on its own: a
+  branch silent for 3 hours in the day (India time), expiring or expired batches, low stock (products with a
+  reorder level), a cancelled bill and a refund over an amount the owner sets. A condition is raised once while it
+  lasts and closes when it clears. The owner app lists them (Alerts) with how many are unseen, and sends new ones
+  to each browser that turned notifications on, as Web Push (VAPID keys kept in the database). The server also
+  keeps a daily copy of its database (`--backup-dir`).
+- **Phase 4, web deploy:** `deploy/` builds one image (owner web app and server, `dart build cli` so SQLite comes
+  with it) and runs it behind Caddy for TLS with Docker Compose. Built and run locally without Docker; the image
+  itself is not yet built or deployed.
+
+Where phase 4 differs from the design below, and why:
+- **Web Push for the browser only:** the Android and Windows owner apps show alerts when opened, but get no
+  notifications; that needs Firebase (Android) and a Windows notifier, which can come later.
+- **Still SQLite, not Postgres:** one file with a daily copy suits a few pharmacy groups on one server.
+- **Two more alerts than planned** (cancelled bills, large refunds): the data was already arriving.
 
 Where phase 3 differs from the design below, and why:
 - **Commands are pulled after a push, not on their own loop:** `GET /v1/sync/commands` returns what is not yet

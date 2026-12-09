@@ -1,0 +1,19 @@
+# TLS for the head office. Caddy gets a certificate for PHOEBIX_DOMAIN from Let's Encrypt and sends http:// on to
+# https://. Branches and browser push both need https://.
+{$PHOEBIX_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# The web build's file names don't change between releases: browsers ask each time whether a file changed (a
+	# 304 when it hasn't), so an update reaches everyone at their next visit.
+	header /owner/* Cache-Control no-cache
+
+	reverse_proxy hq:8080
+}

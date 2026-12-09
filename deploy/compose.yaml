@@ -1,0 +1,37 @@
+# The head office on one Linux server: the Phoebix server (API and owner web app) behind Caddy, which gets and
+# renews the TLS certificate. Settings come from deploy/.env (copy .env.example). See README.md.
+name: phoebix
+
+services:
+  hq:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: phoebix-hq
+    restart: unless-stopped
+    environment:
+      PHOEBIX_PUSH_SUBJECT: ${PHOEBIX_PUSH_SUBJECT:?set PHOEBIX_PUSH_SUBJECT in deploy/.env}
+    volumes:
+      - hq-data:/data
+    stop_grace_period: 30s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - hq
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PHOEBIX_DOMAIN: ${PHOEBIX_DOMAIN:?set PHOEBIX_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  hq-data:
+  caddy-data:
+  caddy-config:

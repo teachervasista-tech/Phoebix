@@ -182,10 +182,13 @@ void main() {
     File('${dir.path}/index.html').writeAsStringSync('<title>Phoebix Owner</title>');
     final hq = Hq(web: createStaticHandler(dir.path, defaultDocument: 'index.html'));
 
-    var response = await hq.handler(Request('GET', Uri.parse('http://hq.test/owner')));
-    expect(response.statusCode, 302);
-    expect(response.headers['location'], 'http://hq.test/owner/');
-    response = await hq.handler(Request('GET', Uri.parse('http://hq.test/owner/')));
+    // Relative, so behind a TLS proxy the browser stays on https://.
+    for (final path in ['/', '/owner']) {
+      final response = await hq.handler(Request('GET', Uri.parse('http://hq.test$path')));
+      expect(response.statusCode, 302);
+      expect(response.headers['location'], '/owner/');
+    }
+    final response = await hq.handler(Request('GET', Uri.parse('http://hq.test/owner/')));
     expect(response.statusCode, 200);
     expect(await response.readAsString(), contains('Phoebix Owner'));
 

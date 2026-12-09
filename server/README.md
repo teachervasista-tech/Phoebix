@@ -22,10 +22,27 @@ CORS. Build it with `flutter build web --base-href /owner/` in `owner/`.
 
 It serves plain HTTP on `127.0.0.1`. In production put a TLS reverse proxy in front of it (Caddy, nginx) and give
 branches the `https://` address: the branch app refuses a head office that is not `https://`, except
-`http://localhost` for trying it out.
+`http://localhost` for trying it out. [deploy/](../deploy/) does this with Docker and Caddy on one Linux server.
 
-Back up the database file like any SQLite file. `sqlite3 hq.sqlite3 ".backup hq-copy.sqlite3"` is safe while the
-server runs.
+Two more options:
+- `--push-subject mailto:support@example.com` (or an `https://` address) is the contact browser push services see.
+  Without it alerts still show in the owner app, but are not sent as notifications.
+- `--backup-dir /var/lib/phoebix/backups` keeps a copy of the database each day (`hq-YYYY-MM-DD.sqlite3`, the
+  newest 14). Without it, back the file up like any SQLite file: `sqlite3 hq.sqlite3 ".backup hq-copy.sqlite3"`
+  is safe while the server runs.
+
+## Alerts
+
+The server raises alerts from what the branches push, and once a minute on its own:
+- **No sync:** a branch has sent nothing for 3 hours, between 08:00 and 22:00 India time. Closes at its next push.
+- **Expiring and expired stock:** a batch with stock near or past its expiry. Looked at again each day.
+- **Low stock:** a product at or under its reorder level (only products with one). Closes when restocked.
+- **A bill cancelled** and **a large refund** (₹1,000 or more unless an owner sets another amount; 0: never).
+
+Each person sees the alerts of the branches they see. New ones go to every browser they turned notifications on
+in (owner app → Alerts), as Web Push: one notification per alert, or one for all of them when more than three
+arrive together. The VAPID keys are made on first use and kept in the database. Browsers allow push only on
+`https://` (or `localhost`).
 
 ## Pharmacies and codes
 
@@ -84,6 +101,10 @@ changed at first sign-in. Five wrong passwords lock a username for a minute, as 
 | `POST /v1/owner/users` | owner, or a manager for their branches | `{branch, username, name, role}`: a new account; gives the temporary password, once |
 | `POST /v1/owner/users/<branch>/<username>/active` | owner, or a manager for their branches | `{active}`: switches the account off or on |
 | `POST /v1/owner/users/<branch>/<username>/password` | owner, or a manager for their branches | a new temporary password, given once |
+| `GET /v1/owner/alerts` | owner | open conditions and the last 30 days' alerts, how many are unseen, and the `pushKey` |
+| `POST /v1/owner/alerts/seen` | owner | `{through}`: alerts up to that id were seen |
+| `GET /v1/owner/alerts/settings`, `POST /v1/owner/alerts/settings` | owner; changing: owners only | `{refundOver}`: the refund that is raised (rupees; empty or 0: never) |
+| `POST /v1/owner/alerts/subscribe`, `POST /v1/owner/alerts/unsubscribe` | owner | this browser's push subscription; `{endpoint}` to stop |
 
 Every request carries `x-phoebix-protocol`. The server accepts the current version and the one before it. The
 messages are defined in [packages/phoebix_sync_protocol](../packages/phoebix_sync_protocol/).
