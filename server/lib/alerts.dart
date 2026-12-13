@@ -15,15 +15,17 @@ const alertDays = 30;
 /// The most push subscriptions one person keeps (browsers, phones); the oldest go first.
 const maxSubscriptions = 10;
 
-/// What an alert is about. The first three are conditions, open until they clear; the last two are one-off events.
+/// What an alert is about. Silent, expiring, low and licence are conditions, open until they clear; cancelled and
+/// refund are one-off events.
 abstract final class AlertKind {
   static const silent = 'silent';
   static const expiring = 'expiring';
   static const low = 'low';
+  static const licence = 'licence';
   static const cancelled = 'cancelled';
   static const refund = 'refund';
 
-  static const conditions = {silent, expiring, low};
+  static const conditions = {silent, expiring, low, licence};
 }
 
 /// Alerts for the owners: a branch that stopped sending, stock expiring (or expired) and low stock at a branch,
@@ -43,6 +45,7 @@ extension Alerts on HqStore {
     if (push.reset || push.changes.any((c) => c.entity == Entity.product || c.entity == Entity.batch)) {
       _stockAlerts(branch);
     }
+    if (push.reset || push.changes.any((c) => c.entity == Entity.store)) _licenceAlerts(branch);
     // Only recent ones: the first push after enrolling sends every bill there ever was.
     final since = addDays(_indiaDay, -2);
     final refundOver = _refundOver(branch.orgId);
@@ -100,10 +103,40 @@ extension Alerts on HqStore {
     }
   }
 
-  /// Looks at every branch's stock again: a batch comes near its expiry as days pass, with no push to say so.
+  /// Raises each drug licence of [branch] that has lapsed or lapses within [licenceWarningDays], from the store
+  /// profile it last sent, and closes what has been renewed. A licence with no date entered is not raised.
+  void _licenceAlerts(Branch branch) {
+    final row = _db.select('SELECT data FROM branch_rows WHERE branch_id = ? AND entity = ? AND deleted = 0',
+        [branch.id, Entity.store]);
+    final store = row.isEmpty
+        ? const StoreProfile()
+        : StoreProfile.fromJson((jsonDecode(row.first['data'] as String) as Map).cast<String, Object?>());
+    final wanted = <String, (String, String)>{
+      for (final s in licenceStatus(store, on: _indiaDay))
+        if (s.state == LicenceState.expired || s.state == LicenceState.soon)
+          s.licence.form: (
+            s.state == LicenceState.expired
+                ? 'Form ${s.licence.form} drug licence has lapsed at ${branch.name}'
+                : 'Form ${s.licence.form} drug licence lapses soon at ${branch.name}',
+            licenceNotice(s)!,
+          ),
+    };
+    for (final r in _db.select('SELECT id, key FROM alerts WHERE branch_id = ? AND kind = ? AND resolved_at IS NULL',
+        [branch.id, AlertKind.licence])) {
+      if (!wanted.containsKey(r['key'])) _db.execute('UPDATE alerts SET resolved_at = ? WHERE id = ?', [_now, r['id']]);
+    }
+    for (final MapEntry(key: form, value: (title, detail)) in wanted.entries) {
+      _raise(branch, AlertKind.licence, form, title, detail);
+    }
+  }
+
+  /// Looks at every branch's stock and licences again: a batch or a licence comes near its date as days pass, with
+  /// no push to say so.
   void refreshStockAlerts() => _transaction(() {
         for (final r in _db.select('SELECT id, org_id, name FROM branches WHERE revoked_at IS NULL')) {
-          _stockAlerts(Branch(r['id'] as String, r['org_id'] as String, r['name'] as String));
+          final branch = Branch(r['id'] as String, r['org_id'] as String, r['name'] as String);
+          _stockAlerts(branch);
+          _licenceAlerts(branch);
         }
       });
 
@@ -158,7 +191,7 @@ extension Alerts on HqStore {
     final seen = _seenThrough(owner);
     final alerts = [
       for (final r in _db.select('SELECT * FROM alerts WHERE org_id = ? AND ((resolved_at IS NULL AND kind IN '
-          '(?, ?, ?)) OR created_at >= ?) ORDER BY id DESC LIMIT 500',
+          '(${List.filled(AlertKind.conditions.length, '?').join(', ')})) OR created_at >= ?) ORDER BY id DESC LIMIT 500',
           [owner.orgId, ...AlertKind.conditions, since]))
         if (names.containsKey(r['branch_id']))
           {

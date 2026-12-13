@@ -128,4 +128,18 @@ void main() {
         '2027-06-30');
     expect(() => validateDistributor({'name': 'X', 'drugLicenseExpiry': '30/06/2027'}), throwsA(isA<RuleError>()));
   });
+
+  test("a distributor's lapsed or lapsing licence is pointed out at purchase", () {
+    Map<String, Object?> dealer(String upto) => {'name': 'Sri Venkateswara Pharma', 'drugLicenseExpiry': upto};
+    expect(distributorLicenceNote(dealer('2026-12-01'), on: '2026-12-14'),
+        "Sri Venkateswara Pharma's drug licence lapsed on 2026-12-01. Buy only from a licensed dealer: ask for the "
+        'renewed licence.');
+    expect(distributorLicenceNote(dealer('2027-01-10'), on: '2026-12-14'),
+        "Sri Venkateswara Pharma's drug licence lapses on 2027-01-10.");
+    expect(distributorLicenceNote(dealer('2027-06-30'), on: '2026-12-14'), isNull);
+    expect(distributorLicenceNote(dealer(''), on: '2026-12-14'), isNull);
+    expect(licenceWarnings(StoreProfile.fromJson({'licences': [
+      {'form': '20', 'number': 'A', 'validUpto': '2027-12-31'}, {'form': '21', 'number': 'B'}]}), on: '2026-12-14'),
+        ['Form 21 licence B has no valid-up-to date.']);
+  });
 }

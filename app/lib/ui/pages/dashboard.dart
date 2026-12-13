@@ -52,6 +52,7 @@ class _Body extends StatelessWidget {
     final notes = data.obj('alertNotes');
     final alerts = <(String, String, String)>[
       if (data.str('backupWarning').isNotEmpty) ('Data backup', '—', data.str('backupWarning')),
+      for (final note in data['licenceWarnings'] as List? ?? const []) ('Drug licence', '—', '$note'),
       for (final due in data.objects('paymentAlerts'))
         (due.str('name'), inr0(due.money('balance')), 'Payment due to distributor'),
       for (final p in data.objects('alerts'))

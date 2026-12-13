@@ -188,7 +188,13 @@ Rec recordSale(Repos r, Draft draft, String payment, String status, Rec? soldBy,
     'items': draft.lines.fold<int>(0, (sum, l) => sum + intOf(l['qty'])), 'payment': payment, 'status': status,
     'earned': draft.earned, 'redeemed': draft.redeemed, 'soldBy': soldBy, 'lines': draft.lines,
     'totals': draft.totals.toJson(), 'doctorId': doctor?['id'], 'doctorName': doctor?['name'],
-    'shiftId': shift?['id'], 'createdAt': nowStamp(), 'store': store, ...extra,
+    'shiftId': shift?['id'], 'createdAt': nowStamp(), 'store': store,
+    if (draft.lines.any((l) => l['schedule'] == 'H1' || l['schedule'] == 'X'))
+      'register': {
+        'patient': {'name': customer?['name'], 'address': customer?['address'], 'phone': customer?['phone']},
+        'prescriber': {'name': doctor?['name'], 'registration': doctor?['registration'], 'address': doctor?['address']},
+      },
+    ...extra,
   };
   r.sales.add(sale);
   if (attachment != null) r.attachments.add('sale', sale['id']! as String, attachment.$1, attachment.$2, nowStamp());

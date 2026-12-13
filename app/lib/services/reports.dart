@@ -2,6 +2,7 @@
 library;
 
 import '../data/database.dart';
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/exact.dart';
 import 'package:phoebix_core/figures.dart' as figures;
 import 'package:phoebix_core/models.dart';
@@ -36,11 +37,12 @@ class ReportService {
       distributors: r.distributors.all());
 
   Rec dashboard() {
-    final (products, customers, sales, dues) =
-        db.read((r) => (r.products.all(), r.customers.all(), r.sales.all(), _dues(r)));
+    final (products, customers, sales, dues, store) = db.read((r) =>
+        (r.products.all(), r.customers.all(), r.sales.all(), _dues(r), r.settings.get('store', defaultStore)));
     return {
       ...figures.dashboardFigures(products: products, customers: customers, sales: sales, dues: dues),
       'backupWarning': backupWarning?.call(),
+      'licenceWarnings': licenceWarnings(StoreProfile.fromJson(store)),
     };
   }
 
@@ -244,6 +246,37 @@ class ReportService {
         'paid': _sum(ledger.where((p) => p['partyType'] == 'distributor'), 'amount')};
   }
 
+  /// The Schedule H1 or X register ([schedule]): a row for each line of that schedule on each bill in the range,
+  /// oldest first, with the patient and prescriber as the bill recorded them. Cancelled bills stay, marked.
+  Rec registerReport(String schedule, {String? start, String? end}) {
+    if (schedule != 'H1' && schedule != 'X') throw const ServiceError('Choose the Schedule H1 or X register.');
+    final (sales, files) = db.read((r) {
+      final sales = r.sales.all().where((s) => _inRange(s['date']! as String, start, end)).toList()
+        ..sort((a, b) => intOf(a['seq']).compareTo(intOf(b['seq'])));
+      return (sales, {
+        for (final s in sales)
+          s['id']! as String: [for (final a in r.attachments.forOwner('sale', s['id']! as String)) '${a['filename']}'],
+      });
+    });
+    final rows = <Rec>[];
+    for (final s in sales) {
+      final register = recordOf(s['register']);
+      final patient = recordOf(register['patient']);
+      final prescriber = recordOf(register['prescriber']);
+      for (final l in records(s['lines'])) {
+        if (l['schedule'] != schedule) continue;
+        rows.add({
+          'date': s['date'], 'invoice': s['id'], 'status': s['status'],
+          'patient': patient['name'] ?? s['customerName'], 'patientAddress': patient['address'] ?? '',
+          'prescriber': prescriber['name'] ?? s['doctorName'] ?? '', 'registration': prescriber['registration'] ?? '',
+          'prescriberAddress': prescriber['address'] ?? '', 'medicine': l['name'], 'batch': l['batch'],
+          'quantity': '${l['qty']} ${l['unitLabel'] ?? ''}'.trim(), 'prescription': (files[s['id']] ?? const []).join(', '),
+        });
+      }
+    }
+    return {'schedule': schedule, 'rows': rows};
+  }
+
   // ---- CSV -----------------------------------------------------------------------------
 
   /// An export as CSV text: 'inventory', 'customers' or 'sales'.
@@ -253,7 +286,7 @@ class ReportService {
         final rows = <List<Object?>>[
           ['Product', 'Barcode', 'Manufacturer', 'Composition', 'Category', 'HSN', 'GST %', 'Batch', 'Expiry',
               'Units per pack', 'Stock (units)', 'Stock', 'Reorder level (packs)', 'Purchase rate per pack',
-              'Price per pack', 'MRP per pack', 'Loose sale'],
+              'Price per pack', 'MRP per pack', 'Loose sale', 'Schedule'],
         ];
         for (final row in db.read((r) => r.products.all())) {
           final p = Product.fromJson(row);
@@ -261,7 +294,7 @@ class ReportService {
           for (final b in batches) {
             rows.add([p.name, p.barcode, p.manufacturer, p.composition, p.category, p.hsn, p.gst, b.batch, b.expiry,
                 p.packSize, b.stock, rules.formatStock(b.stock, p.packSize), p.reorder, _csvMoney(b.purchaseRate),
-                _csvMoney(p.price), _csvMoney(p.mrp), p.allowLoose ? 'Yes' : 'No']);
+                _csvMoney(p.price), _csvMoney(p.mrp), p.allowLoose ? 'Yes' : 'No', p.schedule]);
           }
         }
         return toCsv(rows);

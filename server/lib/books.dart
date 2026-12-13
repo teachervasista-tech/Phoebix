@@ -4,6 +4,7 @@
 /// owner sees exactly the numbers the branch sees, as of its last push.
 library;
 
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/figures.dart' as figures;
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/records.dart' as records;
@@ -56,8 +57,10 @@ class Book {
       saleReturns: saleReturns, payments: payments, purchases: purchases, distributors: distributors);
 
   /// The branch's dashboard on [day], as reports.dashboard() gives it at the branch.
-  Row dashboard(String day) =>
-      figures.dashboardFigures(products: products, customers: customers, sales: sales, dues: dues, day: day);
+  Row dashboard(String day) => {
+        ...figures.dashboardFigures(products: products, customers: customers, sales: sales, dues: dues, day: day),
+        'licenceWarnings': licenceWarnings(StoreProfile.fromJson(store), on: day),
+      };
 
   /// Sales from [start] to [end] (inclusive): bills, takings, items, takings by payment mode, refunds and
   /// takings per day.

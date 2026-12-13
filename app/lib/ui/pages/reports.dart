@@ -17,7 +17,7 @@ import '../widgets.dart';
 
 const reportTabs = [
   ('overview', 'Overview'), ('sales', 'Sales bills'), ('returns', 'Returns'), ('stock', 'Stock'), ('gst', 'GST'),
-  ('payments', 'Payments & dues'), ('shifts', 'Shifts'),
+  ('payments', 'Payments & dues'), ('shifts', 'Shifts'), ('registers', 'H1 / X registers'),
 ];
 
 class ReportsPage extends StatefulWidget {
@@ -65,7 +65,7 @@ class _ReportsPageState extends State<ReportsPage> with SingleTickerProviderStat
               tabs: [for (final (_, label) in reportTabs) Tab(text: label)]),
           Expanded(
             child: TabBarView(controller: _tabs, children: const [
-              _Overview(), _Sales(), _Returns(), _Stock(), _Gst(), _Payments(), _Shifts(),
+              _Overview(), _Sales(), _Returns(), _Stock(), _Gst(), _Payments(), _Shifts(), _Registers(),
             ]),
           ),
         ]),
@@ -495,6 +495,60 @@ class _Shifts extends StatelessWidget {
                   subtitle: Text('${counted(int.tryParse(row.cells[3]) ?? 0, 'bill')} · expected ${row.cells[6]} · counted ${row.cells[7]}'),
                   trailing: Text(row.cells[8])))),
           _exportButton(context, 'phoebix-shifts.csv', columns, rows),
+        ]);
+      },
+    );
+  }
+}
+
+// ---- Schedule H1 and X registers -------------------------------------------------------------------------------
+
+class _Registers extends StatefulWidget {
+  const _Registers();
+
+  @override
+  State<_Registers> createState() => _RegistersState();
+}
+
+class _RegistersState extends State<_Registers> {
+  var _range = DateRange.lastDays(30);
+  var _schedule = 'H1';
+
+  static const columns = [Col('Date', 100), Col('Bill', 90), Col('Patient', 140), Col('Patient address', 180),
+    Col('Prescriber', 140), Col('Reg. no.', 110), Col('Prescriber address', 180), Col('Medicine', 160),
+    Col('Batch', 90), Col('Qty', 80), Col('Prescription', 120)];
+
+  @override
+  Widget build(BuildContext context) {
+    final api = AppScope.of(context, listen: false).api;
+    return Loader<Json>(
+      reloadKey: (_range, _schedule),
+      load: () => api.record('reports.registerReport', {..._range.args, 'schedule': _schedule}),
+      builder: (context, data, reload) {
+        final rows = [
+          for (final (i, r) in data.objects('rows').indexed)
+            Cells('$i', [r.str('date'), r.str('status') == 'Cancelled' ? '${r.str('invoice')} (cancelled)' : r.str('invoice'),
+              r.str('patient'), r.str('patientAddress'), r.str('prescriber'), r.str('registration'),
+              r.str('prescriberAddress'), r.str('medicine'), r.str('batch'), r.str('quantity'),
+              r.str('prescription').isEmpty ? '—' : r.str('prescription')], muted: r.str('status') == 'Cancelled'),
+        ];
+        return _tab([
+          Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            SegmentedButton<String>(
+              segments: const [ButtonSegment(value: 'H1', label: Text('Schedule H1')),
+                ButtonSegment(value: 'X', label: Text('Schedule X'))],
+              selected: {_schedule},
+              onSelectionChanged: (s) => setState(() => _schedule = s.first),
+            ),
+            DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
+          ]),
+          const Text('Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded '
+              'them. Keep the register for three years from the last entry.', style: TextStyles.muted),
+          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows,
+              empty: 'No Schedule $_schedule medicines sold in this period.',
+              compact: (row) => ListTile(title: Text('${row.cells[7]} · ${row.cells[9]}'),
+                  subtitle: Text('${row.cells[0]} · ${row.cells[1]} · ${row.cells[2]} · Dr ${row.cells[4]}')))),
+          _exportButton(context, 'phoebix-schedule-${_schedule.toLowerCase()}-register.csv', columns, rows),
         ]);
       },
     );

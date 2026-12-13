@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoebix/data/database.dart';
 import 'package:phoebix/data/schema.dart';
+import 'package:phoebix/print/documents.dart';
 import 'package:phoebix/services/container.dart';
 import 'package:phoebix/services/core.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
@@ -99,6 +100,32 @@ void main() {
     expect(gateway.created, isEmpty, reason: 'no PhonePe order was made');
   });
 
+  test('the H1 register keeps each line with the patient and doctor as billed; the invoice prints them', () {
+    final doctor = svc.doctors.add({'name': 'Kavya Rao', 'registration': 'TSMC 4521', 'address': 'Ameerpet'});
+    final patient = svc.customers.add({'name': 'Ramu', 'phone': '9876505678', 'address': 'KPHB Colony'});
+    final sale = svc.billing.checkout(billOf('H1', {'doctorId': doctor['id'], 'customerId': patient['id']}), 'Cash');
+    svc.doctors.update(doctor['id']! as String, {'name': 'Kavya Rao', 'registration': 'TSMC 9999', 'address': 'Moved'});
+
+    final register = svc.reports.registerReport('H1');
+    final row = (register['rows']! as List).cast<J>().single;
+    expect(row, containsPair('invoice', sale['id']));
+    expect((row['patient'], row['patientAddress']), ('Ramu', 'KPHB Colony'));
+    expect((row['prescriber'], row['registration'], row['prescriberAddress']), ('Kavya Rao', 'TSMC 4521', 'Ameerpet'),
+        reason: 'as the bill recorded them, not as edited since');
+    expect(row['medicine'], product['name']);
+    expect(svc.reports.registerReport('X')['rows'], isEmpty);
+    expect(() => svc.reports.registerReport('H'), throwsA(isA<ServiceError>()));
+    svc.billing.cancel(sale['id']! as String);
+    expect(((svc.reports.registerReport('H1')['rows']! as List).single as Map)['status'], 'Cancelled',
+        reason: 'a cancelled bill stays in the register');
+
+    final invoice = svc.billing.invoice(sale['id']! as String);
+    expect(storeLines(invoice['store']! as J), containsAll([
+      'DL 20: TS/HYD/2024/1001 · 21: TS/HYD/2024/1002', 'Pharmacist: K. Lakshmi (Reg. TSPC/12345)']));
+    expect(billLines(invoice), containsAll(['Patient address: KPHB Colony', 'Doctor: Dr Kavya Rao · Reg. TSMC 4521 · Ameerpet']));
+    expect(itemName((invoice['lines']! as List).cast<J>().single), '${product['name']} (Rx H1)');
+  });
+
   test("an older store profile's single licence number reads as a Form 20", () {
     svc.db.write((r) => r.settings.put('store', {'name': 'Old', 'invoicePrefix': 'OLD', 'drugLicense': 'AP/88'}));
     final store = svc.settings.store();
@@ -116,6 +143,7 @@ void main() {
       ..execute('ALTER TABLE products DROP COLUMN schedule')
       ..execute('ALTER TABLE doctors DROP COLUMN address')
       ..execute('ALTER TABLE distributors DROP COLUMN drug_license_expiry')
+      ..execute('ALTER TABLE sales DROP COLUMN register_json')
       ..execute('PRAGMA user_version = 5')
       ..close();
     final db = Database.open(path);
@@ -123,7 +151,8 @@ void main() {
     final version = sql.sqlite3.open(path);
     addTearDown(version.close);
     expect(version.select('PRAGMA user_version').first.columnAt(0), schemaVersion);
-    for (final (table, column) in [('products', 'schedule'), ('doctors', 'address'), ('distributors', 'drug_license_expiry')]) {
+    for (final (table, column) in [('products', 'schedule'), ('doctors', 'address'), ('distributors', 'drug_license_expiry'),
+      ('sales', 'register_json')]) {
       expect(version.select('PRAGMA table_info($table)').map((c) => c['name']), contains(column));
     }
   });

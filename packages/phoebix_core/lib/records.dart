@@ -63,7 +63,7 @@ Row saleRecord(Row r) => {
       'phonepeTransactionId': r['phonepe_transaction_id'], 'lines': _decode(r['lines_json']),
       'totals': _decode(r['totals_json']), 'doctorId': r['doctor_id'], 'doctorName': r['doctor_name'],
       'shiftId': r['shift_id'], 'cancelledBy': r['cancelled_by'], 'cancelledAt': r['cancelled_at'],
-      'createdAt': r['created_at'], 'store': _decode(r['store_json']),
+      'createdAt': r['created_at'], 'store': _decode(r['store_json']), 'register': _decode(r['register_json']),
     };
 
 Row? distributorRecord(Row? r) =>

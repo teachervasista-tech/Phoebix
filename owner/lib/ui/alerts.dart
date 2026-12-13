@@ -1,4 +1,5 @@
-/// Alerts: a branch that stopped syncing, stock expiring or low at a branch, a bill cancelled, a large refund.
+/// Alerts: a branch that stopped syncing, stock expiring or low at a branch, a drug licence lapsing, a bill cancelled,
+/// a large refund.
 /// Conditions stay open until they clear; the head office raises them as the branches sync. Opening the page marks
 /// them seen. On the web build, this browser can be notified of new ones (push.dart); owners set the refund
 /// that is raised.
@@ -18,6 +19,7 @@ IconData alertIcon(String kind) => switch (kind) {
       'silent' => Icons.cloud_off_outlined,
       'expiring' => Icons.hourglass_bottom,
       'low' => Icons.trending_down,
+      'licence' => Icons.verified_outlined,
       'cancelled' => Icons.cancel_outlined,
       'refund' => Icons.currency_rupee,
       _ => Icons.notifications_outlined,

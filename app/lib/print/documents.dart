@@ -88,14 +88,33 @@ List<(String, String, bool)> _totals(Json invoice) {
   ];
 }
 
-List<String> _storeLines(Json store) => [
+/// The licence numbers by form ('DL 20: TS/1 · 21: TS/2'); a store saved with one number shows that.
+String _licenceLine(Json store) {
+  final licences = store.objects('licences');
+  if (licences.isEmpty) return store.str('drugLicense').isEmpty ? '' : 'DL ${store.str('drugLicense')}';
+  return 'DL ${[for (final l in licences) '${l.str('form')}: ${l.str('number')}'].join(' · ')}';
+}
+
+/// The store's lines under its name: address; phone and GSTIN; licences; pharmacist.
+List<String> storeLines(Json store) => [
       _join([store.str('address'), store.str('city'), store.str('state'), store.str('pincode')]),
       _join([
         if (store.str('phone').isNotEmpty) 'Ph ${store.str('phone')}',
         if (store.str('gstin').isNotEmpty) 'GSTIN ${store.str('gstin')}',
-        if (store.str('drugLicense').isNotEmpty) 'DL ${store.str('drugLicense')}',
       ], ' · '),
-    ];
+      if (_licenceLine(store).isNotEmpty) _licenceLine(store),
+      if (store.str('pharmacistName').isNotEmpty)
+        'Pharmacist: ${store.str('pharmacistName')}'
+            '${store.str('pharmacistRegNo').isEmpty ? '' : ' (Reg. ${store.str('pharmacistRegNo')})'}',
+    ].where((l) => l.isNotEmpty).toList();
+
+/// The item as printed: its name, marked Rx (Schedule H), Rx H1 or Rx X.
+String itemName(Json line) => switch (line.str('schedule')) {
+      'H' => '${line.str('name')} (Rx)',
+      'H1' => '${line.str('name')} (Rx H1)',
+      'X' => '${line.str('name')} (Rx X)',
+      _ => line.str('name'),
+    };
 
 List<String> _bankLines(Json bank) => [
       bank.str('accountHolder'),
@@ -105,14 +124,22 @@ List<String> _bankLines(Json bank) => [
       if (bank.str('upiId').isNotEmpty) 'UPI ${bank.str('upiId')}',
     ].where((l) => l.trim().isNotEmpty).toList();
 
-List<String> _billLines(Json invoice) {
+/// The bill's own lines: number and date, customer, patient address and doctor for a register bill, who billed.
+List<String> billLines(Json invoice) {
   final sale = invoice.obj('sale');
   final customer = invoice['customer'] is Map ? invoice.obj('customer') : null;
+  final register = sale.obj('register');
+  final patient = register.obj('patient');
+  final prescriber = register.obj('prescriber');
   return [
     '${sale.str('id')} · ${sale.str('date')} · ${sale.str('payment')} (${sale.str('status')})',
     _join(['Customer: ${sale.str('customerName')}', if (customer != null) customer.str('phone'),
       if (customer != null && customer.str('gstin').isNotEmpty) 'GSTIN ${customer.str('gstin')}'], ' · '),
-    if (sale.str('doctorName').isNotEmpty) 'Doctor: Dr ${sale.str('doctorName')}',
+    if (patient.str('address').isNotEmpty) 'Patient address: ${patient.str('address')}',
+    if (sale.str('doctorName').isNotEmpty)
+      _join(['Doctor: Dr ${sale.str('doctorName')}',
+        if (prescriber.str('registration').isNotEmpty) 'Reg. ${prescriber.str('registration')}',
+        if (prescriber.str('address').isNotEmpty) prescriber.str('address')], ' · '),
     'Billed by: ${sale.obj('soldBy').str('name', '—')}',
   ];
 }
@@ -143,13 +170,13 @@ List<pw.Widget> _a4(Json invoice) {
       pw.Expanded(
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
           pw.Text(store.str('name'), style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
-          for (final l in _storeLines(store)) pw.Text(l, style: const pw.TextStyle(color: _muted)),
+          for (final l in storeLines(store)) pw.Text(l, style: const pw.TextStyle(color: _muted)),
         ]),
       ),
       pw.Text(invoice.str('title'), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
     ]),
     pw.SizedBox(height: 12),
-    for (final l in _billLines(invoice)) pw.Text(l),
+    for (final l in billLines(invoice)) pw.Text(l),
     pw.SizedBox(height: 10),
     pw.Table(
       columnWidths: const {
@@ -169,7 +196,7 @@ List<pw.Widget> _a4(Json invoice) {
         ),
         for (final l in lines)
           pw.TableRow(children: [
-            cell(l.str('name'), small: 'HSN ${l.str('hsn')} · Batch ${l.str('batch')} · Exp ${l.str('expiry')}'),
+            cell(itemName(l), small: 'HSN ${l.str('hsn')} · Batch ${l.str('batch')} · Exp ${l.str('expiry')}'),
             cell(qtyText(l), align: right), cell(inr(l.money('price')), align: right), cell(discText(l), align: right),
             cell('${l.integer('gst')}%', align: right), cell(inr(l.money('taxable')), align: right),
             cell(inr(l.money('taxable') + l.money('tax')), align: right),
@@ -219,14 +246,14 @@ List<pw.Widget> _receipt(Json invoice) {
   return [
     pw.Text(store.str('name'), textAlign: pw.TextAlign.center,
         style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-    for (final l in _storeLines(store)) pw.Text(l, textAlign: pw.TextAlign.center),
+    for (final l in storeLines(store)) pw.Text(l, textAlign: pw.TextAlign.center),
     pw.SizedBox(height: 4),
     pw.Text(invoice.str('title'), textAlign: pw.TextAlign.center, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
     divider(),
-    for (final l in _billLines(invoice)) pw.Text(l),
+    for (final l in billLines(invoice)) pw.Text(l),
     divider(),
     for (final l in invoice.objects('lines')) ...[
-      pw.Text(l.str('name'), style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+      pw.Text(itemName(l), style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
       pair('${qtyText(l)} × ${inr(l.money('price'))}${l.bp('disc') == 0 ? '' : ' −${discText(l)}'} · GST ${l.integer('gst')}%',
           inr(l.money('taxable') + l.money('tax'))),
       pw.Text('Batch ${l.str('batch')} · Exp ${l.str('expiry')} · HSN ${l.str('hsn')}',

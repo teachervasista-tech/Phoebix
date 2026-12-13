@@ -167,6 +167,8 @@ final Map<String, Method> methods = {
   'reports.purchasesReport': Method((s, a) => s.reports.purchasesReport(start: _opt(a, 'start'), end: _opt(a, 'end'))),
   'reports.returnsReport': Method((s, a) => s.reports.returnsReport(start: _opt(a, 'start'), end: _opt(a, 'end'))),
   'reports.stockReport': Method((s, a) => s.reports.stockReport()),
+  'reports.registerReport': Method(
+      (s, a) => s.reports.registerReport(a.str('schedule'), start: _opt(a, 'start'), end: _opt(a, 'end'))),
   'reports.gstReport': Method((s, a) => s.reports.gstReport(start: _opt(a, 'start'), end: _opt(a, 'end'))),
   'reports.profitReport': Method((s, a) => s.reports.profitReport(start: _opt(a, 'start'), end: _opt(a, 'end'))),
   'reports.paymentsReport': Method((s, a) => s.reports.paymentsReport(start: _opt(a, 'start'), end: _opt(a, 'end'))),

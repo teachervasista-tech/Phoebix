@@ -167,3 +167,22 @@ String? licenceNotice(LicenceStatus s) => switch (s.state) {
       LicenceState.undated => 'Form ${s.licence.form} licence ${s.licence.number} has no valid-up-to date.',
       LicenceState.ok => null,
     };
+
+/// One line for each licence that has lapsed, lapses within [licenceWarningDays] or has no date; none when the
+/// shop has no licences entered (a new shop is reminded by registration and Settings instead).
+List<String> licenceWarnings(StoreProfile store, {String? on}) =>
+    [for (final s in licenceStatus(store, on: on)) ?licenceNotice(s)];
+
+/// A word for the purchase screen when [distributor]'s drug licence has lapsed or lapses within 30 days (the
+/// Drugs Rules allow buying only from a licensed dealer), or null.
+String? distributorLicenceNote(Json distributor, {String? on}) {
+  final upto = parseIsoDate(distributor.str('drugLicenseExpiry'));
+  if (upto == null) return null;
+  final days = upto.difference(parseIsoDate(on ?? today())!).inDays;
+  final name = distributor.str('name');
+  if (days < 0) {
+    return "$name's drug licence lapsed on ${distributor.str('drugLicenseExpiry')}. Buy only from a licensed dealer: "
+        'ask for the renewed licence.';
+  }
+  return days <= 30 ? "$name's drug licence lapses on ${distributor.str('drugLicenseExpiry')}." : null;
+}

@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../api/api.dart';
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/text.dart';
@@ -351,6 +352,9 @@ class PurchaseEntryState extends State<PurchaseEntry> {
                   '${distributor == null || distributor.str('gstin').isEmpty ? '' : ' · GSTIN ${distributor.str('gstin')}'}',
           style: TextStyles.muted,
         ),
+        if (distributor != null)
+          if (distributorLicenceNote(distributor) case final note?)
+            Padding(padding: const EdgeInsets.only(top: 6), child: ErrorNote(note)),
       ]),
     );
 

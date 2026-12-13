@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS sales (
   gateway TEXT, phonepe_order_id TEXT, phonepe_transaction_id TEXT,
   lines_json TEXT, totals_json TEXT,
   doctor_id TEXT, doctor_name TEXT, shift_id INTEGER, cancelled_by TEXT, cancelled_at TEXT, created_at TEXT,
-  store_json TEXT
+  store_json TEXT, register_json TEXT
 );
 CREATE TABLE IF NOT EXISTS payments (
   merchant_order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL, status TEXT NOT NULL,
@@ -141,9 +141,10 @@ const migrations = <int, String>{
   // 4 -> 5: a product linked to the head office's central list, and whether this branch keeps its own price.
   4: "ALTER TABLE products ADD COLUMN central_id TEXT NOT NULL DEFAULT '';"
       'ALTER TABLE products ADD COLUMN local_price INTEGER NOT NULL DEFAULT 0;',
-  // 5 -> 6: the Drugs Rules: a medicine's schedule, the prescriber's address for the H1 and X registers, and when
-  // a distributor's drug licence lapses.
+  // 5 -> 6: the Drugs Rules: a medicine's schedule, the prescriber's address for the H1 and X registers, the
+  // patient and prescriber as a register bill recorded them, and when a distributor's drug licence lapses.
   5: "ALTER TABLE products ADD COLUMN schedule TEXT NOT NULL DEFAULT '';"
+      'ALTER TABLE sales ADD COLUMN register_json TEXT;'
       "ALTER TABLE doctors ADD COLUMN address TEXT NOT NULL DEFAULT '';"
       "ALTER TABLE distributors ADD COLUMN drug_license_expiry TEXT NOT NULL DEFAULT '';",
 };

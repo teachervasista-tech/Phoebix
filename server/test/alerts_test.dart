@@ -40,6 +40,31 @@ Future<List<Map<String, Object?>>> listed(Hq hq, String token) async {
 }
 
 void main() {
+  test("a branch's drug licence is raised before it lapses, and closes when it is renewed", () async {
+    final hq = Hq(); // the day is 2026-12-08 in India
+    final (main, _, owner, _, _) = await pharmacy(hq);
+    Map<String, Object?> store(String form20Upto) => {'name': 'Sri Sai Pharmacy', 'branch': 'Main', 'licences': [
+      {'form': '20', 'number': 'TS/HYD/2024/1001', 'validUpto': form20Upto},
+      {'form': '21', 'number': 'TS/HYD/2024/1002', 'validUpto': '2029-03-31'},
+      {'form': '20F', 'number': 'TS/HYD/X/7'},
+    ]};
+    await hq.push(main, [row(1, Entity.store, 'store', store('2027-01-20'))]);
+    var list = await listed(hq, owner);
+    expect([for (final a in list) (a['kind'], a['title'], a['detail'])], [
+      ('licence', 'Form 20 drug licence lapses soon at Main',
+          'Form 20 licence TS/HYD/2024/1001 lapses on 2027-01-20 (43 days left).'),
+    ], reason: 'Form 21 is years away and 20F has no date, so neither is raised');
+
+    hq.now = DateTime.utc(2027, 1, 25, 9);
+    hq.store.refreshStockAlerts();
+    list = await listed(hq, await hq.signIn('ravi', 'new-secret-1'));
+    expect(list.single['title'], 'Form 20 drug licence has lapsed at Main', reason: 'the same alert, brought up to date');
+
+    await hq.push(main, [row(2, Entity.store, 'store', store('2031-12-31'))]);
+    expect((await listed(hq, await hq.signIn('ravi', 'new-secret-1'))).where((a) => a['open'] == true), isEmpty,
+        reason: 'renewed');
+  });
+
   test('low and expiring stock is raised once and closes when it clears', () async {
     final hq = Hq();
     var (main, _, owner, _, _) = await pharmacy(hq);
