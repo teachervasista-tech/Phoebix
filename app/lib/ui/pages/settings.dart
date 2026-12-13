@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../api/api.dart';
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/rules.dart' as rules;
 import '../state.dart';
@@ -18,9 +19,11 @@ import 'settings_pc.dart';
 
 const storeFields = [
   ('name', 'Store name'), ('branch', 'Branch'), ('address', 'Address'), ('city', 'City'), ('state', 'State'),
-  ('pincode', 'PIN code'), ('phone', 'Phone'), ('gstin', 'GSTIN'), ('drugLicense', 'Drug licence no.'),
-  ('invoicePrefix', 'Invoice prefix'),
+  ('pincode', 'PIN code'), ('phone', 'Phone'), ('gstin', 'GSTIN'), ('invoicePrefix', 'Invoice prefix'),
 ];
+
+/// The registered pharmacist, saved with the store profile.
+const pharmacistFields = [('pharmacistName', 'Registered pharmacist'), ('pharmacistRegNo', 'Pharmacy Council reg. no.')];
 const bankFields = [
   ('accountHolder', 'Account holder'), ('bankName', 'Bank name'), ('branch', 'Branch'), ('accountNumber', 'Account number'),
   ('ifsc', 'IFSC'), ('upiId', 'UPI ID'),
@@ -35,7 +38,12 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late AppState _app;
-  final _store = {for (final (k, _) in storeFields) k: TextEditingController()};
+  final _store = {for (final (k, _) in [...storeFields, ...pharmacistFields]) k: TextEditingController()};
+
+  /// Each licence form's number and valid-up-to date; a form left without a number is not held.
+  final _licences = {for (final form in licenceForms.keys) form: (TextEditingController(), TextEditingController())};
+  var _strictScheduleH = false;
+  String? _licenceError;
   final _bank = {for (final (k, _) in bankFields) k: TextEditingController()};
   var _accountType = rules.accountTypes.first;
   final _accountTypeFocus = FocusNode(); // kept: the dropdown is rebuilt (new key) on each choice
@@ -56,7 +64,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void dispose() {
     _accountTypeFocus.dispose();
-    for (final c in [..._store.values, ..._bank.values, _port]) {
+    for (final c in [..._store.values, ..._bank.values, for (final (n, u) in _licences.values) ...[n, u], _port]) {
       c.dispose();
     }
     super.dispose();
@@ -73,21 +81,35 @@ class _SettingsPageState extends State<SettingsPage> {
     for (final e in _bank.entries) {
       e.value.text = bank.str(e.key);
     }
+    final held = {for (final l in store.objects('licences')) l.str('form'): l};
+    for (final MapEntry(key: form, value: (number, upto)) in _licences.entries) {
+      number.text = held[form]?.str('number') ?? '';
+      upto.text = held[form]?.str('validUpto') ?? '';
+    }
+    _strictScheduleH = store.flag('strictScheduleH');
     _accountType = rules.accountTypes.contains(bank.str('accountType')) ? bank.str('accountType') : rules.accountTypes.first;
     _hubEnabled = hub.flag('enabled');
     _port.text = '${hub.integer('port', 8765)}';
   }
 
-  Future<void> _saveStore() async {
+  /// The store profile and the licences are saved together (one record); each panel shows its own error.
+  Future<void> _saveStore({bool licences = false}) async {
     try {
-      await _app.api.call('settings.saveStore', {'data': {for (final e in _store.entries) e.key: e.value.text}});
+      await _app.api.call('settings.saveStore', {'data': {
+        for (final e in _store.entries) e.key: e.value.text,
+        'licences': [
+          for (final MapEntry(key: form, value: (number, upto)) in _licences.entries)
+            if (number.text.trim().isNotEmpty) {'form': form, 'number': number.text, 'validUpto': upto.text},
+        ],
+        'strictScheduleH': _strictScheduleH,
+      }});
     } on ApiError catch (error) {
-      setState(() => _storeError = error.message);
+      setState(() => licences ? _licenceError = error.message : _storeError = error.message);
       return;
     }
-    setState(() => _storeError = null);
+    setState(() => _storeError = _licenceError = null);
     await _app.reloadStore();
-    if (mounted) toast(context, 'Store profile saved.');
+    if (mounted) toast(context, licences ? 'Licences and pharmacist saved.' : 'Store profile saved.');
   }
 
   Future<void> _saveBank() async {
@@ -197,6 +219,38 @@ class _SettingsPageState extends State<SettingsPage> {
             child: FilledButton(key: const Key('save-store'), onPressed: _saveStore, child: const Text('Save store profile'))),
       ]),
     );
+    final licences = Panel(
+      title: 'Drug licences & pharmacist',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        const Text('The licences the State Drugs Control Administration issued to this shop, printed on every invoice. '
+            'Fill in only the forms you hold. Phoebix warns 60 days before one lapses.', style: TextStyles.small),
+        const SizedBox(height: 10),
+        for (final MapEntry(key: form, value: (number, upto)) in _licences.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              SizedBox(width: wide ? 300 : double.infinity,
+                  child: Text('Form $form · ${licenceForms[form]}', style: TextStyles.small)),
+              SizedBox(width: wide ? 220 : double.infinity, child: TextField(controller: number,
+                  key: Key('licence-$form'), decoration: InputDecoration(labelText: 'Form $form licence no.'))),
+              SizedBox(width: wide ? 180 : double.infinity,
+                  child: DateField(controller: upto, label: 'Valid up to', key: Key('licence-$form-upto'))),
+            ]),
+          ),
+        _form(_store, pharmacistFields, wide: wide),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Refuse Schedule H without a doctor or prescription'),
+          subtitle: const Text('Off: the counter is warned and can still bill. Schedule H1 and X are always checked.'),
+          value: _strictScheduleH,
+          onChanged: (on) => setState(() => _strictScheduleH = on),
+        ),
+        if (_licenceError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_licenceError!)),
+        const SizedBox(height: 12),
+        Align(alignment: Alignment.centerRight, child: FilledButton(key: const Key('save-licences'),
+            onPressed: () => _saveStore(licences: true), child: const Text('Save licences'))),
+      ]),
+    );
     final bank = Panel(
       title: 'Bank details for payments',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -283,6 +337,8 @@ class _SettingsPageState extends State<SettingsPage> {
           Expanded(child: bank),
         ])
       else ...[store, const SizedBox(height: 12), bank],
+      const SizedBox(height: 12),
+      licences,
       if (!_app.isRemote) ...[
         const SizedBox(height: 12),
         const BackupPanel(),

@@ -30,18 +30,24 @@ const maxTabs = 8;
 const pollEvery = Duration(seconds: 5);
 const prescriptionTypes = ['jpg', 'jpeg', 'png', 'bmp', 'gif', 'pdf', 'webp', 'tif', 'tiff'];
 
+/// The tag a line shows for a medicine that needs a prescription.
+const scheduleTags = {'H': 'Rx', 'H1': 'Rx · H1', 'X': 'Rx · X'};
+
 String pctText(int bp) => bp % 100 == 0 ? '${bp ~/ 100}' : (bp / 100).toString();
 
 /// One line of the bill: a quantity of packs or loose units from one batch.
 class CartItem {
   CartItem({required this.productId, required this.batchId, required this.name, required this.batch,
       required this.expiry, required this.price, required this.qty, required this.stock, required this.unit,
-      required this.perUnit, required this.label, required this.maxDisc, String disc = '0'})
+      required this.perUnit, required this.label, required this.maxDisc, this.schedule = '', String disc = '0'})
       : disc = TextEditingController(text: disc);
 
   final String productId;
   String batchId;
   final String name;
+
+  /// The Drugs Rules schedule ('', G, H, H1 or X): H and above are tagged on the line.
+  final String schedule;
   String batch;
   String expiry;
 
@@ -512,7 +518,7 @@ class _PosPageState extends State<PosPage> {
         _tab.cart.add(CartItem(productId: product.id, batchId: batch.id, name: product.name, batch: batch.batch,
             expiry: batch.expiry, price: rules.unitPrice(product, unit), qty: qty, stock: batch.stock, unit: unit,
             perUnit: rules.baseQty(product, unit, 1), label: rules.unitLabel(unit, product.packSize),
-            maxDisc: product.maxDiscount, disc: disc));
+            maxDisc: product.maxDiscount, schedule: product.schedule, disc: disc));
       }
     }
     _changed();
@@ -670,6 +676,7 @@ class _PosPageState extends State<PosPage> {
     if (_pendingOrder != null) return;
     final method = _tab.payment;
     final request = _request();
+    if (!await _schedulesConfirmed(request) || !mounted) return;
     if (rules.onlineMethods.contains(method)) {
       final started = await guard(context, () => _app.api.record('payments.start', {'request': request, 'method': method}));
       if (started == null || !mounted) return;
@@ -684,6 +691,18 @@ class _PosPageState extends State<PosPage> {
     }
     final sale = await guard(context, () => _app.api.record('billing.checkout', {'request': request, 'payment': method}));
     if (sale != null && mounted) await _saleDone(sale, mode);
+  }
+
+  /// Schedule H with neither a doctor nor a prescription: the counter confirms it saw one. H1 and X problems are
+  /// refused at checkout with what is missing, so they are not asked about here. False when the bill should wait.
+  Future<bool> _schedulesConfirmed(Json request) async {
+    if (!_tab.cart.any((l) => l.schedule == 'H')) return true;
+    final check = await guard(context, () => _app.api.record('billing.scheduleCheck',
+        {'request': {...request, 'hasPrescription': request['prescription'] != null}..remove('prescription')}));
+    if (check == null || !mounted) return false;
+    final warnings = [for (final w in check['warnings'] as List? ?? const []) '$w'];
+    if (warnings.isEmpty) return true;
+    return confirm(context, 'Prescription medicine', '${warnings.join('\n\n')}\n\nBill it anyway?', action: 'Bill it');
   }
 
   Future<void> _saleDone(Json sale, [String mode = 'preview']) async {
@@ -1156,7 +1175,12 @@ class _PosPageState extends State<PosPage> {
             constraints: const BoxConstraints(minHeight: 48),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-              Text(line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text.rich(TextSpan(children: [
+                TextSpan(text: line.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (scheduleTags[line.schedule] case final tag?)
+                  TextSpan(text: '  $tag', style: const TextStyle(color: Palette.coral, fontWeight: FontWeight.w700,
+                      fontSize: 12)),
+              ])),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(child: Text(batchText, style: TextStyles.small)),
                 const Icon(Icons.arrow_drop_down, size: 18, color: Palette.muted),

@@ -8,38 +8,48 @@ import 'package:phoebix_core/json.dart';
 import 'state.dart';
 import 'widgets.dart';
 
-const customerFields = [
-  FieldSpec('name', 'Name *'), FieldSpec('phone', 'Phone *'), FieldSpec('email', 'Email'), FieldSpec('address', 'Address'),
-  FieldSpec('state', 'State'), FieldSpec('gstin', 'GSTIN'), FieldSpec('drugLicense', 'Drug licence no.'),
+/// The customer form, filled from [c] when editing.
+List<FieldSpec> customerFields([Json? c]) => [
+  for (final (key, label) in const [('name', 'Name *'), ('phone', 'Phone *'), ('email', 'Email'), ('address', 'Address'),
+    ('state', 'State'), ('gstin', 'GSTIN'), ('drugLicense', 'Drug licence no.')])
+    FieldSpec(key, label, initial: key == 'email' && c?.str('email') == '—' ? '' : c?.str(key) ?? ''),
 ];
 
-const doctorFields = [
-  FieldSpec('name', "Doctor's name *"), FieldSpec('specialty', 'Specialty'), FieldSpec('phone', 'Phone'),
-  FieldSpec('registration', 'Registration no.'),
+/// The doctor form, filled from [d] when editing. Registration and address go in the Schedule H1 and X registers.
+List<FieldSpec> doctorFields([Json? d]) => [
+  for (final (key, label) in const [('name', "Doctor's name *"), ('specialty', 'Specialty'), ('phone', 'Phone'),
+    ('registration', 'Registration no. (needed for Schedule H1/X)'), ('address', 'Clinic address (needed for Schedule H1/X)')])
+    FieldSpec(key, label, initial: d?.str(key) ?? ''),
 ];
 
 /// Asks for a new customer; gives the one saved (null if cancelled). Other pages reload.
-Future<Json?> addCustomer(BuildContext context) async {
-  final app = AppScope.of(context, listen: false);
-  Json? created;
-  await showForm(context, title: 'Add customer', submitText: 'Save customer', fields: customerFields,
-      onSubmit: (v) async => created = await app.api.record('customers.add', {'data': v}));
-  final added = created;
-  if (added == null || !context.mounted) return null;
-  app.dataChanged();
-  toast(context, '${added.str('name')} added to customers.');
-  return added;
-}
+Future<Json?> addCustomer(BuildContext context) => _save(context, title: 'Add customer', submit: 'Save customer',
+    fields: customerFields(), method: 'customers.add', done: (c) => '${c.str('name')} added to customers.');
+
+/// Corrects [customer]'s details; gives the record saved (null if cancelled).
+Future<Json?> editCustomer(BuildContext context, Json customer) => _save(context, title: 'Edit customer',
+    submit: 'Save changes', fields: customerFields(customer), method: 'customers.update',
+    args: {'customerId': customer.str('id')}, done: (c) => '${c.str('name')} saved.');
 
 /// Asks for a new doctor; gives the one saved (null if cancelled). Other pages reload.
-Future<Json?> addDoctor(BuildContext context) async {
+Future<Json?> addDoctor(BuildContext context) => _save(context, title: 'Add doctor', submit: 'Save doctor',
+    fields: doctorFields(), method: 'doctors.add', done: (d) => 'Dr ${d.str('name')} added.');
+
+/// Corrects [doctor]'s details; gives the record saved (null if cancelled).
+Future<Json?> editDoctor(BuildContext context, Json doctor) => _save(context, title: 'Edit doctor',
+    submit: 'Save changes', fields: doctorFields(doctor), method: 'doctors.update',
+    args: {'doctorId': doctor.str('id')}, done: (d) => 'Dr ${d.str('name')} saved.');
+
+Future<Json?> _save(BuildContext context, {required String title, required String submit,
+    required List<FieldSpec> fields, required String method, Json args = const {},
+    required String Function(Json saved) done}) async {
   final app = AppScope.of(context, listen: false);
-  Json? created;
-  await showForm(context, title: 'Add doctor', submitText: 'Save doctor', fields: doctorFields,
-      onSubmit: (v) async => created = await app.api.record('doctors.add', {'data': v}));
-  final added = created;
-  if (added == null || !context.mounted) return null;
+  Json? saved;
+  await showForm(context, title: title, submitText: submit, fields: fields,
+      onSubmit: (v) async => saved = await app.api.record(method, {...args, 'data': v}));
+  final result = saved;
+  if (result == null || !context.mounted) return null;
   app.dataChanged();
-  toast(context, 'Dr ${added.str('name')} added.');
-  return added;
+  toast(context, done(result));
+  return result;
 }

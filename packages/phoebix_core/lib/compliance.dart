@@ -14,10 +14,8 @@ import 'text.dart';
 /// '' is an ordinary medicine (or not a medicine). G, H, H1 and X are the Drugs Rules' schedules.
 const drugSchedules = ['', 'G', 'H', 'H1', 'X'];
 
-const scheduleLabels = {
-  '': 'None', 'G': 'Schedule G', 'H': 'Schedule H (Rx)', 'H1': 'Schedule H1 (Rx, register)',
-  'X': 'Schedule X (Rx, register, Form 20F)',
-};
+/// Short enough for a form's drop-down.
+const scheduleLabels = {'': 'None', 'G': 'G', 'H': 'H · Rx', 'H1': 'H1 · Rx, register', 'X': 'X · Rx, 20F'};
 
 /// The licence forms a pharmacy holds (Drugs Rules, Part VI), with what each allows.
 const licenceForms = {
@@ -42,13 +40,15 @@ String validateSchedule(Object? value) {
 }
 
 /// The shop's licences from the settings form: a list of {form, number, validUpto}, or when that is missing or
-/// empty (older screens, the registration form) one 'drugLicense' number, taken as a Form 20. Rows with no number
-/// are left out.
+/// empty (older screens, the registration form) one 'drugLicense' number, taken as a Form 20 valid up to
+/// 'drugLicenseUpto' when given. Rows with no number are left out.
 List<DrugLicence> validateLicences(Json data) {
   final listed = data['licences'];
   if (listed is! List || listed.isEmpty) {
     final single = cleanText(data['drugLicense'], 'Drug licence', 40);
-    return single.isEmpty ? const [] : [DrugLicence(form: '20', number: single)];
+    final upto = cleanText(data['drugLicenseUpto'], 'Drug licence valid up to', 10);
+    return single.isEmpty ? const [] : [DrugLicence(form: '20', number: single,
+        validUpto: upto.isEmpty ? '' : validateDate(upto, 'Drug licence valid up to'))];
   }
   final licences = <DrugLicence>[];
   for (final row in listed) {

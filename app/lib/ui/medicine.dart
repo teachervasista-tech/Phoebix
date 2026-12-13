@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:phoebix_core/compliance.dart';
 
 import '../api/api.dart';
 import 'package:phoebix_core/barcodes.dart';
@@ -77,6 +78,7 @@ class _InfoDialogState extends State<_InfoDialog> {
       ('Manufacturer', p.str('manufacturer', '—')),
       ('Brand · pack', p.str('brand').isEmpty ? '—' : p.str('brand')),
       ('Category', p.str('category')),
+      ('Schedule', scheduleLabels[p.str('schedule')] ?? p.str('schedule')),
       ('HSN · GST', '${p.str('hsn').isEmpty ? '—' : p.str('hsn')} · ${p.integer('gst')}%'),
       ('Price · MRP', '${inr(p.money('price'))} · ${inr(p.money('mrp'))} per pack'),
       ('Stock', '${info.str('stockText')}${info.flag('belowMin') ? '  (below minimum)' : ''}'

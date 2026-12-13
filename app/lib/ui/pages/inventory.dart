@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../api/api.dart';
 import 'package:phoebix_core/barcodes.dart';
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
@@ -35,6 +36,8 @@ List<FieldSpec> productFields(Json? p, Json scan) {
     FieldSpec('category', 'Category', kind: FieldKind.choice,
         options: categories.contains(category) ? categories : [...categories, category], initial: category),
     FieldSpec('hsn', 'HSN code', initial: p?.str('hsn') ?? ''),
+    FieldSpec('schedule', 'Schedule (Drugs Rules)', kind: FieldKind.choice, options: drugSchedules,
+        optionLabels: scheduleLabels, initial: p?.str('schedule') ?? ''),
     FieldSpec('unitsPerPack', 'Tablets per strip (1 if not sold loose)', initial: '${p?.integer('unitsPerPack', 1) ?? 1}'),
     FieldSpec('allowLoose', 'Allow loose tablet sale', kind: FieldKind.choice, options: const ['Yes', 'No'],
         initial: (p == null || p.flag('allowLoose')) ? 'Yes' : 'No'),

@@ -292,6 +292,19 @@ class CustomerService {
     });
   }
 
+  /// Corrects a customer's contact details, such as the address a Schedule H1 bill needs. Bills already made
+  /// keep the name they were made under.
+  Rec update(String customerId, Rec data) {
+    session.requireUser();
+    return db.write((r) {
+      if (r.customers.get(customerId) == null) throw const ServiceError('Customer not found.');
+      final others = [for (final c in r.customers.all()) if (c['id'] != customerId) c['phone']! as String];
+      final clean = wrap(() => rules.validateCustomer(data, existingPhones: others));
+      r.customers.updateDetails(customerId, clean.toJson());
+      return r.customers.get(customerId)!;
+    });
+  }
+
   Rec adjustPoints(String customerId, int delta) {
     session.requireAdmin();
     return db.write((r) {

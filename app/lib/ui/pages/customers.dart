@@ -220,12 +220,17 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
             ),
         ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, ('edit', '')), child: const Text('Edit details')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+      ],
     ),
   );
   if (action == null || !context.mounted) return;
   final (kind, saleId) = action;
-  if (kind == 'open') {
+  if (kind == 'edit') {
+    await editCustomer(context, c);
+  } else if (kind == 'open') {
     await showInvoice(context, saleId);
   } else {
     final repeat = await guard(context, () => app.api.record('billing.repeatRequest', {'saleId': saleId}));
@@ -342,8 +347,15 @@ class _DuesState extends State<_Dues> {
 
 // ---- doctors ----------------------------------------------------------------------------------------------------
 
-class _Doctors extends StatelessWidget {
+class _Doctors extends StatefulWidget {
   const _Doctors();
+
+  @override
+  State<_Doctors> createState() => _DoctorsState();
+}
+
+class _DoctorsState extends State<_Doctors> {
+  String? _selected;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +372,12 @@ class _Doctors extends StatelessWidget {
                 columns: const [Col('Doctor'), Col('Specialty', 150), Col('Phone', 130), Col('Registration', 130),
                   Col.right('Bills', 60), Col.right('Value', 110)],
                 empty: 'No doctors yet.',
+                selected: _selected,
+                onSelect: (id) => setState(() => _selected = id),
+                onOpen: (id) async {
+                  final doctor = doctors.where((d) => d.str('id') == id).firstOrNull;
+                  if (doctor != null) await editDoctor(context, doctor);
+                },
                 rows: [
                   for (final d in doctors)
                     Cells(d.str('id'), [d.str('name'), d.str('specialty').isEmpty ? '—' : d.str('specialty'),
@@ -375,8 +393,17 @@ class _Doctors extends StatelessWidget {
           gap(context, 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(onPressed: () => addDoctor(context), icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add doctor')),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(onPressed: () => addDoctor(context), icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add doctor')),
+              OutlinedButton.icon(
+                onPressed: doctors.any((d) => d.str('id') == _selected)
+                    ? () => editDoctor(context, doctors.firstWhere((d) => d.str('id') == _selected))
+                    : null,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Edit doctor'),
+              ),
+            ]),
           ),
         ]),
       ),

@@ -30,7 +30,8 @@ const _storeFields = [
   ('pincode', 'PIN code *', null),
   ('phone', 'Store phone', null),
   ('gstin', 'GSTIN', null),
-  ('drugLicense', 'Drug licence no. *', null),
+  ('drugLicense', 'Drug licence no. (Form 20) *', null),
+  ('drugLicenseUpto', 'Drug licence valid up to', 'YYYY-MM-DD, as on the licence'),
 ];
 const _bankFields = [
   ('accountHolder', 'Account holder', null),

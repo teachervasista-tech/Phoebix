@@ -442,6 +442,17 @@ class DoctorService {
     return db.write((r) => r.doctors.get(r.doctors.add(clean.toJson(), nowStamp()))!);
   }
 
+  /// Corrects a doctor's details, such as the registration and address the H1 register needs.
+  Rec update(String doctorId, Rec data) {
+    session.requireUser();
+    final clean = wrap(() => trade.validateDoctor(data));
+    return db.write((r) {
+      if (r.doctors.get(doctorId) == null) throw const ServiceError('Doctor not found.');
+      r.doctors.update(doctorId, clean.toJson());
+      return r.doctors.get(doctorId)!;
+    });
+  }
+
   /// Doctors with the number of bills and the value written against their prescriptions.
   List<Rec> summary() {
     final (doctors, sales) = db.read((r) => (r.doctors.all(), r.sales.all()));

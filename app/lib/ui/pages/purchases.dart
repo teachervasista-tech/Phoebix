@@ -102,6 +102,7 @@ class _PurchasesPageState extends State<PurchasesPage> with SingleTickerProvider
     await showForm(context, title: 'Add distributor', submitText: 'Save distributor', fields: [
       const FieldSpec('name', 'Distributor name *'), const FieldSpec('phone', 'Phone'), const FieldSpec('email', 'Email'),
       const FieldSpec('gstin', 'GSTIN'), const FieldSpec('drugLicense', 'Drug licence no.'),
+      const FieldSpec('drugLicenseExpiry', 'Drug licence valid up to', kind: FieldKind.date, futureOnly: true),
       const FieldSpec('address', 'Address'), const FieldSpec('state', 'State'),
       if (_app.isAdmin) const FieldSpec('openingBalance', 'Opening balance owed (₹)', initial: '0'),
     ], onSubmit: (v) async => created = await _app.api.record('purchases.addDistributor', {'data': v}));

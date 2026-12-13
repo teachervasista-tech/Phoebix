@@ -602,6 +602,12 @@ class CustomerRepo {
           c['drugLicense'] ?? '', c['points'] ?? 0, c['tier'] ?? 'Member', c['spent'] ?? 0, c['visits'] ?? 0,
           c['joined'], c['initials'] ?? '']);
 
+  /// The contact details (not loyalty or credit).
+  void updateDetails(String id, Rec c) => _db.execute(
+      'UPDATE customers SET name=?, phone=?, email=?, address=?, state=?, gstin=?, drug_license=?, initials=? WHERE id=?',
+      [c['name'], c['phone'], c['email'] ?? '—', c['address'] ?? '', c['state'] ?? '', c['gstin'] ?? '',
+          c['drugLicense'] ?? '', c['initials'] ?? '', id]);
+
   void updateLoyalty(String id, int points, int spent, int visits, String tier) => _db.execute(
       'UPDATE customers SET points=?, spent=?, visits=?, tier=? WHERE id=?', [points, spent, visits, tier, id]);
 }
@@ -701,6 +707,10 @@ class DoctorRepo {
         [id, d['name'], d['phone'] ?? '', d['registration'] ?? '', d['specialty'] ?? '', d['address'] ?? '', createdAt]);
     return id;
   }
+
+  void update(String id, Rec d) => _db.execute(
+      'UPDATE doctors SET name=?, phone=?, registration=?, specialty=?, address=? WHERE id=?',
+      [d['name'], d['phone'] ?? '', d['registration'] ?? '', d['specialty'] ?? '', d['address'] ?? '', id]);
 }
 
 class DistributorRepo {
