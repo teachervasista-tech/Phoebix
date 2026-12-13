@@ -2,6 +2,7 @@
 library;
 
 import '../data/database.dart';
+import 'package:phoebix_core/compliance.dart';
 import 'package:phoebix_core/exact.dart';
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
@@ -48,7 +49,8 @@ List<Rec> resolveLines(Repos r, Object? requested, {String? on}) {
     lines.add({'id': product.id, 'batchId': batch.id, 'name': product.name, 'batch': batch.batch,
         'expiry': batch.expiry, 'hsn': product.hsn, 'price': rules.unitPrice(product, unit), 'gst': product.gst,
         'qty': qty, 'unit': unit, 'unitsPerPack': product.packSize, 'baseQty': units,
-        'unitLabel': rules.unitLabel(unit, product.packSize), 'disc': disc, 'costRate': batch.purchaseRate});
+        'unitLabel': rules.unitLabel(unit, product.packSize), 'disc': disc, 'costRate': batch.purchaseRate,
+        'schedule': product.schedule});
   }
   return lines;
 }
@@ -118,6 +120,20 @@ Draft buildDraft(Repos r, Rec request, {String? on}) {
       redeemInput: redeemWanted);
   if (totals.total <= 0) throw const ServiceError('The bill total must be greater than zero.');
   return Draft(lines, totals, customer, doctor, rules.pointsEarned(totals, loyalty, buyer));
+}
+
+/// What the Drugs Rules ask of a bill of [lines] (records with name and schedule) for its doctor and customer.
+ScheduleFindings findSchedules(Repos r, Iterable<Rec> lines, {Rec? doctor, Rec? customer, required bool hasPrescription,
+    String? on}) => scheduleCheck(
+        [for (final l in lines) (name: '${l['name'] ?? ''}', schedule: '${l['schedule'] ?? ''}')],
+        doctor: doctor, customer: customer, hasPrescription: hasPrescription,
+        store: StoreProfile.fromJson(r.settings.get('store', defaultStore)), on: on);
+
+/// Refuses a bill that the Drugs Rules do not allow (Schedule H1 and X, and H for a strict store).
+void checkSchedules(Repos r, Draft draft, {required bool hasPrescription, String? on}) {
+  final found = findSchedules(r, draft.lines, doctor: draft.doctor, customer: draft.customer,
+      hasPrescription: hasPrescription, on: on);
+  if (found.errors.isNotEmpty) throw ServiceError(found.errors.join('\n'));
 }
 
 /// Today, or (administrators only) a date in the past year.
@@ -238,9 +254,19 @@ class BillingService {
     return db.write((r) {
       final draft = buildDraft(r, request);
       if (payment == 'Credit' && draft.customer == null) throw const ServiceError('Select a customer for a credit sale.');
+      checkSchedules(r, draft, hasPrescription: attachment != null, on: on);
       return recordSale(r, draft, payment, payment == 'Credit' ? 'Credit' : 'Paid', stamp, on: on, attachment: attachment);
     });
   }
+
+  /// For the counter before checkout: {errors, warnings} under the Drugs Rules for the cart as it stands
+  /// ({lines: [{productId}], doctorId, customerId, hasPrescription}). Unknown products are skipped.
+  Rec scheduleCheck(Rec request) => db.read((r) {
+        final lines = [for (final entry in records(request['lines'])) ?r.products.get(entry['productId'] as String?)];
+        return findSchedules(r, lines, doctor: r.doctors.get(request['doctorId'] as String?),
+            customer: r.customers.get(request['customerId'] as String?),
+            hasPrescription: isTruthy(request['hasPrescription'])).toJson();
+      });
 
   List<Rec> sales() => db.read((r) => r.sales.all());
 

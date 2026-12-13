@@ -3,6 +3,7 @@
 library;
 
 import 'barcodes.dart';
+import 'compliance.dart';
 import 'errors.dart';
 import 'exact.dart';
 import 'json.dart';
@@ -175,6 +176,7 @@ NewProduct validateProduct(Json data, {String? on}) {
     if (isExpired(expiry, on: on)) throw const RuleError('Expiry date cannot be in the past.');
   }
   final category = cleanText(data['category'], 'Category', 40);
+  final schedule = validateSchedule(data['schedule']);
   return NewProduct(
       Product(name: name, brand: cleanText(data['brand'], 'Brand', 120),
           manufacturer: cleanText(data['manufacturer'], 'Manufacturer', 80),
@@ -182,7 +184,7 @@ NewProduct validateProduct(Json data, {String? on}) {
           category: category.isEmpty ? 'Others' : category, hsn: cleanText(data['hsn'], 'HSN', 12),
           price: price.times(100).roundHalfUp(), mrp: mrp.times(100).roundHalfUp(), gst: gst, reorder: reorder,
           emoji: '💊', tone: 'thumb-blue', unitsPerPack: unitsPerPack, allowLoose: allowLoose,
-          barcode: normalizeBarcode(isTruthy(data['barcode']) ? '${data['barcode']}' : '')),
+          barcode: normalizeBarcode(isTruthy(data['barcode']) ? '${data['barcode']}' : ''), schedule: schedule),
       batch: batch, expiry: expiry, stock: stock * unitsPerPack);
 }
 
@@ -288,7 +290,9 @@ StoreProfile validateStore(Json data) {
   String field(String key, int limit) => cleanText(data.containsKey(key) ? data[key] : base[key], key, limit);
   final store = StoreProfile(name: field('name', 80), branch: field('branch', 40), address: field('address', 200),
       city: field('city', 60), state: field('state', 60), pincode: field('pincode', 10), phone: field('phone', 20),
-      drugLicense: field('drugLicense', 40), invoicePrefix: field('invoicePrefix', 10),
+      licences: validateLicences(data), pharmacistName: cleanText(data['pharmacistName'], 'Pharmacist name', 80),
+      pharmacistRegNo: cleanText(data['pharmacistRegNo'], 'Pharmacist registration no.', 40),
+      strictScheduleH: truthy(data['strictScheduleH']), invoicePrefix: field('invoicePrefix', 10),
       gstin: cleanText(data['gstin'], 'GSTIN', 15).toUpperCase());
   if (store.name.isEmpty || store.invoicePrefix.isEmpty) {
     throw const RuleError('Store name and invoice prefix are required.');
@@ -360,7 +364,7 @@ StoreProfile validateRegisteredStore(Json data) {
   if ([store.address, store.city, store.state, store.pincode].any((v) => v.isEmpty)) {
     throw const RuleError('Enter the store address, city, state and PIN code.');
   }
-  if (store.drugLicense.isEmpty) throw const RuleError('Enter the drug licence number.');
+  if (store.licences.isEmpty) throw const RuleError('Enter the drug licence number.');
   return store;
 }
 

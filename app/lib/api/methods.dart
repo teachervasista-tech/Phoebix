@@ -85,6 +85,7 @@ final Map<String, Method> methods = {
 
   // ---- billing ------------------------------------------------------------------------------------------
   'billing.quote': Method((s, a) => s.billing.quote(a.obj('request'))),
+  'billing.scheduleCheck': Method((s, a) => s.billing.scheduleCheck(a.obj('request'))),
   'billing.checkout': Method((s, a) => s.billing.checkout(a.obj('request'), a.str('payment'))),
   'billing.sales': Method((s, a) => s.billing.sales()),
   'billing.sale': Method((s, a) => s.billing.sale(a.str('saleId'))),

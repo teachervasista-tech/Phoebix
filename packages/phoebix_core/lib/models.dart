@@ -30,7 +30,7 @@ class Product {
   const Product({this.id = '', this.name = '', this.brand = '', this.manufacturer = '', this.composition = '',
       this.category = 'Others', this.hsn = '', this.price = 0, this.mrp = 0, this.gst = 0, this.reorder = 0,
       this.emoji = '', this.tone = '', this.unitsPerPack = 1, this.allowLoose = false, this.barcode = '',
-      this.minStock = 0, this.maxStock = 0, this.maxDiscount = 10000, this.batches = const []});
+      this.minStock = 0, this.maxStock = 0, this.maxDiscount = 10000, this.schedule = '', this.batches = const []});
 
   factory Product.fromJson(Json j) => Product(id: j.str('id'), name: j.str('name'), brand: j.str('brand'),
       manufacturer: j.str('manufacturer'), composition: j.str('composition'),
@@ -38,7 +38,7 @@ class Product {
       gst: j.integer('gst'), reorder: j.integer('reorder'), emoji: j.str('emoji'), tone: j.str('tone'),
       unitsPerPack: j.integer('unitsPerPack', 1), allowLoose: j.flag('allowLoose'), barcode: j.str('barcode'),
       minStock: j.integer('minStock'), maxStock: j.integer('maxStock'), maxDiscount: j.bp('maxDiscount', 10000),
-      batches: [for (final b in j.objects('batches')) Batch.fromJson(b)]);
+      schedule: j.str('schedule'), batches: [for (final b in j.objects('batches')) Batch.fromJson(b)]);
 
   final String id;
   final String name;
@@ -66,6 +66,9 @@ class Product {
   /// Highest line discount allowed at the counter, basis points.
   final int maxDiscount;
 
+  /// The Drugs Rules schedule it is sold under: '' (none), 'G', 'H', 'H1' or 'X' (see compliance.dart).
+  final String schedule;
+
   /// Batches, earliest expiry first.
   final List<Batch> batches;
 
@@ -76,7 +79,7 @@ class Product {
       'composition': composition, 'category': category, 'hsn': hsn, 'price': price, 'mrp': mrp,
       'gst': gst, 'reorder': reorder, 'emoji': emoji, 'tone': tone, 'unitsPerPack': unitsPerPack,
       'allowLoose': allowLoose, 'barcode': barcode, 'minStock': minStock, 'maxStock': maxStock,
-      'maxDiscount': maxDiscount, 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
+      'maxDiscount': maxDiscount, 'schedule': schedule, 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first.batch, 'expiry': batches.isEmpty ? '' : batches.first.expiry};
 }
 
@@ -134,15 +137,37 @@ class LoyaltyRules {
       'birthday': birthday, 'wellness': wellness, 'refill': refill};
 }
 
+/// One of the shop's drug licences: its form under the Drugs Rules (20, 21, 20F…), number and last valid day.
+class DrugLicence {
+  const DrugLicence({required this.form, required this.number, this.validUpto = ''});
+
+  factory DrugLicence.fromJson(Json j) =>
+      DrugLicence(form: j.str('form'), number: j.str('number'), validUpto: j.str('validUpto'));
+
+  final String form;
+  final String number;
+
+  /// 'YYYY-MM-DD', or '' when not entered yet.
+  final String validUpto;
+
+  Json toJson() => {'form': form, 'number': number, 'validUpto': validUpto};
+}
+
 class StoreProfile {
   const StoreProfile({this.name = 'Phoebix Pharmacy', this.branch = 'Store 01', this.address = '', this.city = '',
-      this.state = '', this.pincode = '', this.phone = '', this.gstin = '', this.drugLicense = '',
-      this.invoicePrefix = 'INV'});
+      this.state = '', this.pincode = '', this.phone = '', this.gstin = '', this.licences = const [],
+      this.pharmacistName = '', this.pharmacistRegNo = '', this.strictScheduleH = false, this.invoicePrefix = 'INV'});
 
-  factory StoreProfile.fromJson(Json j) => StoreProfile(name: j.str('name', 'Phoebix Pharmacy'),
-      branch: j.str('branch', 'Store 01'), address: j.str('address'), city: j.str('city'), state: j.str('state'),
-      pincode: j.str('pincode'), phone: j.str('phone'), gstin: j.str('gstin'), drugLicense: j.str('drugLicense'),
-      invoicePrefix: j.str('invoicePrefix', 'INV'));
+  /// A profile saved before licences were kept by form holds one number, 'drugLicense': it becomes a Form 20.
+  factory StoreProfile.fromJson(Json j) {
+    var licences = [for (final l in j.objects('licences')) DrugLicence.fromJson(l)];
+    if (licences.isEmpty && j.str('drugLicense').isNotEmpty) licences = [DrugLicence(form: '20', number: j.str('drugLicense'))];
+    return StoreProfile(name: j.str('name', 'Phoebix Pharmacy'),
+        branch: j.str('branch', 'Store 01'), address: j.str('address'), city: j.str('city'), state: j.str('state'),
+        pincode: j.str('pincode'), phone: j.str('phone'), gstin: j.str('gstin'), licences: licences,
+        pharmacistName: j.str('pharmacistName'), pharmacistRegNo: j.str('pharmacistRegNo'),
+        strictScheduleH: j.flag('strictScheduleH'), invoicePrefix: j.str('invoicePrefix', 'INV'));
+  }
 
   final String name;
   final String branch;
@@ -152,11 +177,26 @@ class StoreProfile {
   final String pincode;
   final String phone;
   final String gstin;
-  final String drugLicense;
+  final List<DrugLicence> licences;
+
+  /// The registered pharmacist in charge, and their State Pharmacy Council registration.
+  final String pharmacistName;
+  final String pharmacistRegNo;
+
+  /// Refuse a Schedule H sale with neither a doctor nor a prescription (otherwise the counter is warned).
+  final bool strictScheduleH;
   final String invoicePrefix;
 
+  /// The licence numbers as one line ('20: TS/HYD/2024/1234, 21: …'), and as the single number older screens,
+  /// bills and the registration email show.
+  String get drugLicense => licences.length == 1
+      ? licences.first.number
+      : [for (final l in licences) '${l.form}: ${l.number}'].join(', ');
+
   Json toJson() => {'name': name, 'branch': branch, 'address': address, 'city': city, 'state': state,
-      'pincode': pincode, 'phone': phone, 'gstin': gstin, 'drugLicense': drugLicense, 'invoicePrefix': invoicePrefix};
+      'pincode': pincode, 'phone': phone, 'gstin': gstin, 'drugLicense': drugLicense,
+      'licences': [for (final l in licences) l.toJson()], 'pharmacistName': pharmacistName,
+      'pharmacistRegNo': pharmacistRegNo, 'strictScheduleH': strictScheduleH, 'invoicePrefix': invoicePrefix};
 }
 
 class BankDetails {

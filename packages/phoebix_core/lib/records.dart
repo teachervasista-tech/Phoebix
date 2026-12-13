@@ -45,6 +45,7 @@ Row productRecord(Row row, List<Row> batches) {
       'allowLoose': _bool(row['allow_loose']), 'barcode': row['barcode'], 'manufacturer': row['manufacturer'],
       'composition': row['composition'], 'minStock': row['min_stock'], 'maxStock': row['max_stock'],
       'maxDiscount': row['max_discount'], 'centralId': row['central_id'] ?? '', 'localPrice': _bool(row['local_price']),
+      'schedule': row['schedule'] ?? '',
       'batches': batches, 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first['batch'], 'expiry': batches.isEmpty ? '' : batches.first['expiry']};
 }
@@ -66,7 +67,8 @@ Row saleRecord(Row r) => {
     };
 
 Row? distributorRecord(Row? r) =>
-    renamed(r, const {'drug_license': 'drugLicense', 'opening_balance': 'openingBalance', 'created_at': 'createdAt'});
+    renamed(r, const {'drug_license': 'drugLicense', 'drug_license_expiry': 'drugLicenseExpiry',
+        'opening_balance': 'openingBalance', 'created_at': 'createdAt'});
 
 Row? purchaseRecord(Row? row) {
   final r = renamed(row, const {'distributor_id': 'distributorId', 'distributor_name': 'distributorName',

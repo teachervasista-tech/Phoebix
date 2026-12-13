@@ -18,10 +18,11 @@ const refundModes = ['Cash', 'Adjust in credit'];
 
 class Distributor {
   const Distributor({this.id = '', required this.name, this.phone = '', this.email = '', this.gstin = '',
-      this.drugLicense = '', this.address = '', this.state = '', this.openingBalance = 0});
+      this.drugLicense = '', this.drugLicenseExpiry = '', this.address = '', this.state = '', this.openingBalance = 0});
 
   factory Distributor.fromJson(Json j) => Distributor(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
-      email: j.str('email'), gstin: j.str('gstin'), drugLicense: j.str('drugLicense'), address: j.str('address'),
+      email: j.str('email'), gstin: j.str('gstin'), drugLicense: j.str('drugLicense'),
+      drugLicenseExpiry: j.str('drugLicenseExpiry'), address: j.str('address'),
       state: j.str('state'), openingBalance: j.money('openingBalance'));
 
   final String id;
@@ -30,6 +31,9 @@ class Distributor {
   final String email;
   final String gstin;
   final String drugLicense;
+
+  /// The last day the distributor's drug licence is valid ('YYYY-MM-DD'), or '' when not entered.
+  final String drugLicenseExpiry;
   final String address;
   final String state;
 
@@ -37,7 +41,8 @@ class Distributor {
   final int openingBalance;
 
   Json toJson() => {if (id.isNotEmpty) 'id': id, 'name': name, 'phone': phone, 'email': email, 'gstin': gstin,
-      'drugLicense': drugLicense, 'address': address, 'state': state, 'openingBalance': openingBalance};
+      'drugLicense': drugLicense, 'drugLicenseExpiry': drugLicenseExpiry, 'address': address, 'state': state,
+      'openingBalance': openingBalance};
 }
 
 Distributor validateDistributor(Json data, {Iterable<String> existingNames = const []}) {
@@ -54,17 +59,20 @@ Distributor validateDistributor(Json data, {Iterable<String> existingNames = con
   checkOptionalPhone(phone);
   final email = cleanText(data['email'], 'Email', 120);
   checkOptionalEmail(email);
+  final expiry = cleanText(data['drugLicenseExpiry'], 'Drug licence valid up to', 10);
   return Distributor(name: name, phone: phone, email: email, gstin: gstin,
       drugLicense: cleanText(data['drugLicense'], 'Drug licence', 40),
+      drugLicenseExpiry: expiry.isEmpty ? '' : validateDate(expiry, 'Drug licence valid up to'),
       address: cleanText(data['address'], 'Address', 200), state: cleanText(data['state'], 'State', 60),
       openingBalance: moneyInput(data['openingBalance'], 'Opening balance', allowNegative: true));
 }
 
 class Doctor {
-  const Doctor({this.id = '', required this.name, this.phone = '', this.registration = '', this.specialty = ''});
+  const Doctor({this.id = '', required this.name, this.phone = '', this.registration = '', this.specialty = '',
+      this.address = ''});
 
   factory Doctor.fromJson(Json j) => Doctor(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
-      registration: j.str('registration'), specialty: j.str('specialty'));
+      registration: j.str('registration'), specialty: j.str('specialty'), address: j.str('address'));
 
   final String id;
   final String name;
@@ -72,8 +80,11 @@ class Doctor {
   final String registration;
   final String specialty;
 
+  /// The clinic's address: the Schedule H1 and X registers record it.
+  final String address;
+
   Json toJson() => {if (id.isNotEmpty) 'id': id, 'name': name, 'phone': phone, 'registration': registration,
-      'specialty': specialty};
+      'specialty': specialty, 'address': address};
 }
 
 Doctor validateDoctor(Json data) {
@@ -82,7 +93,7 @@ Doctor validateDoctor(Json data) {
   final phone = cleanText(data['phone'], 'Phone', 20);
   checkOptionalPhone(phone);
   return Doctor(name: name, phone: phone, registration: cleanText(data['registration'], 'Registration no.', 40),
-      specialty: cleanText(data['specialty'], 'Specialty', 60));
+      specialty: cleanText(data['specialty'], 'Specialty', 60), address: cleanText(data['address'], 'Address', 200));
 }
 
 /// A payment received or made: (amount in paise, mode, note).

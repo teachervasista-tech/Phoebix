@@ -4,7 +4,7 @@ library;
 
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
-const schemaVersion = 5;
+const schemaVersion = 6;
 
 /// Every table, index and trigger, created when missing each time a database opens (before [migrations] run).
 final schema = '$_tables${syncSchema()}';
@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS products (
   manufacturer TEXT NOT NULL DEFAULT '', composition TEXT NOT NULL DEFAULT '',
   min_stock INTEGER NOT NULL DEFAULT 0, max_stock INTEGER NOT NULL DEFAULT 0,
   max_discount INTEGER NOT NULL DEFAULT 10000,
-  central_id TEXT NOT NULL DEFAULT '', local_price INTEGER NOT NULL DEFAULT 0
+  central_id TEXT NOT NULL DEFAULT '', local_price INTEGER NOT NULL DEFAULT 0,
+  schedule TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS batches (
   id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -67,12 +68,14 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 CREATE TABLE IF NOT EXISTS doctors (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '',
-  registration TEXT NOT NULL DEFAULT '', specialty TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+  registration TEXT NOT NULL DEFAULT '', specialty TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+  address TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS distributors (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '',
   gstin TEXT NOT NULL DEFAULT '', drug_license TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '',
-  state TEXT NOT NULL DEFAULT '', opening_balance INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL
+  state TEXT NOT NULL DEFAULT '', opening_balance INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+  drug_license_expiry TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS purchases (
   id TEXT PRIMARY KEY, seq INTEGER NOT NULL, distributor_id TEXT NOT NULL REFERENCES distributors(id),
@@ -138,6 +141,11 @@ const migrations = <int, String>{
   // 4 -> 5: a product linked to the head office's central list, and whether this branch keeps its own price.
   4: "ALTER TABLE products ADD COLUMN central_id TEXT NOT NULL DEFAULT '';"
       'ALTER TABLE products ADD COLUMN local_price INTEGER NOT NULL DEFAULT 0;',
+  // 5 -> 6: the Drugs Rules: a medicine's schedule, the prescriber's address for the H1 and X registers, and when
+  // a distributor's drug licence lapses.
+  5: "ALTER TABLE products ADD COLUMN schedule TEXT NOT NULL DEFAULT '';"
+      "ALTER TABLE doctors ADD COLUMN address TEXT NOT NULL DEFAULT '';"
+      "ALTER TABLE distributors ADD COLUMN drug_license_expiry TEXT NOT NULL DEFAULT '';",
 };
 
 // ---- head office ---------------------------------------------------------------------------------------------

@@ -21,7 +21,11 @@ class SettingsService {
   final Database db;
   final Session session;
 
-  Rec store() => db.read((r) => r.settings.get('store', defaultStore));
+  /// The store profile; one saved before licences were kept by form shows its number as a Form 20.
+  Rec store() => db.read((r) {
+        final stored = r.settings.get('store', defaultStore);
+        return {...stored, ...StoreProfile.fromJson(stored).toJson()};
+      });
   Rec bank() => db.read((r) => r.settings.get('bank', defaultBank));
   Rec loyaltyRules() => db.read((r) => r.settings.get('rules', defaultRules));
 

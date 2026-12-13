@@ -217,6 +217,7 @@ void main() {
       ..execute('DROP TABLE sync_outbox')
       ..execute('DROP TABLE sync_state')
       ..execute('ALTER TABLE products DROP COLUMN central_id; ALTER TABLE products DROP COLUMN local_price;')
+      ..execute(dropVersion6)
       ..execute('PRAGMA user_version = 2')
       ..close();
 

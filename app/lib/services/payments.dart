@@ -86,7 +86,11 @@ class PaymentService {
     // stored request stays small.
     final attachment = readAttachment(request['prescription']);
     final checked = {...request, 'date': billDate(session, request)}..remove('prescription');
-    final draft = db.read((r) => buildDraft(r, checked));
+    final draft = db.read((r) {
+      final draft = buildDraft(r, checked);
+      checkSchedules(r, draft, hasPrescription: attachment != null, on: checked['date'] as String?);
+      return draft;
+    });
     final orderId = 'PHX${randomHex(24).toUpperCase()}';
     final amount = draft.totals.total;
     if (amount < 100) throw const ServiceError('Online payments must be at least ₹1.');

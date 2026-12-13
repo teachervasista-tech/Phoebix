@@ -438,12 +438,12 @@ class ProductRepo {
 
   void add(Rec p) => _db.execute(
       'INSERT INTO products (id,name,brand,category,hsn,reorder,price,mrp,gst,emoji,tone,units_per_pack,allow_loose,'
-      'barcode,manufacturer,composition,min_stock,max_stock,max_discount,central_id) '
-      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'barcode,manufacturer,composition,min_stock,max_stock,max_discount,central_id,schedule) '
+      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [p['id'], p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['reorder'] ?? 0, p['price'],
           p['mrp'], p['gst'] ?? 0, p['emoji'] ?? '', p['tone'] ?? '', p['unitsPerPack'] ?? 1,
           _bool(p['allowLoose']) ? 1 : 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '',
-          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000, p['centralId'] ?? '']);
+          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000, p['centralId'] ?? '', p['schedule'] ?? '']);
 
   void setLimits(String id, int reorder, int minStock, int maxStock, int maxDiscount) => _db.execute(
       'UPDATE products SET reorder=?, min_stock=?, max_stock=?, max_discount=? WHERE id=?',
@@ -503,9 +503,10 @@ class ProductRepo {
   /// Edit the descriptive and price fields (pack size changes go through [setPack]).
   void updateDetails(String id, Rec p) => _db.execute(
       'UPDATE products SET name=?, brand=?, category=?, hsn=?, reorder=?, price=?, mrp=?, gst=?, barcode=?,'
-      ' manufacturer=?, composition=? WHERE id=?',
+      ' manufacturer=?, composition=?, schedule=? WHERE id=?',
       [p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['reorder'] ?? 0, p['price'],
-          p['mrp'], p['gst'] ?? 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '', id]);
+          p['mrp'], p['gst'] ?? 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '',
+          p['schedule'] ?? '', id]);
 
   void setPrices(String id, int price, int mrp) =>
       _db.execute('UPDATE products SET price=?, mrp=? WHERE id=?', [price, mrp, id]);
@@ -696,8 +697,8 @@ class DoctorRepo {
 
   String add(Rec d, String createdAt) {
     final id = _nextTextId(_db, 'doctors', 'd');
-    _db.execute('INSERT INTO doctors (id,name,phone,registration,specialty,created_at) VALUES (?,?,?,?,?,?)',
-        [id, d['name'], d['phone'] ?? '', d['registration'] ?? '', d['specialty'] ?? '', createdAt]);
+    _db.execute('INSERT INTO doctors (id,name,phone,registration,specialty,address,created_at) VALUES (?,?,?,?,?,?,?)',
+        [id, d['name'], d['phone'] ?? '', d['registration'] ?? '', d['specialty'] ?? '', d['address'] ?? '', createdAt]);
     return id;
   }
 }
@@ -714,10 +715,10 @@ class DistributorRepo {
   String add(Rec d, String createdAt) {
     final id = _nextTextId(_db, 'distributors', 's');
     _db.execute(
-        'INSERT INTO distributors (id,name,phone,email,gstin,drug_license,address,state,opening_balance,created_at)'
-        ' VALUES (?,?,?,?,?,?,?,?,?,?)',
+        'INSERT INTO distributors (id,name,phone,email,gstin,drug_license,drug_license_expiry,address,state,'
+        'opening_balance,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
         [id, d['name'], d['phone'] ?? '', d['email'] ?? '', d['gstin'] ?? '', d['drugLicense'] ?? '',
-            d['address'] ?? '', d['state'] ?? '', d['openingBalance'] ?? 0, createdAt]);
+            d['drugLicenseExpiry'] ?? '', d['address'] ?? '', d['state'] ?? '', d['openingBalance'] ?? 0, createdAt]);
     return id;
   }
 }
