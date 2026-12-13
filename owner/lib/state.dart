@@ -18,6 +18,7 @@ abstract final class Keys {
   static const server = 'server';
   static const token = 'token';
   static const user = 'user';
+  static const language = 'language';
 }
 
 /// The head office this page was served from, when the web build runs at /owner/ on the server.
@@ -54,6 +55,14 @@ class OwnerState extends ChangeNotifier {
   bool get mustChange => user?.flag('mustChange') ?? false;
 
   String get orgName => user?.obj('org').str('name') ?? '';
+
+  /// The screens' language on this device: 'en' or 'te'.
+  String get language => prefs.getString(Keys.language) == 'te' ? 'te' : 'en';
+
+  Future<void> setLanguage(String next) async {
+    await prefs.setString(Keys.language, next);
+    notifyListeners();
+  }
 
   /// An owner, not a manager: only owners change the central product list.
   bool get isOwner => user?.str('role') == 'owner';

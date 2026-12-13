@@ -13,6 +13,7 @@ import '../api/api.dart';
 import '../api/protocol.dart';
 import '../api/remote.dart';
 import '../platform/link_store.dart';
+import '../platform/prefs.dart';
 import 'app.dart';
 import 'scan.dart';
 import 'package:phoebix_ui_kit/theme.dart';
@@ -38,6 +39,7 @@ class _PhoneRootState extends State<PhoneRoot> {
   RemoteApi? _api;
   String? _reason;
   var _loading = true;
+  var _language = 'en';
 
   @override
   void initState() {
@@ -47,9 +49,11 @@ class _PhoneRootState extends State<PhoneRoot> {
 
   Future<void> _start() async {
     final link = await widget.load();
+    final language = await loadLanguage();
     if (mounted) {
       setState(() {
         _loading = false;
+        _language = language;
         if (link != null) _use(link);
       });
     }
@@ -94,7 +98,11 @@ class _PhoneRootState extends State<PhoneRoot> {
         home: PairPage(onPaired: _paired, reason: _reason),
       );
     }
-    return PhoebixApp(key: ValueKey(_link!.token), api: api, onDisconnect: _disconnect, compact: true);
+    return PhoebixApp(key: ValueKey(_link!.token), api: api, onDisconnect: _disconnect, compact: true,
+        language: _language, saveLanguage: (language) {
+          _language = language;
+          return saveLanguage(language);
+        });
   }
 }
 

@@ -37,6 +37,9 @@ bool isCompact(BuildContext context) => Theme.of(context).visualDensity.vertical
 Widget gap(BuildContext context, [double height = 10]) =>
     SizedBox(height: isCompact(context) ? (height / 2).roundToDouble() : height);
 
+/// Fonts for letters Segoe UI lacks: Telugu, bundled so it looks the same on Windows and Android.
+const fontFallback = ['packages/phoebix_ui_kit/NotoSansTelugu'];
+
 /// [compact] is the phone and tablet look: shorter fields, buttons, rows and top bar and smaller text, so that
 /// more of a bill or a list fits on a small screen. The PC keeps the roomier look.
 ThemeData phoebixTheme({bool compact = false}) {
@@ -46,11 +49,12 @@ ThemeData phoebixTheme({bool compact = false}) {
   final buttonPadding = compact
       ? const EdgeInsets.symmetric(horizontal: 14, vertical: 10)
       : const EdgeInsets.symmetric(horizontal: 18, vertical: 16);
-  final base = ThemeData(colorScheme: scheme, fontFamily: 'Segoe UI');
+  final base = ThemeData(colorScheme: scheme, fontFamily: 'Segoe UI', fontFamilyFallback: fontFallback);
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: Palette.background,
     fontFamily: 'Segoe UI',
+    fontFamilyFallback: fontFallback,
     // Compact only sideways: a vertical density below 0 also shrinks every tap target under 48 dp, the
     // accessibility minimum (buttons, chips and checkboxes keep their padded 48 x 48 dp target).
     visualDensity: compact ? const VisualDensity(horizontal: -2, vertical: 0) : VisualDensity.standard,
@@ -61,7 +65,7 @@ ThemeData phoebixTheme({bool compact = false}) {
             titleMedium: base.textTheme.titleMedium?.copyWith(fontSize: 14))
         : null,
     appBarTheme: compact
-        ? const AppBarTheme(toolbarHeight: 48, titleTextStyle: TextStyle(fontFamily: 'Segoe UI', fontSize: 18,
+        ? const AppBarTheme(toolbarHeight: 48, titleTextStyle: TextStyle(fontFamily: 'Segoe UI', fontFamilyFallback: fontFallback, fontSize: 18,
             fontWeight: FontWeight.w600, color: Palette.ink))
         : null,
     // List rows: dense text (13 / 12), less side padding, and at least 48 dp tall so each row is easy to tap.

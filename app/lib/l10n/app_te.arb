@@ -1,0 +1,12 @@
+{
+  "@@locale": "te",
+  "languageName": "తెలుగు",
+  "switchLanguage": "English",
+  "signOut": "సైన్ అవుట్",
+  "startShift": "షిఫ్ట్ ప్రారంభించండి",
+  "endShift": "షిఫ్ట్ ముగించండి",
+  "noShiftOpen": "షిఫ్ట్ తెరవలేదు",
+  "shiftOpenSince": "{time} నుండి షిఫ్ట్ తెరిచి ఉంది\nప్రారంభ నగదు {cash}",
+  "disconnectFromPc": "PC నుండి డిస్‌కనెక్ట్ చేయండి",
+  "savingBackupBeforeClosing": "మూసే ముందు బ్యాకప్ సేవ్ అవుతోంది…"
+}

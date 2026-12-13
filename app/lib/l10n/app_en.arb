@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "languageName": "English",
+  "@languageName": {"description": "This language's own name, shown in the language switch."},
+  "switchLanguage": "తెలుగు",
+  "@switchLanguage": {"description": "The button that switches to the other language, in that language."},
+  "signOut": "Sign out",
+  "startShift": "Start shift",
+  "endShift": "End shift",
+  "noShiftOpen": "No shift open",
+  "shiftOpenSince": "Shift open since {time}\nopening cash {cash}",
+  "@shiftOpenSince": {"placeholders": {"time": {"type": "String"}, "cash": {"type": "String"}}},
+  "disconnectFromPc": "Disconnect from PC",
+  "savingBackupBeforeClosing": "Saving a backup before closing…"
+}

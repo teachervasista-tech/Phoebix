@@ -1,0 +1,7 @@
+# The screens' words: English (the template) and Telugu. `flutter pub get` or `flutter gen-l10n` builds
+# lib/l10n/app_localizations*.dart from them. test/l10n_test.dart fails if a Telugu word is missing.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: L
+nullable-getter: false

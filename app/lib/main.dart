@@ -9,6 +9,7 @@ import 'api/api.dart';
 import 'package:phoebix_core/json.dart';
 import 'hub/server.dart';
 import 'platform/paths.dart';
+import 'platform/prefs.dart';
 import 'ui/app.dart';
 import 'ui/phone.dart';
 
@@ -55,7 +56,8 @@ Future<void> main() async {
   } on ApiError {
     registration = null; // the activation screen still works; registering is not required to activate
   }
-  runApp(PhoebixApp(api: api, licence: licence, registration: registration));
+  runApp(PhoebixApp(api: api, licence: licence, registration: registration, language: await loadLanguage(),
+      saveLanguage: saveLanguage));
 }
 
 /// Shown instead of the app when the database cannot be opened (a locked or damaged file, a full disk).

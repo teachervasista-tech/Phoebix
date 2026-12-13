@@ -14,7 +14,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   http: ^1.6.0
+  intl: any
   phoebix_core:
     path: ../packages/phoebix_core
   phoebix_sync_protocol:
@@ -34,3 +37,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # The screens' words in English and Telugu: lib/l10n/*.arb, built by gen-l10n (l10n.yaml).
+  generate: true

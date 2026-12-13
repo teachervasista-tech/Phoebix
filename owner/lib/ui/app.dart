@@ -5,11 +5,13 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../api.dart';
+import '../l10n/app_localizations.dart';
 import '../state.dart';
 import 'alerts.dart';
 import 'dashboard.dart';
@@ -30,11 +32,17 @@ class OwnerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OwnerScope(
         state: state,
-        child: MaterialApp(
-          title: 'Phoebix Owner',
-          debugShowCheckedModeBanner: false,
-          theme: phoebixTheme(compact: compact),
-          home: const _Gate(),
+        child: ListenableBuilder(
+          listenable: state,
+          builder: (context, _) => MaterialApp(
+            title: 'Phoebix Owner',
+            debugShowCheckedModeBanner: false,
+            theme: phoebixTheme(compact: compact),
+            locale: Locale(state.language),
+            supportedLocales: L.supportedLocales,
+            localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],
+            home: const _Gate(),
+          ),
         ),
       );
 }
@@ -294,6 +302,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final state = OwnerScope.of(context);
     final user = state.user ?? const <String, Object?>{};
+    final words = L.of(context);
     final account = PopupMenuButton<String>(
       tooltip: 'Account',
       icon: const Icon(Icons.account_circle_outlined),
@@ -302,12 +311,15 @@ class _ShellState extends State<Shell> {
           await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PasswordPage()));
         } else if (choice == 'signout') {
           await state.signOut();
+        } else if (choice == 'language') {
+          await state.setLanguage(state.language == 'te' ? 'en' : 'te');
         }
       },
       itemBuilder: (_) => [
         PopupMenuItem(enabled: false, child: Text('${user.str('name')} (${user.str('role')})')),
-        const PopupMenuItem(value: 'password', child: Text('Change password')),
-        const PopupMenuItem(value: 'signout', child: Text('Sign out')),
+        PopupMenuItem(value: 'password', child: Text(words.changePassword)),
+        PopupMenuItem(value: 'language', child: Text(words.switchLanguage)),
+        PopupMenuItem(value: 'signout', child: Text(words.signOut)),
       ],
     );
     final wide = isWide(context);

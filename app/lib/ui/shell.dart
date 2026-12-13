@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:phoebix_core/money.dart';
+import '../l10n/app_localizations.dart';
 import 'dialogs.dart';
 import 'pages/customers.dart';
 import 'pages/dashboard.dart';
@@ -148,6 +149,7 @@ class _Menu extends StatelessWidget {
     final wide = isWide(context);
     final user = state.user ?? const {};
     final shift = state.shift;
+    final words = L.of(context);
     Widget item(IconData icon, String label, VoidCallback onTap, {bool selected = false, String? hint}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 1),
           child: ListTile(
@@ -200,14 +202,13 @@ class _Menu extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(
                   shift == null
-                      ? 'No shift open'
-                      : 'Shift open since ${shift['openedAt'].toString().substring(11, 16)}\n'
-                          'opening cash ${inr(shift['openingCash']! as int)}',
+                      ? words.noShiftOpen
+                      : words.shiftOpenSince(shift['openedAt'].toString().substring(11, 16), inr(shift['openingCash']! as int)),
                   style: TextStyles.small),
             ),
             OutlinedButton(
               onPressed: () => shift == null ? startShift(context) : endShift(context),
-              child: Text(shift == null ? 'Start shift' : 'End shift'),
+              child: Text(shift == null ? words.startShift : words.endShift),
             ),
             const SizedBox(height: 10),
             Padding(
@@ -216,7 +217,11 @@ class _Menu extends StatelessWidget {
                   style: TextStyles.small),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: state.signOut, child: const Text('Sign out')),
+            OutlinedButton(onPressed: state.signOut, child: Text(words.signOut)),
+            TextButton(
+              onPressed: () => state.setLanguage(state.language == 'te' ? 'en' : 'te'),
+              child: Text(words.switchLanguage),
+            ),
             // Only an administrator unpairs the device: staff could otherwise cut a counter phone off the PC.
             if (state.onDisconnect != null && state.isAdmin)
               TextButton(
@@ -228,7 +233,7 @@ class _Menu extends StatelessWidget {
                     state.onDisconnect!(null);
                   }
                 },
-                child: const Text('Disconnect from PC'),
+                child: Text(words.disconnectFromPc),
               ),
               ]),
             ),

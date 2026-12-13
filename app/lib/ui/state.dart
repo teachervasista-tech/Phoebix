@@ -26,7 +26,7 @@ typedef Disconnect = void Function(String? reason);
 const licenceRecheck = Duration(hours: 6);
 
 class AppState extends ChangeNotifier {
-  AppState(this.api, {this.onDisconnect, this.licence, this.registration});
+  AppState(this.api, {this.onDisconnect, this.licence, this.registration, this.language = 'en', this.saveLanguage});
 
   final PhoebixApi api;
 
@@ -79,6 +79,19 @@ class AppState extends ChangeNotifier {
     } on ApiError {
       // Tried again on the next start, or from the activation screen.
     }
+  }
+
+  /// The screens' language on this device: 'en' or 'te'.
+  String language;
+
+  /// Keeps this device's language for the next start (null in tests).
+  final Future<void> Function(String language)? saveLanguage;
+
+  Future<void> setLanguage(String next) async {
+    if (next == language) return;
+    language = next;
+    notifyListeners();
+    await saveLanguage?.call(next);
   }
 
   /// The window is closing (taking the closing backup).

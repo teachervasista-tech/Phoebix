@@ -18,3 +18,13 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  # Telugu, for the screens in Telugu and Telugu names typed in English screens (fontFamilyFallback in
+  # theme.dart). SIL Open Font License 1.1: fonts/NotoSansTelugu-OFL.txt.
+  fonts:
+    - family: NotoSansTelugu
+      fonts:
+        - asset: fonts/NotoSansTelugu-Regular.ttf
+        - asset: fonts/NotoSansTelugu-Bold.ttf
+          weight: 700

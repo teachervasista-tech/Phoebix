@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+  "languageName": "English",
+  "@languageName": {"description": "This language's own name."},
+  "switchLanguage": "తెలుగు",
+  "@switchLanguage": {"description": "The menu item that switches to the other language, in that language."},
+  "changePassword": "Change password",
+  "signOut": "Sign out"
+}
