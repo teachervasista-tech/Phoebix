@@ -64,7 +64,7 @@ class _BackupPanelState extends State<BackupPanel> {
     try {
       await _app.api.call('backup.saveSettings', {'data': _values});
     } on ApiError catch (error) {
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
       return false;
     }
     setState(() => _error = null);
@@ -343,7 +343,7 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
       // Connected or disconnected, or new transfers fetched: the menu's Transfers entry follows.
       await _app.reloadTransfers();
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
       _app.dataChanged();
@@ -464,7 +464,7 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
         'clientSecret': _secret.text,
       }});
     } on ApiError catch (error) {
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
       return;
     }
     setState(() => _error = null);

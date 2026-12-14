@@ -73,7 +73,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
       final record = await api.record('billing.returnItems', {'saleId': widget.saleId, 'items': items, 'refundMode': _mode});
       if (mounted) Navigator.pop(context, record);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

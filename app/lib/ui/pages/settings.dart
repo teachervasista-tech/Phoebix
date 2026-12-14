@@ -105,7 +105,9 @@ class _SettingsPageState extends State<SettingsPage> {
         'strictScheduleH': _strictScheduleH,
       }});
     } on ApiError catch (error) {
-      setState(() => licences ? _licenceError = error.message : _storeError = error.message);
+      if (!mounted) return;
+      final message = shownError(context, error.message);
+      setState(() => licences ? _licenceError = message : _storeError = message);
       return;
     }
     setState(() => _storeError = _licenceError = null);
@@ -118,7 +120,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await _app.api.call('settings.saveBank',
           {'data': {for (final e in _bank.entries) e.key: e.value.text, 'accountType': _accountType}});
     } on ApiError catch (error) {
-      setState(() => _bankError = error.message);
+      setState(() => _bankError = shownError(context, error.message));
       return;
     }
     setState(() => _bankError = null);
@@ -129,7 +131,7 @@ class _SettingsPageState extends State<SettingsPage> {
     try {
       await _app.api.call('devices.saveHubSettings', {'data': {'enabled': _hubEnabled, 'port': _port.text.trim()}});
     } on ApiError catch (error) {
-      setState(() => _hubError = error.message);
+      setState(() => _hubError = shownError(context, error.message));
       return;
     }
     if (!mounted) return;
@@ -397,7 +399,7 @@ class _PairingDialogState extends State<_PairingDialog> {
       });
       _poll = Timer.periodic(const Duration(seconds: 2), (_) => _check());
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     }
   }
 

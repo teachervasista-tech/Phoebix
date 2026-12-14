@@ -91,7 +91,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       }
       return null;
     } on RuleError catch (error) {
-      return error.message;
+      return shownError(context, error.message);
     }
   }
 
@@ -124,7 +124,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
         setState(() => _unsent = status);
       }
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -142,7 +142,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
         setState(() => _unsent = status);
       }
     } on ApiError catch (error) {
-      if (mounted) setState(() => _unsent = {...?_unsent, 'message': error.message});
+      if (mounted) setState(() => _unsent = {...?_unsent, 'message': shownError(context, error.message)});
     } finally {
       if (mounted) setState(() => _busy = false);
     }

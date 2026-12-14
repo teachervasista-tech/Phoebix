@@ -5,6 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/errors_te.dart';
 import 'state.dart' show PageInfo;
 
 export '../l10n/app_localizations.dart' show L;
@@ -23,6 +24,36 @@ extension Words on BuildContext {
         _ => throw ArgumentError.value(noun, 'noun', 'no words for counting it'),
       };
 }
+
+/// An error message from the services or rules (English, as they make it) in the chosen language. Each line is
+/// looked up in [teluguErrors], whole or with its changing parts; a line not there stays English.
+String shownError(BuildContext context, String message) =>
+    Localizations.localeOf(context).languageCode == 'te' ? message.split('\n').map(telugu).join('\n') : message;
+
+/// [line] in Telugu, from [teluguErrors]; the parts that change are put in Telugu too when they are messages.
+String telugu(String line) {
+  final whole = teluguErrors[line];
+  if (whole != null) return whole;
+  for (final (pattern, te) in _patterns) {
+    final m = pattern.firstMatch(line);
+    if (m == null) continue;
+    return te.replaceAllMapped(RegExp(r'\{(\d+)\}'), (h) {
+      final i = int.parse(h[1]!);
+      return i < m.groupCount ? telugu(m[i + 1]!) : h[0]!;
+    });
+  }
+  return line;
+}
+
+/// The messages with changing parts as patterns, the most fixed words first, so '{0}: GST must be a number.'
+/// is tried before '{0} must be a number.'.
+final _patterns = [
+  for (final e in teluguErrors.entries.where((e) => e.key.contains(_hole)).toList()
+    ..sort((a, b) => b.key.replaceAll(_hole, '').length.compareTo(a.key.replaceAll(_hole, '').length)))
+    (RegExp('^${e.key.split(_hole).map(RegExp.escape).join('(.+?)')}\$', dotAll: true), e.value),
+];
+
+final _hole = RegExp(r'\{\d+\}');
 
 /// A stored value (a category, a stock filter, a status, Yes/No) or a form label kept in English in a constant,
 /// in the chosen language. The value itself stays

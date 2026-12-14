@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phoebix/l10n/errors_te.dart';
 import 'package:phoebix/ui/app.dart';
 import 'package:phoebix/ui/state.dart' show pages;
 import 'package:phoebix/ui/words.dart';
@@ -29,6 +30,47 @@ void main() {
       Set<String> holes(Object? text) => {for (final m in _placeholder.allMatches('$text')) m.group(1)!};
       expect(holes(te[key]), holes(en[key]), reason: key);
     }
+  });
+
+  test('every error message in Telugu is still made, word for word, by the services or rules', () {
+    final sources = [
+      for (final dir in ['lib/services', 'lib/api', 'lib/data', '../packages/phoebix_core/lib'])
+        for (final file in Directory(dir).listSync(recursive: true).whereType<File>())
+          if (file.path.endsWith('.dart')) file.readAsStringSync(),
+    ].join('\n')
+        // 'a ' 'b' across lines is one string; \' is a quote and \\ a backslash
+        .replaceAll(RegExp(r"""['"]\s*\n\s*['"]"""), '').replaceAll(r"\'", "'").replaceAll(r'\\', r'\');
+    final hole = RegExp(r'\{\d+\}');
+    for (final MapEntry(key: en, value: te) in teluguErrors.entries) {
+      for (final piece in en.split(hole).where((p) => p.trim().length > 3)) {
+        expect(sources.contains(piece), isTrue, reason: 'no longer in the sources: "$piece" of "$en"');
+      }
+      final enHoles = {for (final m in hole.allMatches(en)) m[0]};
+      expect({for (final m in hole.allMatches(te)) m[0]}.difference(enHoles), isEmpty, reason: te);
+    }
+  });
+
+  test('an error message is found in Telugu with its changing parts', () {
+    expect(telugu('Product not found.'), 'ప్రోడక్ట్ కనబడలేదు.');
+    expect(telugu('Only 2 of Dolo 650 batch B12 in stock.'), 'Dolo 650 బ్యాచ్ B12 స్టాక్‌లో 2 మాత్రమే ఉంది.');
+    expect(telugu('Dolo 650: GST must be a number.'), 'Dolo 650: GST సంఖ్య అయి ఉండాలి.');
+    expect(telugu('Something went wrong: Product not found.'), 'ఏదో తప్పు జరిగింది: ప్రోడక్ట్ కనబడలేదు.');
+    expect(telugu('A message nobody wrote.'), 'A message nobody wrote.');
+  });
+
+  testWidgets('errors show in Telugu, line by line, only when the screens are in Telugu', (tester) async {
+    late BuildContext te, en;
+    Widget app(Locale locale, void Function(BuildContext) keep) => MaterialApp(locale: locale,
+        supportedLocales: L.supportedLocales, localizationsDelegates: L.localizationsDelegates,
+        home: Builder(builder: (context) {
+          keep(context);
+          return const SizedBox();
+        }));
+    await tester.pumpWidget(app(const Locale('te'), (c) => te = c));
+    const message = 'Choose the distributor.\nPurchase not found.';
+    expect(shownError(te, message), 'డిస్ట్రిబ్యూటర్‌ను ఎంచుకోండి.\nకొనుగోలు కనబడలేదు.');
+    await tester.pumpWidget(app(const Locale('en'), (c) => en = c));
+    expect(shownError(en, message), message);
   });
 
   testWidgets('the shell switches to Telugu and back, and keeps the choice', (tester) async {

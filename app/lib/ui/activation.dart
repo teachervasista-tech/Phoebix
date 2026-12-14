@@ -43,7 +43,7 @@ class _ActivationPageState extends State<ActivationPage> {
       if (!status.flag('ok')) setState(() => _error = status.str('message'));
       app.licenceChanged(status);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -99,7 +99,7 @@ class _ActivationPageState extends State<ActivationPage> {
                   const SizedBox(height: 4),
                   Text(context.l.activateThisComputer, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
-                  Text(licence.str('message', context.l.enterYourLicenceKeyToActivate),
+                  Text(shownError(context, licence.str('message', context.l.enterYourLicenceKeyToActivate)),
                       key: const Key('licence-message')),
                   if (registered != null) ...[const SizedBox(height: 12), registered],
                   const SizedBox(height: 20),

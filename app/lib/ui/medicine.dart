@@ -59,7 +59,7 @@ class _InfoDialogState extends State<_InfoDialog> {
       await state.api.call('inventory.setLimits', {'productId': p.str('id'), 'reorder': _limits['reorder']!.text,
           'minStock': _limits['min']!.text, 'maxStock': _limits['max']!.text, 'maxDiscount': _limits['disc']!.text});
     } on ApiError catch (error) {
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
       return;
     }
     state.dataChanged();
@@ -201,7 +201,7 @@ Future<void> showSubstitutes(BuildContext context, String productId, {AddToBill?
     found = await api.records('inventory.substitutes', {'productId': productId});
     product = (await api.record('inventory.medicineInfo', {'productId': productId})).obj('product');
   } on ApiError catch (error) {
-    if (context.mounted) toast(context, error.message);
+    if (context.mounted) toast(context, shownError(context, error.message));
     return;
   }
   if (!context.mounted) return;

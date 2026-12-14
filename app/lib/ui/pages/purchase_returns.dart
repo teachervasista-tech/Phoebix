@@ -130,7 +130,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
       toast(context, context.l.savedCreditNoteFromUseIt(record.str('id'), inr(record.money('total')),
           record.str('distributorName')));
     } on ApiError catch (error) {
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
     }
   }
 

@@ -167,7 +167,7 @@ class _PairPageState extends State<PairPage> {
       final link = await RemoteApi.pair(_text.text, _name.text.trim());
       await widget.onPaired(link);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -187,7 +187,8 @@ class _PairPageState extends State<PairPage> {
                   Text(context.l.connectToYourShopPc, style: TextStyles.h2),
                   const SizedBox(height: 12),
                   if (widget.reason != null)
-                    Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorNote(widget.reason!)),
+                    Padding(padding: const EdgeInsets.only(bottom: 12),
+                        child: ErrorNote(shownError(context, widget.reason!))),
                   Text(context.l.n1ConnectThisDeviceToThe, style: TextStyles.muted),
                   const SizedBox(height: 18),
                   TextField(controller: _name, decoration: InputDecoration(labelText: context.l.nameForThisDevice,

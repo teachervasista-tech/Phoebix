@@ -748,10 +748,10 @@ class _PosPageState extends State<PosPage> {
     } on ApiError catch (error) {
       if (!mounted || _pendingOrder != order) return;
       if (quiet) {
-        setState(() => _pendingText = context.l.willKeepRetrying(error.message));
+        setState(() => _pendingText = context.l.willKeepRetrying(shownError(context, error.message)));
         _schedulePoll();
       } else {
-        await showMessage(context, 'Phoebix', error.message);
+        await showMessage(context, 'Phoebix', shownError(context, error.message));
       }
       return;
     }

@@ -71,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
     } on ApiError catch (error) {
       if (!mounted) return;
       if (AppScope.of(context, listen: false).unpaired(error)) return;
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
       _password.clear();
       _passwordFocus.requestFocus();
     } finally {
@@ -150,7 +150,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     try {
       await AppScope.of(context, listen: false).changePassword(_current.text, _next.text);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

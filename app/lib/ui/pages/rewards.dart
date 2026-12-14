@@ -63,7 +63,7 @@ class _RewardsPageState extends State<RewardsPage> {
     try {
       await _app.api.call('loyalty.saveRules', {'data': {for (final e in _fields.entries) e.key: e.value.text.trim()}});
     } on ApiError catch (error) {
-      setState(() => _rulesError = error.message);
+      setState(() => _rulesError = shownError(context, error.message));
       return;
     }
     if (!mounted) return;

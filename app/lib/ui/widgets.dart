@@ -29,7 +29,7 @@ Future<T?> guard<T>(BuildContext context, Future<T> Function() action) async {
       await state.signOut();
       return null;
     }
-    await showMessage(context, 'Phoebix', error.message);
+    await showMessage(context, 'Phoebix', shownError(context, error.message));
     return null;
   }
 }
@@ -116,7 +116,7 @@ class _FormDialogState extends State<_FormDialog> {
       if (!mounted) return;
       final field = fieldNamedIn(error.message, widget.fields);
       setState(() {
-        _error = error.message;
+        _error = shownError(context, error.message);
         _errorField = field;
       });
       if (field != null) _focus[field]!.requestFocus();

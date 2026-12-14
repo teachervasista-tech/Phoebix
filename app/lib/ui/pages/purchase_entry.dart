@@ -264,7 +264,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
         });
       }
     } on ApiError catch (error) {
-      if (mounted && ask == _asked) setState(() => _totalsError = error.message);
+      if (mounted && ask == _asked) setState(() => _totalsError = shownError(context, error.message));
     }
   }
 
@@ -408,7 +408,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
           ]);
         }),
         const SizedBox(height: 6),
-        Text(_lineError ?? context.l.rateIsPerPackBeforeGst,
+        Text(shownError(context, _lineError ?? context.l.rateIsPerPackBeforeGst),
             style: _lineError == null ? TextStyles.small : TextStyles.error),
       ]),
     );
@@ -527,7 +527,7 @@ class _MappingDialogState extends State<_MappingDialog> {
       final lines = await api.records('purchases.importLines', {'table': widget.table, 'mapping': mapping});
       if (mounted) Navigator.pop(context, lines);
     } on ApiError catch (error) {
-      setState(() => _error = error.message);
+      setState(() => _error = shownError(context, error.message));
     }
   }
 
