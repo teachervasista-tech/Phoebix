@@ -110,7 +110,7 @@ class _PurchasesPageState extends State<PurchasesPage> with SingleTickerProvider
     final added = created;
     if (added == null || !mounted) return null;
     _app.dataChanged();
-    toast(context, context.l.added2(added.str('name')));
+    toast(context, context.l.productAdded(added.str('name')));
     return added;
   }
 
@@ -160,7 +160,7 @@ class _PurchaseListState extends State<_PurchaseList> {
   String? _selected;
 
   List<Col> get columns => [
-    Col(context.l.date, 100), Col(context.l.bill3, 80), Col(context.l.invoiceNo, 120), Col(context.l.distributor),
+    Col(context.l.date, 100), Col(context.l.bill, 80), Col(context.l.invoiceNo, 120), Col(context.l.distributor),
         Col.right(context.l.items, 60),
     Col(context.l.payment, 80), Col(context.l.status, 90), Col.right(context.l.gst, 90), Col.right(context.l.total,
         110), Col(context.l.enteredBy, 100),
@@ -192,7 +192,7 @@ class _PurchaseListState extends State<_PurchaseList> {
     final done = await guard(context, () => app.api.call('purchases.cancel', {'purchaseId': id}));
     if (done == null || !mounted) return;
     app.dataChanged();
-    toast(context, context.l.cancelled2(id));
+    toast(context, context.l.purchaseCancelled(id));
   }
 
   @override
@@ -213,7 +213,7 @@ class _PurchaseListState extends State<_PurchaseList> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
             gap(context, 8),
-            Text(context.l.gst3(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
+            Text(context.l.purchasesSummary(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
                 inr(data.money('tax'))),
                 style: TextStyles.muted),
             gap(context, 8),
@@ -264,12 +264,12 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(context.l.invoice2(p.str('distributorName'), p.str('invoiceNo'))),
+      title: Text(context.l.distributorInvoice(p.str('distributorName'), p.str('invoiceNo'))),
       scrollable: true,
       content: SizedBox(
         width: 760,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(context.l.enteredBy2(p.str('id'), p.str('date'), p.str('payment'), p.str('status'), p.str('createdBy')),
+          Text(context.l.purchaseDetails(p.str('id'), p.str('date'), p.str('payment'), p.str('status'), p.str('createdBy')),
               style: TextStyles.muted),
           gap(context, 10),
           SimpleTable(
@@ -286,7 +286,7 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
                   inr(l.money('amount'))]),
             ],
             compact: (row) => ListTile(dense: true, title: Text(row.cells[0]),
-                subtitle: Text(context.l.batchExp4(row.cells[1], row.cells[2], row.cells[3], row.cells[4])),
+                subtitle: Text(context.l.purchaseLineTile(row.cells[1], row.cells[2], row.cells[3], row.cells[4])),
                 trailing: Text(row.cells[8])),
           ),
           gap(context, 10),
@@ -294,7 +294,7 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
               pct(t.bp('cashDiscountPct')), inr(t.money('cashDiscount')), inr(t.money('taxable')), inr(t.money('tax')),
               inr(t.money('extraDiscount')), inr(t.money('creditNote'))), textAlign: TextAlign.right,
               style: TextStyles.muted),
-          Align(alignment: Alignment.centerRight, child: Text(context.l.total2(inr(t.money('total'))),
+          Align(alignment: Alignment.centerRight, child: Text(context.l.totalAmount(inr(t.money('total'))),
               style: TextStyles.h2)),
         ]),
       ),
@@ -338,8 +338,8 @@ class _DistributorsState extends State<_Distributors> {
     final d = s.obj('distributor');
     final balance = s.money('balance');
     final done = await showForm(context,
-        title: context.l.pay(d.str('name')),
-        note: context.l.outstanding2(inr(balance)),
+        title: context.l.payName(d.str('name')),
+        note: context.l.outstandingAmount(inr(balance)),
         fields: [
           FieldSpec('amount', context.l.amountPaidRequired, initial: typedRupees(balance > 0 ? balance : 0)),
           FieldSpec('mode', context.l.paidBy, kind: FieldKind.choice, options: trade.ledgerModes,

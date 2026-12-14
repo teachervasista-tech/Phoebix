@@ -516,7 +516,7 @@ class _DoctorsState extends State<_Doctors> {
                       d.str('registration').isEmpty ? '—' : d.str('registration'), '${d.integer('bills')}',
                       inr0(d.money('value'))]),
                 ],
-                compact: (row) => ListTile(title: Text(context.l.dr2(row.cells[0])),
+                compact: (row) => ListTile(title: Text(context.l.doctorTile(row.cells[0])),
                     subtitle: Text('${row.cells[1]} · ${context.count(int.tryParse(row.cells[4]) ?? 0, 'bill')}'), trailing: Text(row.cells[5])),
               ),
             ),

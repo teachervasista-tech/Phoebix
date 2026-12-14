@@ -95,7 +95,7 @@ class _TransfersPageState extends State<TransfersPage> {
                   onSelect: (id) => _open(shown.firstWhere((t) => t.str('id') == id), reload),
                   compact: (row) => ListTile(
                     title: Text('${row.cells[0]} · ${row.cells[1]}'),
-                    subtitle: Text(context.l.items2(row.cells[2], row.cells[4].isEmpty ? '' : ' · ${row.cells[4]}')),
+                    subtitle: Text(context.l.transferTile(row.cells[2], row.cells[4].isEmpty ? '' : ' · ${row.cells[4]}')),
                     trailing: Text(row.cells[3], style: row.warn ? const TextStyle(color: Palette.coral) : null),
                     onTap: () => _open(shown.firstWhere((t) => t.str('id') == row.id), reload),
                   ),
@@ -178,12 +178,12 @@ class _TransferDialogState extends State<_TransferDialog> {
     final sent = _lines[i].integer('units');
     final units = got.integer('units');
     final text = rules.formatStock(units, _lines[i].integer('unitsPerPack', 1));
-    return units == sent ? 'received' : context.l.received2(text);
+    return units == sent ? 'received' : context.l.receivedQty(text);
   }
 
   @override
   Widget build(BuildContext context) {
-    final who = _out ? context.l.to2(_t.str('toName')) : context.l.from2(_t.str('fromName'));
+    final who = _out ? context.l.toBranch(_t.str('toName')) : context.l.fromBranch(_t.str('fromName'));
     final action = _out ? context.l.dispatch : context.l.receive;
     return AlertDialog(
       title: Text('${_t.str('id')} · ${transferStatus(context, _t)}'),
@@ -208,7 +208,7 @@ class _TransferDialogState extends State<_TransferDialog> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(line.str('name')),
                     Text([
-                      if (line.str('batch').isNotEmpty) context.l.batchExp3(line.str('batch'), line.str('expiry')),
+                      if (line.str('batch').isNotEmpty) context.l.batchExpLower(line.str('batch'), line.str('expiry')),
                       '${_out && _acting ? 'asked' : 'sent'} ${rules.formatStock(line.integer('units'), line.integer('unitsPerPack', 1))}',
                       if (!_acting && _received(i).isNotEmpty) _received(i),
                     ].join(' · '), style: TextStyles.small),

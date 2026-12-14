@@ -1053,23 +1053,23 @@ abstract class L {
   /// **'At most {maxTabs} bills can be open; finish one first.'**
   String atMostBillsCanBeOpen(Object maxTabs);
 
-  /// No description provided for @finishOrDismissThePhonepePayment.
+  /// No description provided for @finishPaymentBeforeNewBill.
   ///
   /// In en, this message translates to:
   /// **'Finish or dismiss the PhonePe payment before opening another bill.'**
-  String get finishOrDismissThePhonepePayment;
+  String get finishPaymentBeforeNewBill;
 
-  /// No description provided for @finishOrDismissThePhonepePayment2.
+  /// No description provided for @finishPaymentBeforeSwitching.
   ///
   /// In en, this message translates to:
   /// **'Finish or dismiss the PhonePe payment before switching bills.'**
-  String get finishOrDismissThePhonepePayment2;
+  String get finishPaymentBeforeSwitching;
 
-  /// No description provided for @finishOrDismissThePhonepePayment3.
+  /// No description provided for @finishPaymentFirst.
   ///
   /// In en, this message translates to:
   /// **'Finish or dismiss the PhonePe payment first.'**
-  String get finishOrDismissThePhonepePayment3;
+  String get finishPaymentFirst;
 
   /// No description provided for @closeBill.
   ///
@@ -1263,17 +1263,17 @@ abstract class L {
   /// **'Products'**
   String get products;
 
-  /// No description provided for @bill.
+  /// No description provided for @billSegment.
   ///
   /// In en, this message translates to:
   /// **'Bill · {total}'**
-  String bill(Object total);
+  String billSegment(Object total);
 
-  /// No description provided for @bill2.
+  /// No description provided for @billTab.
   ///
   /// In en, this message translates to:
   /// **'Bill {number}{cart}'**
-  String bill2(Object number, Object cart);
+  String billTab(Object number, Object cart);
 
   /// No description provided for @searchOrScan.
   ///
@@ -1431,17 +1431,17 @@ abstract class L {
   /// **'Item discounts  −{lineDiscount}'**
   String itemDiscounts(Object lineDiscount);
 
-  /// No description provided for @subtotal.
+  /// No description provided for @subtotalLine.
   ///
   /// In en, this message translates to:
   /// **'Subtotal  {subtotal}'**
-  String subtotal(Object subtotal);
+  String subtotalLine(Object subtotal);
 
-  /// No description provided for @billDiscount2.
+  /// No description provided for @billDiscountLine.
   ///
   /// In en, this message translates to:
   /// **'Bill discount  −{discount}'**
-  String billDiscount2(Object discount);
+  String billDiscountLine(Object discount);
 
   /// No description provided for @gstLine.
   ///
@@ -1593,11 +1593,11 @@ abstract class L {
   /// **'Strips'**
   String get strips;
 
-  /// No description provided for @perStrip.
+  /// No description provided for @timesPerStrip.
   ///
   /// In en, this message translates to:
   /// **'× {strip} per strip'**
-  String perStrip(Object strip);
+  String timesPerStrip(Object strip);
 
   /// No description provided for @looseTablets.
   ///
@@ -2055,11 +2055,11 @@ abstract class L {
   /// **'No doctors yet.'**
   String get noDoctorsYet;
 
-  /// No description provided for @dr2.
+  /// No description provided for @doctorTile.
   ///
   /// In en, this message translates to:
   /// **'Dr {cells}'**
-  String dr2(Object cells);
+  String doctorTile(Object cells);
 
   /// No description provided for @limitsSavedFor.
   ///
@@ -2259,11 +2259,11 @@ abstract class L {
   /// **'Tap a medicine to add it to the bill.'**
   String get tapAMedicineToAddIt;
 
-  /// No description provided for @customer2.
+  /// No description provided for @invoiceCustomer.
   ///
   /// In en, this message translates to:
   /// **'Customer: {customerName}'**
-  String customer2(Object customerName);
+  String invoiceCustomer(Object customerName);
 
   /// No description provided for @doctorDr.
   ///
@@ -2277,11 +2277,11 @@ abstract class L {
   /// **'Billed by: {name}'**
   String billedBy(Object name);
 
-  /// No description provided for @subtotal2.
+  /// No description provided for @subtotal.
   ///
   /// In en, this message translates to:
   /// **'Subtotal'**
-  String get subtotal2;
+  String get subtotal;
 
   /// No description provided for @discount.
   ///
@@ -2349,11 +2349,11 @@ abstract class L {
   /// **'UPI {upiId}'**
   String upi(Object upiId);
 
-  /// No description provided for @prescription2.
+  /// No description provided for @invoicePrescription.
   ///
   /// In en, this message translates to:
   /// **'Prescription: {filename}'**
-  String prescription2(Object filename);
+  String invoicePrescription(Object filename);
 
   /// No description provided for @open.
   ///
@@ -2415,17 +2415,17 @@ abstract class L {
   /// **'Adjusted against dues:'**
   String get adjustedAgainstDues;
 
-  /// No description provided for @saved2.
+  /// No description provided for @returnSaved.
   ///
   /// In en, this message translates to:
   /// **'{id} saved · {verb} {total}'**
-  String saved2(Object id, Object verb, Object total);
+  String returnSaved(Object id, Object verb, Object total);
 
-  /// No description provided for @enterWholeNumbers2.
+  /// No description provided for @enterWholeNumbersSentence.
   ///
   /// In en, this message translates to:
   /// **'Enter whole numbers.'**
-  String get enterWholeNumbers2;
+  String get enterWholeNumbersSentence;
 
   /// No description provided for @returnItemsFrom.
   ///
@@ -2685,11 +2685,11 @@ abstract class L {
   /// **'Expiry date (if stock)'**
   String get expiryDateIfStock;
 
-  /// No description provided for @added2.
+  /// No description provided for @productAdded.
   ///
   /// In en, this message translates to:
   /// **'{name} added.'**
-  String added2(Object name);
+  String productAdded(Object name);
 
   /// No description provided for @onlyAnAdministratorCanEditProducts.
   ///
@@ -2697,11 +2697,11 @@ abstract class L {
   /// **'Only an administrator can edit products.'**
   String get onlyAnAdministratorCanEditProducts;
 
-  /// No description provided for @edit.
+  /// No description provided for @editName.
   ///
   /// In en, this message translates to:
   /// **'Edit {name}'**
-  String edit(Object name);
+  String editName(Object name);
 
   /// No description provided for @changingTabletsPerStripConvertsThe.
   ///
@@ -2913,11 +2913,11 @@ abstract class L {
   /// **'GST'**
   String get gst;
 
-  /// No description provided for @perStrip2.
+  /// No description provided for @perStrip.
   ///
   /// In en, this message translates to:
   /// **'Per strip'**
-  String get perStrip2;
+  String get perStrip;
 
   /// No description provided for @reorder.
   ///
@@ -2943,11 +2943,11 @@ abstract class L {
   /// **'No stock · {price}'**
   String noStock(Object price);
 
-  /// No description provided for @batchExp2.
+  /// No description provided for @batchExpPrice.
   ///
   /// In en, this message translates to:
   /// **'Batch {batch} · exp {expiry} · {price}'**
-  String batchExp2(Object batch, Object expiry, Object price);
+  String batchExpPrice(Object batch, Object expiry, Object price);
 
   /// No description provided for @code.
   ///
@@ -2955,17 +2955,17 @@ abstract class L {
   /// **'Code {code}'**
   String code(Object code);
 
-  /// No description provided for @batch2.
+  /// No description provided for @batchLower.
   ///
   /// In en, this message translates to:
   /// **'batch {batch}'**
-  String batch2(Object batch);
+  String batchLower(Object batch);
 
-  /// No description provided for @expiry2.
+  /// No description provided for @expiryLower.
   ///
   /// In en, this message translates to:
   /// **'expiry {expiry}'**
-  String expiry2(Object expiry);
+  String expiryLower(Object expiry);
 
   /// No description provided for @barcodeNotFound.
   ///
@@ -3273,11 +3273,11 @@ abstract class L {
   /// **'Select a user first.'**
   String get selectAUserFirst;
 
-  /// No description provided for @edit2.
+  /// No description provided for @editUser.
   ///
   /// In en, this message translates to:
   /// **'Edit {username}'**
-  String edit2(Object username);
+  String editUser(Object username);
 
   /// No description provided for @aResetPasswordIsTemporaryThe.
   ///
@@ -3297,11 +3297,11 @@ abstract class L {
   /// **'Reset password (optional)'**
   String get resetPasswordOptional;
 
-  /// No description provided for @saved3.
+  /// No description provided for @userSaved.
   ///
   /// In en, this message translates to:
   /// **'{username} saved.'**
-  String saved3(Object username);
+  String userSaved(Object username);
 
   /// No description provided for @mustChangeAtNextSignIn.
   ///
@@ -3435,11 +3435,11 @@ abstract class L {
   /// **'The owner has not asked this branch to send stock.'**
   String get theOwnerHasNotAskedThis;
 
-  /// No description provided for @items2.
+  /// No description provided for @transferTile.
   ///
   /// In en, this message translates to:
   /// **'{cells} items{cells2}'**
-  String items2(Object cells, Object cells2);
+  String transferTile(Object cells, Object cells2);
 
   /// No description provided for @quantitiesMustBeWholeNumbers.
   ///
@@ -3447,23 +3447,23 @@ abstract class L {
   /// **'Quantities must be whole numbers.'**
   String get quantitiesMustBeWholeNumbers;
 
-  /// No description provided for @received2.
+  /// No description provided for @receivedQty.
   ///
   /// In en, this message translates to:
   /// **'received {text}'**
-  String received2(Object text);
+  String receivedQty(Object text);
 
-  /// No description provided for @to2.
+  /// No description provided for @toBranch.
   ///
   /// In en, this message translates to:
   /// **'To {toName}'**
-  String to2(Object toName);
+  String toBranch(Object toName);
 
-  /// No description provided for @from2.
+  /// No description provided for @fromBranch.
   ///
   /// In en, this message translates to:
   /// **'From {fromName}'**
-  String from2(Object fromName);
+  String fromBranch(Object fromName);
 
   /// No description provided for @dispatch.
   ///
@@ -3483,11 +3483,11 @@ abstract class L {
   /// **'Enter what arrived. It is added to this branch\'s stock as the same batches.'**
   String get enterWhatArrivedItIsAdded;
 
-  /// No description provided for @batchExp3.
+  /// No description provided for @batchExpLower.
   ///
   /// In en, this message translates to:
   /// **'batch {batch} · exp {expiry}'**
-  String batchExp3(Object batch, Object expiry);
+  String batchExpLower(Object batch, Object expiry);
 
   /// No description provided for @packs.
   ///
@@ -3603,11 +3603,11 @@ abstract class L {
   /// **'Distributors'**
   String get distributors;
 
-  /// No description provided for @bill3.
+  /// No description provided for @bill.
   ///
   /// In en, this message translates to:
   /// **'Bill'**
-  String get bill3;
+  String get bill;
 
   /// No description provided for @invoiceNo.
   ///
@@ -3651,17 +3651,17 @@ abstract class L {
   /// **'Cancel bill'**
   String get cancelBill;
 
-  /// No description provided for @cancelled2.
+  /// No description provided for @purchaseCancelled.
   ///
   /// In en, this message translates to:
   /// **'{id} cancelled.'**
-  String cancelled2(Object id);
+  String purchaseCancelled(Object id);
 
-  /// No description provided for @gst3.
+  /// No description provided for @purchasesSummary.
   ///
   /// In en, this message translates to:
   /// **'{bill} · {total} · GST {tax}'**
-  String gst3(Object bill, Object total, Object tax);
+  String purchasesSummary(Object bill, Object total, Object tax);
 
   /// No description provided for @noPurchaseBillsInThisPeriod.
   ///
@@ -3675,17 +3675,17 @@ abstract class L {
   /// **'View bill'**
   String get viewBill;
 
-  /// No description provided for @invoice2.
+  /// No description provided for @distributorInvoice.
   ///
   /// In en, this message translates to:
   /// **'{distributorName} · invoice {invoiceNo}'**
-  String invoice2(Object distributorName, Object invoiceNo);
+  String distributorInvoice(Object distributorName, Object invoiceNo);
 
-  /// No description provided for @enteredBy2.
+  /// No description provided for @purchaseDetails.
   ///
   /// In en, this message translates to:
   /// **'{id} · {date} · {payment} · {status} · entered by {createdBy}'**
-  String enteredBy2(
+  String purchaseDetails(
     Object id,
     Object date,
     Object payment,
@@ -3699,11 +3699,16 @@ abstract class L {
   /// **'Taxable'**
   String get taxable;
 
-  /// No description provided for @batchExp4.
+  /// No description provided for @purchaseLineTile.
   ///
   /// In en, this message translates to:
   /// **'Batch {cells} · exp {cells2} · {cells3} × {cells4}'**
-  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4);
+  String purchaseLineTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  );
 
   /// No description provided for @grossLineDiscountCashDiscountTaxable.
   ///
@@ -3720,11 +3725,11 @@ abstract class L {
     Object creditNote,
   );
 
-  /// No description provided for @total2.
+  /// No description provided for @totalAmount.
   ///
   /// In en, this message translates to:
   /// **'Total {total}'**
-  String total2(Object total);
+  String totalAmount(Object total);
 
   /// No description provided for @purchased.
   ///
@@ -3768,17 +3773,17 @@ abstract class L {
   /// **'Only an administrator can record payments to distributors.'**
   String get onlyAnAdministratorCanRecordPayments;
 
-  /// No description provided for @pay.
+  /// No description provided for @payName.
   ///
   /// In en, this message translates to:
   /// **'Pay {name}'**
-  String pay(Object name);
+  String payName(Object name);
 
-  /// No description provided for @outstanding2.
+  /// No description provided for @outstandingAmount.
   ///
   /// In en, this message translates to:
   /// **'Outstanding {balance}'**
-  String outstanding2(Object balance);
+  String outstandingAmount(Object balance);
 
   /// No description provided for @amountPaidRequired.
   ///
@@ -3846,23 +3851,23 @@ abstract class L {
   /// **'Rate/pack ₹ *'**
   String get ratePackRequired;
 
-  /// No description provided for @disc2.
+  /// No description provided for @discPercent.
   ///
   /// In en, this message translates to:
   /// **'Disc %'**
-  String get disc2;
+  String get discPercent;
 
-  /// No description provided for @gst4.
+  /// No description provided for @gstPercent.
   ///
   /// In en, this message translates to:
   /// **'GST %'**
-  String get gst4;
+  String get gstPercent;
 
-  /// No description provided for @mrp2.
+  /// No description provided for @mrpRupees.
   ///
   /// In en, this message translates to:
   /// **'MRP ₹'**
-  String get mrp2;
+  String get mrpRupees;
 
   /// No description provided for @salePrice.
   ///
@@ -3984,11 +3989,11 @@ abstract class L {
   /// **'Extra discount ₹'**
   String get extraDiscount;
 
-  /// No description provided for @creditNote.
+  /// No description provided for @creditNoteRupees.
   ///
   /// In en, this message translates to:
   /// **'Credit note ₹'**
-  String get creditNote;
+  String get creditNoteRupees;
 
   /// No description provided for @available.
   ///
@@ -4158,11 +4163,11 @@ abstract class L {
   /// **'Save return / credit note'**
   String get saveReturnCreditNote;
 
-  /// No description provided for @creditNote2.
+  /// No description provided for @creditNote.
   ///
   /// In en, this message translates to:
   /// **'Credit note'**
-  String get creditNote2;
+  String get creditNote;
 
   /// No description provided for @pastReturns.
   ///
@@ -4390,11 +4395,11 @@ abstract class L {
   /// **'Profit counts only items whose batch has a purchase rate (entered through Purchases); {unknownCostSales} of sales had no known cost.'**
   String profitCountsOnlyItemsWhoseBatch(Object unknownCostSales);
 
-  /// No description provided for @pay2.
+  /// No description provided for @pay.
   ///
   /// In en, this message translates to:
   /// **'Pay'**
-  String get pay2;
+  String get pay;
 
   /// No description provided for @returned.
   ///
@@ -4426,17 +4431,17 @@ abstract class L {
   /// **'Cancel {id}? The stock goes back to inventory and the customer\'s points are reversed.'**
   String cancelTheStockGoesBackTo(Object id);
 
-  /// No description provided for @cancelled3.
+  /// No description provided for @saleCancelledWithNote.
   ///
   /// In en, this message translates to:
   /// **'{id} cancelled.\n\n{note}'**
-  String cancelled3(Object id, Object note);
+  String saleCancelledWithNote(Object id, Object note);
 
-  /// No description provided for @returned2.
+  /// No description provided for @salesSummary.
   ///
   /// In en, this message translates to:
   /// **'{bill} · {total} · returned {returned}'**
-  String returned2(Object bill, Object total, Object returned);
+  String salesSummary(Object bill, Object total, Object returned);
 
   /// No description provided for @noBillsInThisPeriod.
   ///
@@ -4474,11 +4479,11 @@ abstract class L {
   /// **'Save prescription'**
   String get savePrescription;
 
-  /// No description provided for @no2.
+  /// No description provided for @number.
   ///
   /// In en, this message translates to:
   /// **'No.'**
-  String get no2;
+  String get number;
 
   /// No description provided for @customerDistributor.
   ///
@@ -4606,11 +4611,11 @@ abstract class L {
   /// **'No taxable sales or purchases in this period.'**
   String get noTaxableSalesOrPurchasesIn;
 
-  /// No description provided for @gst5.
+  /// No description provided for @gstRateTile.
   ///
   /// In en, this message translates to:
   /// **'GST {cells}'**
-  String gst5(Object cells);
+  String gstRateTile(Object cells);
 
   /// No description provided for @outputInput.
   ///
@@ -4774,11 +4779,11 @@ abstract class L {
   /// **'Qty'**
   String get qty;
 
-  /// No description provided for @cancelled4.
+  /// No description provided for @invoiceCancelled.
   ///
   /// In en, this message translates to:
   /// **'{invoice} (cancelled)'**
-  String cancelled4(Object invoice);
+  String invoiceCancelled(Object invoice);
 
   /// No description provided for @scheduleH1.
   ///
@@ -4798,11 +4803,16 @@ abstract class L {
   /// **'Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded them. Keep the register for three years from the last entry.'**
   String get eachSaleOfAScheduleH1;
 
-  /// No description provided for @dr3.
+  /// No description provided for @registerTile.
   ///
   /// In en, this message translates to:
   /// **'{cells} · {cells2} · {cells3} · Dr {cells4}'**
-  String dr3(Object cells, Object cells2, Object cells3, Object cells4);
+  String registerTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  );
 
   /// No description provided for @low.
   ///
@@ -5260,11 +5270,11 @@ abstract class L {
   /// **'Pair a phone or tablet…'**
   String get pairAPhoneOrTablet;
 
-  /// No description provided for @pairAPhoneOrTablet2.
+  /// No description provided for @pairAPhoneOrTabletTitle.
   ///
   /// In en, this message translates to:
   /// **'Pair a phone or tablet'**
-  String get pairAPhoneOrTablet2;
+  String get pairAPhoneOrTabletTitle;
 
   /// No description provided for @n1ConnectThePhoneToThis.
   ///
@@ -5332,17 +5342,17 @@ abstract class L {
   /// **'Optional. The account printed on bills as \"Pay to\". You can add or change it later in Settings.'**
   String get optionalTheAccountPrintedOnBills;
 
-  /// No description provided for @edit3.
+  /// No description provided for @edit.
   ///
   /// In en, this message translates to:
   /// **'Edit'**
-  String get edit3;
+  String get edit;
 
-  /// No description provided for @edit4.
+  /// No description provided for @editSection.
   ///
   /// In en, this message translates to:
   /// **'Edit {title}'**
-  String edit4(Object title);
+  String editSection(Object title);
 
   /// No description provided for @notGiven.
   ///
@@ -5385,6 +5395,526 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Registration details copied. Paste them into an email.'**
   String get registrationDetailsCopiedPasteThemInto;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get backupSaved;
+
+  /// No description provided for @backupSavedAndCopiedToThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved (and copied to the cloud folder).'**
+  String get backupSavedAndCopiedToThe;
+
+  /// No description provided for @licensed.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed'**
+  String get licensed;
+
+  /// No description provided for @licenceValidUntilWorksOfflineUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence valid until {until} · works offline until {offline} · last online check {checked}'**
+  String licenceValidUntilWorksOfflineUntil(
+    Object until,
+    Object offline,
+    Object checked,
+  );
+
+  /// No description provided for @noExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'no expiry'**
+  String get noExpiry;
+
+  /// No description provided for @lastSentSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent {when} · {waiting} · {server}'**
+  String lastSentSummary(Object when, Object waiting, Object server);
+
+  /// No description provided for @never.
+  ///
+  /// In en, this message translates to:
+  /// **'never'**
+  String get never;
+
+  /// No description provided for @nothingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing waiting'**
+  String get nothingWaiting;
+
+  /// No description provided for @changesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} changes waiting'**
+  String changesWaiting(Object n);
+
+  /// No description provided for @onTheNewSalePageOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'On: the New Sale page offers UPI and card payments through PhonePe ({mode}).'**
+  String onTheNewSalePageOffers(Object mode);
+
+  /// No description provided for @live.
+  ///
+  /// In en, this message translates to:
+  /// **'live'**
+  String get live;
+
+  /// No description provided for @testMode.
+  ///
+  /// In en, this message translates to:
+  /// **'test mode'**
+  String get testMode;
+
+  /// No description provided for @backupSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup settings saved.'**
+  String get backupSettingsSaved;
+
+  /// No description provided for @backupSavedOnThisPcOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved on this PC only'**
+  String get backupSavedOnThisPcOnly;
+
+  /// No description provided for @savedTheCopyToTheCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {file}\n\nThe copy to the cloud folder failed: {cloudError}'**
+  String savedTheCopyToTheCloud(Object file, Object cloudError);
+
+  /// No description provided for @noBackupsHaveBeenSavedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups have been saved yet.'**
+  String get noBackupsHaveBeenSavedYet;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get restoreBackup;
+
+  /// No description provided for @replaceAllCurrentDataWithThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace ALL current data with this backup?\n\n{r}\n\nA safety backup of the current data is taken first. Everyone, phones included, signs in again afterwards.'**
+  String replaceAllCurrentDataWithThis(Object r);
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get backupRestored;
+
+  /// No description provided for @theDataIsNowAsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'The data is now as it was in the backup. Sign in again to continue.\n\nSafety backup of the data before the restore:\n{safetyBackup}'**
+  String theDataIsNowAsIt(Object safetyBackup);
+
+  /// No description provided for @noBackupHasBeenTakenYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup has been taken yet.'**
+  String get noBackupHasBeenTakenYet;
+
+  /// No description provided for @lastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {lastOk} · {lastStatus}'**
+  String lastBackup(Object lastOk, Object lastStatus);
+
+  /// No description provided for @browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse…'**
+  String get browse;
+
+  /// No description provided for @backups.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get backups;
+
+  /// No description provided for @phoebixSavesACopyOfAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Phoebix saves a copy of all data every day and when it closes. A cloud folder (Google Drive or OneDrive for desktop) keeps a copy away from this PC too.'**
+  String get phoebixSavesACopyOfAll;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder'**
+  String get backupFolder;
+
+  /// No description provided for @chooseTheBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the backup folder'**
+  String get chooseTheBackupFolder;
+
+  /// No description provided for @cloudFolderOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud folder (optional)'**
+  String get cloudFolderOptional;
+
+  /// No description provided for @eGAFolderInsideGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. a folder inside Google Drive or OneDrive'**
+  String get eGAFolderInsideGoogle;
+
+  /// No description provided for @chooseACloudSyncedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cloud-synced folder'**
+  String get chooseACloudSyncedFolder;
+
+  /// No description provided for @use.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {s}'**
+  String use(Object s);
+
+  /// No description provided for @backupsToKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups to keep'**
+  String get backupsToKeep;
+
+  /// No description provided for @backUpAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up automatically'**
+  String get backUpAutomatically;
+
+  /// No description provided for @onceADayAndWhenPhoebix.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day, and when Phoebix closes'**
+  String get onceADayAndWhenPhoebix;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @restoreABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup…'**
+  String get restoreABackup;
+
+  /// No description provided for @openBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup folder'**
+  String get openBackupFolder;
+
+  /// No description provided for @saveBackupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup settings'**
+  String get saveBackupSettings;
+
+  /// No description provided for @working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get working;
+
+  /// No description provided for @backUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backUpNow;
+
+  /// No description provided for @chooseAPhoebixBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a Phoebix backup'**
+  String get chooseAPhoebixBackup;
+
+  /// No description provided for @restoreABackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get restoreABackupTitle;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @where.
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get where;
+
+  /// No description provided for @savedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedAt;
+
+  /// No description provided for @size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get size;
+
+  /// No description provided for @noBackupsFoundInTheBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'No backups found in the backup folders.'**
+  String get noBackupsFoundInTheBackup;
+
+  /// No description provided for @chooseAnotherFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file…'**
+  String get chooseAnotherFile;
+
+  /// No description provided for @licenceCheckedOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence checked online.'**
+  String get licenceCheckedOnline;
+
+  /// No description provided for @couldNotReachTheLicenceServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the licence server; using the saved licence.'**
+  String get couldNotReachTheLicenceServer;
+
+  /// No description provided for @deactivateThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate this computer'**
+  String get deactivateThisComputer;
+
+  /// No description provided for @releaseThisComputerSLicenceSo.
+  ///
+  /// In en, this message translates to:
+  /// **'Release this computer\'s licence so it can be activated on another computer?\n\nPhoebix will ask for the licence key the next time it is used here. Needs internet.'**
+  String get releaseThisComputerSLicenceSo;
+
+  /// No description provided for @deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// No description provided for @licenceKeyComputerId.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence key {keyHint} · computer ID {fingerprint}'**
+  String licenceKeyComputerId(Object keyHint, Object fingerprint);
+
+  /// No description provided for @licence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get licence;
+
+  /// No description provided for @deactivateThisComputerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate this computer…'**
+  String get deactivateThisComputerButton;
+
+  /// No description provided for @checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get checking;
+
+  /// No description provided for @checkLicenceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check licence now'**
+  String get checkLicenceNow;
+
+  /// No description provided for @disconnectFromTheHeadOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect from the head office'**
+  String get disconnectFromTheHeadOffice;
+
+  /// No description provided for @stopSendingThisBranchSBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sending this branch\'s bills, stock and accounts to the head office?\n\nNothing is deleted here. To connect again you need a new enrolment code.'**
+  String get stopSendingThisBranchSBills;
+
+  /// No description provided for @disconnectedFromTheHeadOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected from the head office.'**
+  String get disconnectedFromTheHeadOffice;
+
+  /// No description provided for @forAPharmacyWithSeveralBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'For a pharmacy with several branches: this computer sends its bills, stock and accounts to the head office, where the owner sees every branch together. Billing never waits for it, and works offline as before.'**
+  String get forAPharmacyWithSeveralBranches;
+
+  /// No description provided for @headOfficeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Head-office address'**
+  String get headOfficeAddress;
+
+  /// No description provided for @enrolmentCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolment code'**
+  String get enrolmentCode;
+
+  /// No description provided for @connectedToTheHeadOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to the head office.'**
+  String get connectedToTheHeadOffice;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connecting;
+
+  /// No description provided for @connectedToAs.
+  ///
+  /// In en, this message translates to:
+  /// **'✔ Connected to {orgName} as {branchName}'**
+  String connectedToAs(Object orgName, Object branchName);
+
+  /// No description provided for @disconnectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect…'**
+  String get disconnectButton;
+
+  /// No description provided for @sentToTheHeadOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the head office.'**
+  String get sentToTheHeadOffice;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @headOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Head office'**
+  String get headOffice;
+
+  /// No description provided for @phonepeSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PhonePe settings saved.'**
+  String get phonepeSettingsSaved;
+
+  /// No description provided for @onlinePaymentsPhonepe.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payments (PhonePe)'**
+  String get onlinePaymentsPhonepe;
+
+  /// No description provided for @upiAndCardPaymentsAtThe.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI and card payments at the counter through PhonePe. Enter the keys from the PhonePe business dashboard (Developer settings). Use Test until a payment has gone through.'**
+  String get upiAndCardPaymentsAtThe;
+
+  /// No description provided for @testSandbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Test (sandbox)'**
+  String get testSandbox;
+
+  /// No description provided for @liveProduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Live (production)'**
+  String get liveProduction;
+
+  /// No description provided for @clientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID'**
+  String get clientId;
+
+  /// No description provided for @clientVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Client version'**
+  String get clientVersion;
+
+  /// No description provided for @clientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Client secret'**
+  String get clientSecret;
+
+  /// No description provided for @savedTypeToReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved · type to replace'**
+  String get savedTypeToReplace;
+
+  /// No description provided for @offEnterAllThreeKeysTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: enter all three keys to take UPI and card payments through PhonePe.'**
+  String get offEnterAllThreeKeysTo;
+
+  /// No description provided for @savePhonepeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PhonePe settings'**
+  String get savePhonepeSettings;
+
+  /// No description provided for @batchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {price} · batch {batch} · exp {expiry} · GST {gst}%'**
+  String batchLine(
+    Object qty,
+    Object price,
+    Object batch,
+    Object expiry,
+    Object gst,
+  );
+
+  /// No description provided for @discSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · disc {disc}'**
+  String discSuffix(Object disc);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

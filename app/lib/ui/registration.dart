@@ -286,7 +286,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   _error = null;
                   _step = step;
                 }),
-                child: Text(context.l.edit3, semanticsLabel: context.l.edit4(title)),
+                child: Text(context.l.edit, semanticsLabel: context.l.editSection(title)),
               ),
             ]),
             for (final (label, value) in rows)

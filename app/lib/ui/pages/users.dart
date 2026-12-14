@@ -59,7 +59,7 @@ class _UsersPageState extends State<UsersPage> {
     }
     Json? saved;
     await showForm(context,
-        title: context.l.edit2(user.str('username')),
+        title: context.l.editUser(user.str('username')),
         submitText: context.l.saveChanges,
         note: context.l.aResetPasswordIsTemporaryThe,
         fields: [
@@ -80,7 +80,7 @@ class _UsersPageState extends State<UsersPage> {
     app
       ..userChanged(updated)
       ..dataChanged();
-    toast(context, context.l.saved3(updated.str('username')));
+    toast(context, context.l.userSaved(updated.str('username')));
   }
 
   @override

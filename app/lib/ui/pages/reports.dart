@@ -171,7 +171,7 @@ class _SalesState extends State<_Sales> {
 
   static List<Col> columns(BuildContext context) => [
     Col(context.l.invoice, 90), Col(context.l.date, 100), Col(context.l.customer), Col(context.l.doctor, 130),
-        Col.right(context.l.items, 60), Col(context.l.pay2, 70),
+        Col.right(context.l.items, 60), Col(context.l.pay, 70),
     Col(context.l.status, 90), Col.right(context.l.total, 100), Col.right(context.l.returned, 90), Col('Rx', 36),
         Col(context.l.soldBy, 90),
   ];
@@ -213,9 +213,9 @@ class _SalesState extends State<_Sales> {
         if (result == null || !mounted) return;
         app.dataChanged();
         if (result.str('note').isNotEmpty) {
-          await showMessage(context, 'Phoebix', context.l.cancelled3(id, result.str('note')));
+          await showMessage(context, 'Phoebix', context.l.saleCancelledWithNote(id, result.str('note')));
         } else {
-          toast(context, context.l.cancelled2(id));
+          toast(context, context.l.purchaseCancelled(id));
         }
     }
   }
@@ -243,7 +243,7 @@ class _SalesState extends State<_Sales> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
             gap(context, 8),
-            Text(context.l.returned2(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
+            Text(context.l.salesSummary(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
                 inr(data.money('returned'))),
                 style: TextStyles.muted),
             gap(context, 8),
@@ -322,8 +322,8 @@ class _ReturnsState extends State<_Returns> {
   var _range = DateRange.lastDays(30);
 
   static List<Col> columns(BuildContext context) => [Col(context.l.date, 100), Col(context.l.typeWord, 160),
-      Col(context.l.no2, 80), Col(context.l.customerDistributor),
-    Col(context.l.bill3, 90), Col(context.l.refundReason, 130), Col.right(context.l.value, 100), Col(context.l.by, 90)];
+      Col(context.l.number, 80), Col(context.l.customerDistributor),
+    Col(context.l.bill, 90), Col(context.l.refundReason, 130), Col.right(context.l.value, 100), Col(context.l.by, 90)];
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +425,7 @@ class _GstState extends State<_Gst> {
                 inr0(data.money('net')))]),
           _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows,
               empty: context.l.noTaxableSalesOrPurchasesIn,
-              compact: (row) => ListTile(title: Text(context.l.gst5(row.cells[0])),
+              compact: (row) => ListTile(title: Text(context.l.gstRateTile(row.cells[0])),
                   subtitle: Text(context.l.outputInput(row.cells[2], row.cells[4])), trailing: Text(row.cells[5])))),
           Text(context.l.salesAreNetOfCustomerReturns, style: TextStyles.small),
           _exportButton(context, 'phoebix-gst.csv', columns(context), rows),
@@ -548,7 +548,7 @@ class _RegistersState extends State<_Registers> {
   var _range = DateRange.lastDays(30);
   var _schedule = 'H1';
 
-  static List<Col> columns(BuildContext context) => [Col(context.l.date, 100), Col(context.l.bill3, 90),
+  static List<Col> columns(BuildContext context) => [Col(context.l.date, 100), Col(context.l.bill, 90),
       Col(context.l.patient, 140), Col(context.l.patientAddress, 180),
     Col(context.l.prescriber, 140), Col(context.l.regNo, 110), Col(context.l.prescriberAddress, 180),
         Col(context.l.medicine, 160),
@@ -564,7 +564,7 @@ class _RegistersState extends State<_Registers> {
         final rows = [
           for (final (i, r) in data.objects('rows').indexed)
             Cells('$i', [r.str('date'),
-                r.str('status') == 'Cancelled' ? context.l.cancelled4(r.str('invoice')) : r.str('invoice'),
+                r.str('status') == 'Cancelled' ? context.l.invoiceCancelled(r.str('invoice')) : r.str('invoice'),
               r.str('patient'), r.str('patientAddress'), r.str('prescriber'), r.str('registration'),
               r.str('prescriberAddress'), r.str('medicine'), r.str('batch'), r.str('quantity'),
               r.str('prescription').isEmpty ? '—' : r.str('prescription')], muted: r.str('status') == 'Cancelled'),
@@ -583,7 +583,7 @@ class _RegistersState extends State<_Registers> {
           _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows,
               empty: context.l.noScheduleMedicinesSoldInThis(_schedule),
               compact: (row) => ListTile(title: Text('${row.cells[7]} · ${row.cells[9]}'),
-                  subtitle: Text(context.l.dr3(row.cells[0], row.cells[1], row.cells[2], row.cells[4]))))),
+                  subtitle: Text(context.l.registerTile(row.cells[0], row.cells[1], row.cells[2], row.cells[4]))))),
           _exportButton(context, 'phoebix-schedule-${_schedule.toLowerCase()}-register.csv', columns(context), rows),
         ]);
       },

@@ -553,15 +553,15 @@ class LEn extends L {
   }
 
   @override
-  String get finishOrDismissThePhonepePayment =>
+  String get finishPaymentBeforeNewBill =>
       'Finish or dismiss the PhonePe payment before opening another bill.';
 
   @override
-  String get finishOrDismissThePhonepePayment2 =>
+  String get finishPaymentBeforeSwitching =>
       'Finish or dismiss the PhonePe payment before switching bills.';
 
   @override
-  String get finishOrDismissThePhonepePayment3 =>
+  String get finishPaymentFirst =>
       'Finish or dismiss the PhonePe payment first.';
 
   @override
@@ -697,12 +697,12 @@ class LEn extends L {
   String get products => 'Products';
 
   @override
-  String bill(Object total) {
+  String billSegment(Object total) {
     return 'Bill · $total';
   }
 
   @override
-  String bill2(Object number, Object cart) {
+  String billTab(Object number, Object cart) {
     return 'Bill $number$cart';
   }
 
@@ -798,12 +798,12 @@ class LEn extends L {
   }
 
   @override
-  String subtotal(Object subtotal) {
+  String subtotalLine(Object subtotal) {
     return 'Subtotal  $subtotal';
   }
 
   @override
-  String billDiscount2(Object discount) {
+  String billDiscountLine(Object discount) {
     return 'Bill discount  −$discount';
   }
 
@@ -899,7 +899,7 @@ class LEn extends L {
   String get strips => 'Strips';
 
   @override
-  String perStrip(Object strip) {
+  String timesPerStrip(Object strip) {
     return '× $strip per strip';
   }
 
@@ -1173,7 +1173,7 @@ class LEn extends L {
   String get noDoctorsYet => 'No doctors yet.';
 
   @override
-  String dr2(Object cells) {
+  String doctorTile(Object cells) {
     return 'Dr $cells';
   }
 
@@ -1288,7 +1288,7 @@ class LEn extends L {
   String get tapAMedicineToAddIt => 'Tap a medicine to add it to the bill.';
 
   @override
-  String customer2(Object customerName) {
+  String invoiceCustomer(Object customerName) {
     return 'Customer: $customerName';
   }
 
@@ -1303,7 +1303,7 @@ class LEn extends L {
   }
 
   @override
-  String get subtotal2 => 'Subtotal';
+  String get subtotal => 'Subtotal';
 
   @override
   String get discount => 'Discount';
@@ -1347,7 +1347,7 @@ class LEn extends L {
   }
 
   @override
-  String prescription2(Object filename) {
+  String invoicePrescription(Object filename) {
     return 'Prescription: $filename';
   }
 
@@ -1384,12 +1384,12 @@ class LEn extends L {
   String get adjustedAgainstDues => 'Adjusted against dues:';
 
   @override
-  String saved2(Object id, Object verb, Object total) {
+  String returnSaved(Object id, Object verb, Object total) {
     return '$id saved · $verb $total';
   }
 
   @override
-  String get enterWholeNumbers2 => 'Enter whole numbers.';
+  String get enterWholeNumbersSentence => 'Enter whole numbers.';
 
   @override
   String returnItemsFrom(Object saleId) {
@@ -1556,7 +1556,7 @@ class LEn extends L {
   String get expiryDateIfStock => 'Expiry date (if stock)';
 
   @override
-  String added2(Object name) {
+  String productAdded(Object name) {
     return '$name added.';
   }
 
@@ -1565,7 +1565,7 @@ class LEn extends L {
       'Only an administrator can edit products.';
 
   @override
-  String edit(Object name) {
+  String editName(Object name) {
     return 'Edit $name';
   }
 
@@ -1695,7 +1695,7 @@ class LEn extends L {
   String get gst => 'GST';
 
   @override
-  String get perStrip2 => 'Per strip';
+  String get perStrip => 'Per strip';
 
   @override
   String get reorder => 'Reorder';
@@ -1712,7 +1712,7 @@ class LEn extends L {
   }
 
   @override
-  String batchExp2(Object batch, Object expiry, Object price) {
+  String batchExpPrice(Object batch, Object expiry, Object price) {
     return 'Batch $batch · exp $expiry · $price';
   }
 
@@ -1722,12 +1722,12 @@ class LEn extends L {
   }
 
   @override
-  String batch2(Object batch) {
+  String batchLower(Object batch) {
     return 'batch $batch';
   }
 
   @override
-  String expiry2(Object expiry) {
+  String expiryLower(Object expiry) {
     return 'expiry $expiry';
   }
 
@@ -1900,7 +1900,7 @@ class LEn extends L {
   String get selectAUserFirst => 'Select a user first.';
 
   @override
-  String edit2(Object username) {
+  String editUser(Object username) {
     return 'Edit $username';
   }
 
@@ -1915,7 +1915,7 @@ class LEn extends L {
   String get resetPasswordOptional => 'Reset password (optional)';
 
   @override
-  String saved3(Object username) {
+  String userSaved(Object username) {
     return '$username saved.';
   }
 
@@ -1995,7 +1995,7 @@ class LEn extends L {
       'The owner has not asked this branch to send stock.';
 
   @override
-  String items2(Object cells, Object cells2) {
+  String transferTile(Object cells, Object cells2) {
     return '$cells items$cells2';
   }
 
@@ -2004,17 +2004,17 @@ class LEn extends L {
       'Quantities must be whole numbers.';
 
   @override
-  String received2(Object text) {
+  String receivedQty(Object text) {
     return 'received $text';
   }
 
   @override
-  String to2(Object toName) {
+  String toBranch(Object toName) {
     return 'To $toName';
   }
 
   @override
-  String from2(Object fromName) {
+  String fromBranch(Object fromName) {
     return 'From $fromName';
   }
 
@@ -2030,7 +2030,7 @@ class LEn extends L {
       'Enter what arrived. It is added to this branch\'s stock as the same batches.';
 
   @override
-  String batchExp3(Object batch, Object expiry) {
+  String batchExpLower(Object batch, Object expiry) {
     return 'batch $batch · exp $expiry';
   }
 
@@ -2141,7 +2141,7 @@ class LEn extends L {
   String get distributors => 'Distributors';
 
   @override
-  String get bill3 => 'Bill';
+  String get bill => 'Bill';
 
   @override
   String get invoiceNo => 'Invoice no.';
@@ -2167,12 +2167,12 @@ class LEn extends L {
   String get cancelBill => 'Cancel bill';
 
   @override
-  String cancelled2(Object id) {
+  String purchaseCancelled(Object id) {
     return '$id cancelled.';
   }
 
   @override
-  String gst3(Object bill, Object total, Object tax) {
+  String purchasesSummary(Object bill, Object total, Object tax) {
     return '$bill · $total · GST $tax';
   }
 
@@ -2183,12 +2183,12 @@ class LEn extends L {
   String get viewBill => 'View bill';
 
   @override
-  String invoice2(Object distributorName, Object invoiceNo) {
+  String distributorInvoice(Object distributorName, Object invoiceNo) {
     return '$distributorName · invoice $invoiceNo';
   }
 
   @override
-  String enteredBy2(
+  String purchaseDetails(
     Object id,
     Object date,
     Object payment,
@@ -2202,7 +2202,12 @@ class LEn extends L {
   String get taxable => 'Taxable';
 
   @override
-  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4) {
+  String purchaseLineTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  ) {
     return 'Batch $cells · exp $cells2 · $cells3 × $cells4';
   }
 
@@ -2221,7 +2226,7 @@ class LEn extends L {
   }
 
   @override
-  String total2(Object total) {
+  String totalAmount(Object total) {
     return 'Total $total';
   }
 
@@ -2248,12 +2253,12 @@ class LEn extends L {
       'Only an administrator can record payments to distributors.';
 
   @override
-  String pay(Object name) {
+  String payName(Object name) {
     return 'Pay $name';
   }
 
   @override
-  String outstanding2(Object balance) {
+  String outstandingAmount(Object balance) {
     return 'Outstanding $balance';
   }
 
@@ -2293,13 +2298,13 @@ class LEn extends L {
   String get ratePackRequired => 'Rate/pack ₹ *';
 
   @override
-  String get disc2 => 'Disc %';
+  String get discPercent => 'Disc %';
 
   @override
-  String get gst4 => 'GST %';
+  String get gstPercent => 'GST %';
 
   @override
-  String get mrp2 => 'MRP ₹';
+  String get mrpRupees => 'MRP ₹';
 
   @override
   String get salePrice => 'Sale price ₹';
@@ -2373,7 +2378,7 @@ class LEn extends L {
   String get extraDiscount => 'Extra discount ₹';
 
   @override
-  String get creditNote => 'Credit note ₹';
+  String get creditNoteRupees => 'Credit note ₹';
 
   @override
   String available(Object creditNotes) {
@@ -2485,7 +2490,7 @@ class LEn extends L {
   String get saveReturnCreditNote => 'Save return / credit note';
 
   @override
-  String get creditNote2 => 'Credit note';
+  String get creditNote => 'Credit note';
 
   @override
   String get pastReturns => 'Past returns';
@@ -2630,7 +2635,7 @@ class LEn extends L {
   }
 
   @override
-  String get pay2 => 'Pay';
+  String get pay => 'Pay';
 
   @override
   String get returned => 'Returned';
@@ -2651,12 +2656,12 @@ class LEn extends L {
   }
 
   @override
-  String cancelled3(Object id, Object note) {
+  String saleCancelledWithNote(Object id, Object note) {
     return '$id cancelled.\n\n$note';
   }
 
   @override
-  String returned2(Object bill, Object total, Object returned) {
+  String salesSummary(Object bill, Object total, Object returned) {
     return '$bill · $total · returned $returned';
   }
 
@@ -2680,7 +2685,7 @@ class LEn extends L {
   String get savePrescription => 'Save prescription';
 
   @override
-  String get no2 => 'No.';
+  String get number => 'No.';
 
   @override
   String get customerDistributor => 'Customer / distributor';
@@ -2753,7 +2758,7 @@ class LEn extends L {
       'No taxable sales or purchases in this period.';
 
   @override
-  String gst5(Object cells) {
+  String gstRateTile(Object cells) {
     return 'GST $cells';
   }
 
@@ -2846,7 +2851,7 @@ class LEn extends L {
   String get qty => 'Qty';
 
   @override
-  String cancelled4(Object invoice) {
+  String invoiceCancelled(Object invoice) {
     return '$invoice (cancelled)';
   }
 
@@ -2861,7 +2866,12 @@ class LEn extends L {
       'Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded them. Keep the register for three years from the last entry.';
 
   @override
-  String dr3(Object cells, Object cells2, Object cells3, Object cells4) {
+  String registerTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  ) {
     return '$cells · $cells2 · $cells3 · Dr $cells4';
   }
 
@@ -3120,7 +3130,7 @@ class LEn extends L {
   String get pairAPhoneOrTablet => 'Pair a phone or tablet…';
 
   @override
-  String get pairAPhoneOrTablet2 => 'Pair a phone or tablet';
+  String get pairAPhoneOrTabletTitle => 'Pair a phone or tablet';
 
   @override
   String get n1ConnectThePhoneToThis =>
@@ -3164,10 +3174,10 @@ class LEn extends L {
       'Optional. The account printed on bills as \"Pay to\". You can add or change it later in Settings.';
 
   @override
-  String get edit3 => 'Edit';
+  String get edit => 'Edit';
 
   @override
-  String edit4(Object title) {
+  String editSection(Object title) {
     return 'Edit $title';
   }
 
@@ -3198,4 +3208,306 @@ class LEn extends L {
   @override
   String get registrationDetailsCopiedPasteThemInto =>
       'Registration details copied. Paste them into an email.';
+
+  @override
+  String get backupSaved => 'Backup saved.';
+
+  @override
+  String get backupSavedAndCopiedToThe =>
+      'Backup saved (and copied to the cloud folder).';
+
+  @override
+  String get licensed => 'Licensed';
+
+  @override
+  String licenceValidUntilWorksOfflineUntil(
+    Object until,
+    Object offline,
+    Object checked,
+  ) {
+    return 'Licence valid until $until · works offline until $offline · last online check $checked';
+  }
+
+  @override
+  String get noExpiry => 'no expiry';
+
+  @override
+  String lastSentSummary(Object when, Object waiting, Object server) {
+    return 'Last sent $when · $waiting · $server';
+  }
+
+  @override
+  String get never => 'never';
+
+  @override
+  String get nothingWaiting => 'nothing waiting';
+
+  @override
+  String changesWaiting(Object n) {
+    return '$n changes waiting';
+  }
+
+  @override
+  String onTheNewSalePageOffers(Object mode) {
+    return 'On: the New Sale page offers UPI and card payments through PhonePe ($mode).';
+  }
+
+  @override
+  String get live => 'live';
+
+  @override
+  String get testMode => 'test mode';
+
+  @override
+  String get backupSettingsSaved => 'Backup settings saved.';
+
+  @override
+  String get backupSavedOnThisPcOnly => 'Backup saved on this PC only';
+
+  @override
+  String savedTheCopyToTheCloud(Object file, Object cloudError) {
+    return 'Saved: $file\n\nThe copy to the cloud folder failed: $cloudError';
+  }
+
+  @override
+  String get noBackupsHaveBeenSavedYet => 'No backups have been saved yet.';
+
+  @override
+  String get restoreBackup => 'Restore backup';
+
+  @override
+  String replaceAllCurrentDataWithThis(Object r) {
+    return 'Replace ALL current data with this backup?\n\n$r\n\nA safety backup of the current data is taken first. Everyone, phones included, signs in again afterwards.';
+  }
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get backupRestored => 'Backup restored';
+
+  @override
+  String theDataIsNowAsIt(Object safetyBackup) {
+    return 'The data is now as it was in the backup. Sign in again to continue.\n\nSafety backup of the data before the restore:\n$safetyBackup';
+  }
+
+  @override
+  String get noBackupHasBeenTakenYet => 'No backup has been taken yet.';
+
+  @override
+  String lastBackup(Object lastOk, Object lastStatus) {
+    return 'Last backup $lastOk · $lastStatus';
+  }
+
+  @override
+  String get browse => 'Browse…';
+
+  @override
+  String get backups => 'Backups';
+
+  @override
+  String get phoebixSavesACopyOfAll =>
+      'Phoebix saves a copy of all data every day and when it closes. A cloud folder (Google Drive or OneDrive for desktop) keeps a copy away from this PC too.';
+
+  @override
+  String get backupFolder => 'Backup folder';
+
+  @override
+  String get chooseTheBackupFolder => 'Choose the backup folder';
+
+  @override
+  String get cloudFolderOptional => 'Cloud folder (optional)';
+
+  @override
+  String get eGAFolderInsideGoogle =>
+      'e.g. a folder inside Google Drive or OneDrive';
+
+  @override
+  String get chooseACloudSyncedFolder => 'Choose a cloud-synced folder';
+
+  @override
+  String use(Object s) {
+    return 'Use $s';
+  }
+
+  @override
+  String get backupsToKeep => 'Backups to keep';
+
+  @override
+  String get backUpAutomatically => 'Back up automatically';
+
+  @override
+  String get onceADayAndWhenPhoebix => 'Once a day, and when Phoebix closes';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get restoreABackup => 'Restore a backup…';
+
+  @override
+  String get openBackupFolder => 'Open backup folder';
+
+  @override
+  String get saveBackupSettings => 'Save backup settings';
+
+  @override
+  String get working => 'Working…';
+
+  @override
+  String get backUpNow => 'Back up now';
+
+  @override
+  String get chooseAPhoebixBackup => 'Choose a Phoebix backup';
+
+  @override
+  String get restoreABackupTitle => 'Restore a backup';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get where => 'Where';
+
+  @override
+  String get savedAt => 'Saved';
+
+  @override
+  String get size => 'Size';
+
+  @override
+  String get noBackupsFoundInTheBackup =>
+      'No backups found in the backup folders.';
+
+  @override
+  String get chooseAnotherFile => 'Choose another file…';
+
+  @override
+  String get licenceCheckedOnline => 'Licence checked online.';
+
+  @override
+  String get couldNotReachTheLicenceServer =>
+      'Could not reach the licence server; using the saved licence.';
+
+  @override
+  String get deactivateThisComputer => 'Deactivate this computer';
+
+  @override
+  String get releaseThisComputerSLicenceSo =>
+      'Release this computer\'s licence so it can be activated on another computer?\n\nPhoebix will ask for the licence key the next time it is used here. Needs internet.';
+
+  @override
+  String get deactivate => 'Deactivate';
+
+  @override
+  String licenceKeyComputerId(Object keyHint, Object fingerprint) {
+    return 'Licence key $keyHint · computer ID $fingerprint';
+  }
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get deactivateThisComputerButton => 'Deactivate this computer…';
+
+  @override
+  String get checking => 'Checking…';
+
+  @override
+  String get checkLicenceNow => 'Check licence now';
+
+  @override
+  String get disconnectFromTheHeadOffice => 'Disconnect from the head office';
+
+  @override
+  String get stopSendingThisBranchSBills =>
+      'Stop sending this branch\'s bills, stock and accounts to the head office?\n\nNothing is deleted here. To connect again you need a new enrolment code.';
+
+  @override
+  String get disconnectedFromTheHeadOffice =>
+      'Disconnected from the head office.';
+
+  @override
+  String get forAPharmacyWithSeveralBranches =>
+      'For a pharmacy with several branches: this computer sends its bills, stock and accounts to the head office, where the owner sees every branch together. Billing never waits for it, and works offline as before.';
+
+  @override
+  String get headOfficeAddress => 'Head-office address';
+
+  @override
+  String get enrolmentCode => 'Enrolment code';
+
+  @override
+  String get connectedToTheHeadOffice => 'Connected to the head office.';
+
+  @override
+  String get connecting => 'Connecting…';
+
+  @override
+  String connectedToAs(Object orgName, Object branchName) {
+    return '✔ Connected to $orgName as $branchName';
+  }
+
+  @override
+  String get disconnectButton => 'Disconnect…';
+
+  @override
+  String get sentToTheHeadOffice => 'Sent to the head office.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get headOffice => 'Head office';
+
+  @override
+  String get phonepeSettingsSaved => 'PhonePe settings saved.';
+
+  @override
+  String get onlinePaymentsPhonepe => 'Online payments (PhonePe)';
+
+  @override
+  String get upiAndCardPaymentsAtThe =>
+      'UPI and card payments at the counter through PhonePe. Enter the keys from the PhonePe business dashboard (Developer settings). Use Test until a payment has gone through.';
+
+  @override
+  String get testSandbox => 'Test (sandbox)';
+
+  @override
+  String get liveProduction => 'Live (production)';
+
+  @override
+  String get clientId => 'Client ID';
+
+  @override
+  String get clientVersion => 'Client version';
+
+  @override
+  String get clientSecret => 'Client secret';
+
+  @override
+  String get savedTypeToReplace => 'Saved · type to replace';
+
+  @override
+  String get offEnterAllThreeKeysTo =>
+      'Off: enter all three keys to take UPI and card payments through PhonePe.';
+
+  @override
+  String get savePhonepeSettings => 'Save PhonePe settings';
+
+  @override
+  String batchLine(
+    Object qty,
+    Object price,
+    Object batch,
+    Object expiry,
+    Object gst,
+  ) {
+    return '$qty × $price · batch $batch · exp $expiry · GST $gst%';
+  }
+
+  @override
+  String discSuffix(Object disc) {
+    return ' · disc $disc';
+  }
 }

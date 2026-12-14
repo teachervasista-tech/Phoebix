@@ -298,7 +298,7 @@ class _PosPageState extends State<PosPage> {
       return false;
     }
     if (_pendingOrder != null) {
-      toast(context, context.l.finishOrDismissThePhonepePayment);
+      toast(context, context.l.finishPaymentBeforeNewBill);
       return false;
     }
     setState(() {
@@ -313,7 +313,7 @@ class _PosPageState extends State<PosPage> {
   void _switchTab(int index) {
     if (index == _active || index < 0 || index >= _tabs.length) return;
     if (_pendingOrder != null) {
-      toast(context, context.l.finishOrDismissThePhonepePayment2);
+      toast(context, context.l.finishPaymentBeforeSwitching);
       return;
     }
     setState(() => _active = index);
@@ -324,7 +324,7 @@ class _PosPageState extends State<PosPage> {
   Future<void> _closeTab([int? at]) async {
     final index = at ?? _active;
     if (_pendingOrder != null && index == _active) {
-      toast(context, context.l.finishOrDismissThePhonepePayment3);
+      toast(context, context.l.finishPaymentFirst);
       return;
     }
     final tab = _tabs[index];
@@ -808,7 +808,7 @@ class _PosPageState extends State<PosPage> {
   Widget _viewSwitch() => SegmentedButton<bool>(
         segments: [
           ButtonSegment(value: false, label: Text(context.l.products), icon: Icon(Icons.search)),
-          ButtonSegment(value: true, label: Text(context.l.bill(inr(_tab.totals.money('total')))),
+          ButtonSegment(value: true, label: Text(context.l.billSegment(inr(_tab.totals.money('total')))),
               icon: Badge(isLabelVisible: _tab.cart.isNotEmpty, label: Text('${_tab.cart.length}'),
                   child: const Icon(Icons.receipt_long_outlined))),
         ],
@@ -823,7 +823,7 @@ class _PosPageState extends State<PosPage> {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: InputChip(
-                label: Text(context.l.bill2(_tabs[i].number, _tabs[i].cart.isEmpty ? '' : ' · ${_tabs[i].cart.length}')),
+                label: Text(context.l.billTab(_tabs[i].number, _tabs[i].cart.isEmpty ? '' : ' · ${_tabs[i].cart.length}')),
                 selected: i == _active,
                 selectedColor: Palette.greenLight,
                 showCheckmark: false,
@@ -1067,8 +1067,8 @@ class _PosPageState extends State<PosPage> {
         style: TextStyles.muted,
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           if (totals.money('lineDiscount') != 0) Text(context.l.itemDiscounts(inr(totals.money('lineDiscount')))),
-          Text(context.l.subtotal(inr(totals.money('subtotal')))),
-          Text(context.l.billDiscount2(inr(totals.money('discount')))),
+          Text(context.l.subtotalLine(inr(totals.money('subtotal')))),
+          Text(context.l.billDiscountLine(inr(totals.money('discount')))),
           Text(context.l.gstLine(inr(totals.money('tax')))),
           Text(context.l.pointsLine(inr(pointsToPaise(totals.integer('redeem'))))),
         ]),
@@ -1355,7 +1355,7 @@ class _QuantityDialogState extends State<_QuantityDialog> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(context.l.tabletsPerStripAvailable(p.packSize, rules.formatStock(units, p.packSize)), style: TextStyles.muted),
           gap(context, 12),
-          count(context.l.strips, _strips, context.l.perStrip(inr(strip)), focus: packs > 0),
+          count(context.l.strips, _strips, context.l.timesPerStrip(inr(strip)), focus: packs > 0),
           count(context.l.looseTablets, _tabs, context.l.perTablet(inr(tab)), focus: packs == 0),
           DropdownButtonFormField<String?>(
             initialValue: _batch,

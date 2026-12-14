@@ -435,7 +435,7 @@ class _PairingDialogState extends State<_PairingDialog> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(context.l.pairAPhoneOrTablet2, style: TextStyles.h2),
+            Text(context.l.pairAPhoneOrTabletTitle, style: TextStyles.h2),
             const SizedBox(height: 12),
             Text(context.l.n1ConnectThePhoneToThis),
             const SizedBox(height: 14),

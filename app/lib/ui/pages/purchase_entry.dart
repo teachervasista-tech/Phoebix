@@ -24,8 +24,8 @@ const lineKeys = ['batch', 'expiry', 'qty', 'free', 'rate', 'disc', 'gst', 'mrp'
 List<(String, String, double)> lineFields(BuildContext context) => [
   ('batch', context.l.batchRequired, 120.0), ('expiry', context.l.expiryRequired, 170.0), ('qty',
       context.l.qtyPacksRequired, 100.0), ('free', context.l.free, 80.0),
-  ('rate', context.l.ratePackRequired, 110.0), ('disc', context.l.disc2, 80.0), ('gst', context.l.gst4, 80.0), ('mrp',
-      context.l.mrp2, 100.0),
+  ('rate', context.l.ratePackRequired, 110.0), ('disc', context.l.discPercent, 80.0), ('gst', context.l.gstPercent, 80.0), ('mrp',
+      context.l.mrpRupees, 100.0),
   ('price', context.l.salePrice, 110.0),
 ];
 
@@ -432,7 +432,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final (label, controller) in [
-            (context.l.cashDiscount, _cashDiscount), (context.l.extraDiscount, _extraDiscount), (context.l.creditNote,
+            (context.l.cashDiscount, _cashDiscount), (context.l.extraDiscount, _extraDiscount), (context.l.creditNoteRupees,
                 _creditNote),
           ])
             SizedBox(width: 150, child: TextField(controller: controller, onChanged: (_) => _requote(),

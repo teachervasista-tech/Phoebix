@@ -554,15 +554,15 @@ class LTe extends L {
   }
 
   @override
-  String get finishOrDismissThePhonepePayment =>
+  String get finishPaymentBeforeNewBill =>
       'మరో బిల్ తెరిచే ముందు PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
 
   @override
-  String get finishOrDismissThePhonepePayment2 =>
+  String get finishPaymentBeforeSwitching =>
       'బిల్లులు మార్చే ముందు PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
 
   @override
-  String get finishOrDismissThePhonepePayment3 =>
+  String get finishPaymentFirst =>
       'ముందుగా PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
 
   @override
@@ -699,12 +699,12 @@ class LTe extends L {
   String get products => 'ప్రోడక్ట్‌లు';
 
   @override
-  String bill(Object total) {
+  String billSegment(Object total) {
     return 'బిల్ · $total';
   }
 
   @override
-  String bill2(Object number, Object cart) {
+  String billTab(Object number, Object cart) {
     return 'బిల్ $number$cart';
   }
 
@@ -801,12 +801,12 @@ class LTe extends L {
   }
 
   @override
-  String subtotal(Object subtotal) {
+  String subtotalLine(Object subtotal) {
     return 'ఉప మొత్తం  $subtotal';
   }
 
   @override
-  String billDiscount2(Object discount) {
+  String billDiscountLine(Object discount) {
     return 'బిల్ డిస్కౌంట్  −$discount';
   }
 
@@ -904,7 +904,7 @@ class LTe extends L {
   String get strips => 'స్ట్రిప్‌లు';
 
   @override
-  String perStrip(Object strip) {
+  String timesPerStrip(Object strip) {
     return '× స్ట్రిప్‌కు $strip';
   }
 
@@ -1178,7 +1178,7 @@ class LTe extends L {
   String get noDoctorsYet => 'ఇంకా డాక్టర్లు లేరు.';
 
   @override
-  String dr2(Object cells) {
+  String doctorTile(Object cells) {
     return 'డా. $cells';
   }
 
@@ -1292,7 +1292,7 @@ class LTe extends L {
   String get tapAMedicineToAddIt => 'బిల్‌కు జోడించడానికి మందును నొక్కండి.';
 
   @override
-  String customer2(Object customerName) {
+  String invoiceCustomer(Object customerName) {
     return 'కస్టమర్: $customerName';
   }
 
@@ -1307,7 +1307,7 @@ class LTe extends L {
   }
 
   @override
-  String get subtotal2 => 'ఉప మొత్తం';
+  String get subtotal => 'ఉప మొత్తం';
 
   @override
   String get discount => 'డిస్కౌంట్';
@@ -1351,7 +1351,7 @@ class LTe extends L {
   }
 
   @override
-  String prescription2(Object filename) {
+  String invoicePrescription(Object filename) {
     return 'ప్రిస్క్రిప్షన్: $filename';
   }
 
@@ -1388,12 +1388,12 @@ class LTe extends L {
   String get adjustedAgainstDues => 'బాకీలో సర్దుబాటు:';
 
   @override
-  String saved2(Object id, Object verb, Object total) {
+  String returnSaved(Object id, Object verb, Object total) {
     return '$id సేవ్ అయింది · $verb $total';
   }
 
   @override
-  String get enterWholeNumbers2 => 'పూర్ణ సంఖ్యలు నమోదు చేయండి.';
+  String get enterWholeNumbersSentence => 'పూర్ణ సంఖ్యలు నమోదు చేయండి.';
 
   @override
   String returnItemsFrom(Object saleId) {
@@ -1561,7 +1561,7 @@ class LTe extends L {
   String get expiryDateIfStock => 'గడువు తేదీ (స్టాక్ ఉంటే)';
 
   @override
-  String added2(Object name) {
+  String productAdded(Object name) {
     return '$name జోడించబడింది.';
   }
 
@@ -1570,7 +1570,7 @@ class LTe extends L {
       'అడ్మినిస్ట్రేటర్ మాత్రమే ప్రోడక్ట్‌లను మార్చగలరు.';
 
   @override
-  String edit(Object name) {
+  String editName(Object name) {
     return '$name మార్చండి';
   }
 
@@ -1702,7 +1702,7 @@ class LTe extends L {
   String get gst => 'GST';
 
   @override
-  String get perStrip2 => 'స్ట్రిప్‌కు';
+  String get perStrip => 'స్ట్రిప్‌కు';
 
   @override
   String get reorder => 'రీఆర్డర్';
@@ -1719,7 +1719,7 @@ class LTe extends L {
   }
 
   @override
-  String batchExp2(Object batch, Object expiry, Object price) {
+  String batchExpPrice(Object batch, Object expiry, Object price) {
     return 'బ్యాచ్ $batch · గడువు $expiry · $price';
   }
 
@@ -1729,12 +1729,12 @@ class LTe extends L {
   }
 
   @override
-  String batch2(Object batch) {
+  String batchLower(Object batch) {
     return 'బ్యాచ్ $batch';
   }
 
   @override
-  String expiry2(Object expiry) {
+  String expiryLower(Object expiry) {
     return 'గడువు $expiry';
   }
 
@@ -1908,7 +1908,7 @@ class LTe extends L {
   String get selectAUserFirst => 'ముందుగా ఒక యూజర్‌ను ఎంచుకోండి.';
 
   @override
-  String edit2(Object username) {
+  String editUser(Object username) {
     return '$username మార్చండి';
   }
 
@@ -1923,7 +1923,7 @@ class LTe extends L {
   String get resetPasswordOptional => 'పాస్‌వర్డ్ రీసెట్ (ఐచ్ఛికం)';
 
   @override
-  String saved3(Object username) {
+  String userSaved(Object username) {
     return '$username సేవ్ అయింది.';
   }
 
@@ -2003,7 +2003,7 @@ class LTe extends L {
       'యజమాని ఈ బ్రాంచ్‌ను స్టాక్ పంపమని అడగలేదు.';
 
   @override
-  String items2(Object cells, Object cells2) {
+  String transferTile(Object cells, Object cells2) {
     return '$cells ఐటమ్‌లు$cells2';
   }
 
@@ -2012,17 +2012,17 @@ class LTe extends L {
       'పరిమాణాలు పూర్ణ సంఖ్యలుగా ఉండాలి.';
 
   @override
-  String received2(Object text) {
+  String receivedQty(Object text) {
     return 'స్వీకరించినది $text';
   }
 
   @override
-  String to2(Object toName) {
+  String toBranch(Object toName) {
     return '$toName కు';
   }
 
   @override
-  String from2(Object fromName) {
+  String fromBranch(Object fromName) {
     return '$fromName నుండి';
   }
 
@@ -2038,7 +2038,7 @@ class LTe extends L {
       'వచ్చినది నమోదు చేయండి. అదే బ్యాచ్‌లుగా ఈ బ్రాంచ్ స్టాక్‌లో చేరుతుంది.';
 
   @override
-  String batchExp3(Object batch, Object expiry) {
+  String batchExpLower(Object batch, Object expiry) {
     return 'బ్యాచ్ $batch · గడువు $expiry';
   }
 
@@ -2149,7 +2149,7 @@ class LTe extends L {
   String get distributors => 'డిస్ట్రిబ్యూటర్లు';
 
   @override
-  String get bill3 => 'బిల్';
+  String get bill => 'బిల్';
 
   @override
   String get invoiceNo => 'ఇన్వాయిస్ నం.';
@@ -2175,12 +2175,12 @@ class LTe extends L {
   String get cancelBill => 'బిల్ రద్దు చేయండి';
 
   @override
-  String cancelled2(Object id) {
+  String purchaseCancelled(Object id) {
     return '$id రద్దు అయింది.';
   }
 
   @override
-  String gst3(Object bill, Object total, Object tax) {
+  String purchasesSummary(Object bill, Object total, Object tax) {
     return '$bill · $total · GST $tax';
   }
 
@@ -2191,12 +2191,12 @@ class LTe extends L {
   String get viewBill => 'బిల్ చూడండి';
 
   @override
-  String invoice2(Object distributorName, Object invoiceNo) {
+  String distributorInvoice(Object distributorName, Object invoiceNo) {
     return '$distributorName · ఇన్వాయిస్ $invoiceNo';
   }
 
   @override
-  String enteredBy2(
+  String purchaseDetails(
     Object id,
     Object date,
     Object payment,
@@ -2210,7 +2210,12 @@ class LTe extends L {
   String get taxable => 'పన్ను విధించదగినది';
 
   @override
-  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4) {
+  String purchaseLineTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  ) {
     return 'బ్యాచ్ $cells · గడువు $cells2 · $cells3 × $cells4';
   }
 
@@ -2229,7 +2234,7 @@ class LTe extends L {
   }
 
   @override
-  String total2(Object total) {
+  String totalAmount(Object total) {
     return 'మొత్తం $total';
   }
 
@@ -2257,12 +2262,12 @@ class LTe extends L {
       'అడ్మినిస్ట్రేటర్ మాత్రమే డిస్ట్రిబ్యూటర్లకు చెల్లింపులు నమోదు చేయగలరు.';
 
   @override
-  String pay(Object name) {
+  String payName(Object name) {
     return '$name కు చెల్లించండి';
   }
 
   @override
-  String outstanding2(Object balance) {
+  String outstandingAmount(Object balance) {
     return 'బాకీ $balance';
   }
 
@@ -2302,13 +2307,13 @@ class LTe extends L {
   String get ratePackRequired => 'రేటు/ప్యాక్ ₹ *';
 
   @override
-  String get disc2 => 'డిస్క్ %';
+  String get discPercent => 'డిస్క్ %';
 
   @override
-  String get gst4 => 'GST %';
+  String get gstPercent => 'GST %';
 
   @override
-  String get mrp2 => 'MRP ₹';
+  String get mrpRupees => 'MRP ₹';
 
   @override
   String get salePrice => 'అమ్మకపు ధర ₹';
@@ -2382,7 +2387,7 @@ class LTe extends L {
   String get extraDiscount => 'అదనపు డిస్కౌంట్ ₹';
 
   @override
-  String get creditNote => 'క్రెడిట్ నోట్ ₹';
+  String get creditNoteRupees => 'క్రెడిట్ నోట్ ₹';
 
   @override
   String available(Object creditNotes) {
@@ -2494,7 +2499,7 @@ class LTe extends L {
   String get saveReturnCreditNote => 'రిటర్న్ / క్రెడిట్ నోట్ సేవ్ చేయండి';
 
   @override
-  String get creditNote2 => 'క్రెడిట్ నోట్';
+  String get creditNote => 'క్రెడిట్ నోట్';
 
   @override
   String get pastReturns => 'పాత రిటర్న్‌లు';
@@ -2639,7 +2644,7 @@ class LTe extends L {
   }
 
   @override
-  String get pay2 => 'చెల్లింపు';
+  String get pay => 'చెల్లింపు';
 
   @override
   String get returned => 'తిరిగి ఇచ్చినది';
@@ -2660,12 +2665,12 @@ class LTe extends L {
   }
 
   @override
-  String cancelled3(Object id, Object note) {
+  String saleCancelledWithNote(Object id, Object note) {
     return '$id రద్దు అయింది.\n\n$note';
   }
 
   @override
-  String returned2(Object bill, Object total, Object returned) {
+  String salesSummary(Object bill, Object total, Object returned) {
     return '$bill · $total · తిరిగి ఇచ్చినది $returned';
   }
 
@@ -2689,7 +2694,7 @@ class LTe extends L {
   String get savePrescription => 'ప్రిస్క్రిప్షన్ సేవ్ చేయండి';
 
   @override
-  String get no2 => 'నం.';
+  String get number => 'నం.';
 
   @override
   String get customerDistributor => 'కస్టమర్ / డిస్ట్రిబ్యూటర్';
@@ -2762,7 +2767,7 @@ class LTe extends L {
       'ఈ కాలంలో పన్ను విధించదగిన అమ్మకాలు లేదా కొనుగోళ్లు లేవు.';
 
   @override
-  String gst5(Object cells) {
+  String gstRateTile(Object cells) {
     return 'GST $cells';
   }
 
@@ -2854,7 +2859,7 @@ class LTe extends L {
   String get qty => 'పరిమాణం';
 
   @override
-  String cancelled4(Object invoice) {
+  String invoiceCancelled(Object invoice) {
     return '$invoice (రద్దు)';
   }
 
@@ -2869,7 +2874,12 @@ class LTe extends L {
       'షెడ్యూల్ H1 లేదా X మందు ప్రతి అమ్మకం, బిల్‌లో నమోదైన పేషెంట్, ప్రిస్క్రైబర్ వివరాలతో. చివరి నమోదు నుండి మూడేళ్ల పాటు రిజిస్టర్ ఉంచండి.';
 
   @override
-  String dr3(Object cells, Object cells2, Object cells3, Object cells4) {
+  String registerTile(
+    Object cells,
+    Object cells2,
+    Object cells3,
+    Object cells4,
+  ) {
     return '$cells · $cells2 · $cells3 · డా. $cells4';
   }
 
@@ -3130,7 +3140,7 @@ class LTe extends L {
   String get pairAPhoneOrTablet => 'ఫోన్ లేదా టాబ్లెట్ జత చేయండి…';
 
   @override
-  String get pairAPhoneOrTablet2 => 'ఫోన్ లేదా టాబ్లెట్ జత చేయండి';
+  String get pairAPhoneOrTabletTitle => 'ఫోన్ లేదా టాబ్లెట్ జత చేయండి';
 
   @override
   String get n1ConnectThePhoneToThis =>
@@ -3174,10 +3184,10 @@ class LTe extends L {
       'ఐచ్ఛికం. బిల్లులపై \"చెల్లించాల్సింది\" గా ముద్రించే ఖాతా. తర్వాత సెట్టింగ్‌లలో జోడించవచ్చు లేదా మార్చవచ్చు.';
 
   @override
-  String get edit3 => 'మార్చండి';
+  String get edit => 'మార్చండి';
 
   @override
-  String edit4(Object title) {
+  String editSection(Object title) {
     return '$title మార్చండి';
   }
 
@@ -3208,4 +3218,308 @@ class LTe extends L {
   @override
   String get registrationDetailsCopiedPasteThemInto =>
       'రిజిస్ట్రేషన్ వివరాలు కాపీ అయ్యాయి. ఈమెయిల్‌లో పేస్ట్ చేయండి.';
+
+  @override
+  String get backupSaved => 'బ్యాకప్ సేవ్ అయింది.';
+
+  @override
+  String get backupSavedAndCopiedToThe =>
+      'బ్యాకప్ సేవ్ అయింది (క్లౌడ్ ఫోల్డర్‌కు కూడా కాపీ అయింది).';
+
+  @override
+  String get licensed => 'లైసెన్స్ ఉంది';
+
+  @override
+  String licenceValidUntilWorksOfflineUntil(
+    Object until,
+    Object offline,
+    Object checked,
+  ) {
+    return 'లైసెన్స్ చెల్లుబాటు $until వరకు · $offline వరకు ఆఫ్‌లైన్‌లో పనిచేస్తుంది · చివరి ఆన్‌లైన్ తనిఖీ $checked';
+  }
+
+  @override
+  String get noExpiry => 'గడువు లేదు';
+
+  @override
+  String lastSentSummary(Object when, Object waiting, Object server) {
+    return 'చివరిగా పంపినది $when · $waiting · $server';
+  }
+
+  @override
+  String get never => 'ఎప్పుడూ లేదు';
+
+  @override
+  String get nothingWaiting => 'ఏదీ వేచి లేదు';
+
+  @override
+  String changesWaiting(Object n) {
+    return '$n మార్పులు వేచి ఉన్నాయి';
+  }
+
+  @override
+  String onTheNewSalePageOffers(Object mode) {
+    return 'ఆన్: కొత్త అమ్మకం పేజీ PhonePe ద్వారా UPI, కార్డ్ చెల్లింపులు అందిస్తుంది ($mode).';
+  }
+
+  @override
+  String get live => 'లైవ్';
+
+  @override
+  String get testMode => 'టెస్ట్ మోడ్';
+
+  @override
+  String get backupSettingsSaved => 'బ్యాకప్ సెట్టింగ్‌లు సేవ్ అయ్యాయి.';
+
+  @override
+  String get backupSavedOnThisPcOnly => 'బ్యాకప్ ఈ PC లో మాత్రమే సేవ్ అయింది';
+
+  @override
+  String savedTheCopyToTheCloud(Object file, Object cloudError) {
+    return 'సేవ్ అయింది: $file\n\nక్లౌడ్ ఫోల్డర్‌కు కాపీ విఫలమైంది: $cloudError';
+  }
+
+  @override
+  String get noBackupsHaveBeenSavedYet => 'ఇంకా బ్యాకప్‌లు సేవ్ కాలేదు.';
+
+  @override
+  String get restoreBackup => 'బ్యాకప్ పునరుద్ధరించండి';
+
+  @override
+  String replaceAllCurrentDataWithThis(Object r) {
+    return 'ప్రస్తుత డేటా అంతా ఈ బ్యాకప్‌తో మార్చాలా?\n\n$r\n\nముందుగా ప్రస్తుత డేటాకు భద్రతా బ్యాకప్ తీసుకుంటుంది. తర్వాత అందరూ, ఫోన్లతో సహా, మళ్ళీ సైన్ ఇన్ చేయాలి.';
+  }
+
+  @override
+  String get restore => 'పునరుద్ధరించండి';
+
+  @override
+  String get backupRestored => 'బ్యాకప్ పునరుద్ధరించబడింది';
+
+  @override
+  String theDataIsNowAsIt(Object safetyBackup) {
+    return 'డేటా ఇప్పుడు బ్యాకప్‌లో ఉన్నట్లు ఉంది. కొనసాగడానికి మళ్ళీ సైన్ ఇన్ చేయండి.\n\nపునరుద్ధరణకు ముందు డేటా భద్రతా బ్యాకప్:\n$safetyBackup';
+  }
+
+  @override
+  String get noBackupHasBeenTakenYet => 'ఇంకా బ్యాకప్ తీసుకోలేదు.';
+
+  @override
+  String lastBackup(Object lastOk, Object lastStatus) {
+    return 'చివరి బ్యాకప్ $lastOk · $lastStatus';
+  }
+
+  @override
+  String get browse => 'బ్రౌజ్ చేయండి…';
+
+  @override
+  String get backups => 'బ్యాకప్‌లు';
+
+  @override
+  String get phoebixSavesACopyOfAll =>
+      'Phoebix ప్రతిరోజూ, మూసేటప్పుడూ డేటా అంతటి కాపీ సేవ్ చేస్తుంది. క్లౌడ్ ఫోల్డర్ (Google Drive లేదా OneDrive for desktop) ఈ PC కి దూరంగా కూడా ఒక కాపీ ఉంచుతుంది.';
+
+  @override
+  String get backupFolder => 'బ్యాకప్ ఫోల్డర్';
+
+  @override
+  String get chooseTheBackupFolder => 'బ్యాకప్ ఫోల్డర్ ఎంచుకోండి';
+
+  @override
+  String get cloudFolderOptional => 'క్లౌడ్ ఫోల్డర్ (ఐచ్ఛికం)';
+
+  @override
+  String get eGAFolderInsideGoogle =>
+      'ఉదా. Google Drive లేదా OneDrive లోపలి ఫోల్డర్';
+
+  @override
+  String get chooseACloudSyncedFolder =>
+      'క్లౌడ్‌తో సింక్ అయ్యే ఫోల్డర్ ఎంచుకోండి';
+
+  @override
+  String use(Object s) {
+    return '$s వాడండి';
+  }
+
+  @override
+  String get backupsToKeep => 'ఉంచాల్సిన బ్యాకప్‌లు';
+
+  @override
+  String get backUpAutomatically => 'ఆటోమేటిక్‌గా బ్యాకప్ చేయండి';
+
+  @override
+  String get onceADayAndWhenPhoebix => 'రోజుకు ఒకసారి, Phoebix మూసేటప్పుడు';
+
+  @override
+  String get ok => 'సరే';
+
+  @override
+  String get restoreABackup => 'బ్యాకప్ పునరుద్ధరించండి…';
+
+  @override
+  String get openBackupFolder => 'బ్యాకప్ ఫోల్డర్ తెరవండి';
+
+  @override
+  String get saveBackupSettings => 'బ్యాకప్ సెట్టింగ్‌లు సేవ్ చేయండి';
+
+  @override
+  String get working => 'పని జరుగుతోంది…';
+
+  @override
+  String get backUpNow => 'ఇప్పుడే బ్యాకప్ చేయండి';
+
+  @override
+  String get chooseAPhoebixBackup => 'Phoebix బ్యాకప్ ఎంచుకోండి';
+
+  @override
+  String get restoreABackupTitle => 'బ్యాకప్ పునరుద్ధరించండి';
+
+  @override
+  String get backup => 'బ్యాకప్';
+
+  @override
+  String get where => 'ఎక్కడ';
+
+  @override
+  String get savedAt => 'సేవ్ అయినది';
+
+  @override
+  String get size => 'పరిమాణం';
+
+  @override
+  String get noBackupsFoundInTheBackup => 'బ్యాకప్ ఫోల్డర్లలో బ్యాకప్‌లు లేవు.';
+
+  @override
+  String get chooseAnotherFile => 'వేరే ఫైల్ ఎంచుకోండి…';
+
+  @override
+  String get licenceCheckedOnline => 'లైసెన్స్ ఆన్‌లైన్‌లో తనిఖీ అయింది.';
+
+  @override
+  String get couldNotReachTheLicenceServer =>
+      'లైసెన్స్ సర్వర్‌ను చేరలేకపోయాం; సేవ్ అయిన లైసెన్స్ వాడుతోంది.';
+
+  @override
+  String get deactivateThisComputer => 'ఈ కంప్యూటర్‌ను డీయాక్టివేట్ చేయండి';
+
+  @override
+  String get releaseThisComputerSLicenceSo =>
+      'వేరే కంప్యూటర్‌లో యాక్టివేట్ చేయడానికి ఈ కంప్యూటర్ లైసెన్స్ విడుదల చేయాలా?\n\nతదుపరి సారి ఇక్కడ వాడినప్పుడు Phoebix లైసెన్స్ కీ అడుగుతుంది. ఇంటర్నెట్ అవసరం.';
+
+  @override
+  String get deactivate => 'డీయాక్టివేట్ చేయండి';
+
+  @override
+  String licenceKeyComputerId(Object keyHint, Object fingerprint) {
+    return 'లైసెన్స్ కీ $keyHint · కంప్యూటర్ ID $fingerprint';
+  }
+
+  @override
+  String get licence => 'లైసెన్స్';
+
+  @override
+  String get deactivateThisComputerButton =>
+      'ఈ కంప్యూటర్‌ను డీయాక్టివేట్ చేయండి…';
+
+  @override
+  String get checking => 'తనిఖీ జరుగుతోంది…';
+
+  @override
+  String get checkLicenceNow => 'ఇప్పుడే లైసెన్స్ తనిఖీ చేయండి';
+
+  @override
+  String get disconnectFromTheHeadOffice =>
+      'హెడ్ ఆఫీస్ నుండి డిస్‌కనెక్ట్ చేయండి';
+
+  @override
+  String get stopSendingThisBranchSBills =>
+      'ఈ బ్రాంచ్ బిల్లులు, స్టాక్, ఖాతాలను హెడ్ ఆఫీస్‌కు పంపడం ఆపాలా?\n\nఇక్కడ ఏదీ తొలగించబడదు. మళ్ళీ కనెక్ట్ చేయాలంటే కొత్త ఎన్‌రోల్‌మెంట్ కోడ్ కావాలి.';
+
+  @override
+  String get disconnectedFromTheHeadOffice =>
+      'హెడ్ ఆఫీస్ నుండి డిస్‌కనెక్ట్ అయింది.';
+
+  @override
+  String get forAPharmacyWithSeveralBranches =>
+      'చాలా బ్రాంచ్‌లు ఉన్న ఫార్మసీ కోసం: ఈ కంప్యూటర్ తన బిల్లులు, స్టాక్, ఖాతాలను హెడ్ ఆఫీస్‌కు పంపుతుంది, అక్కడ యజమాని అన్ని బ్రాంచ్‌లను కలిపి చూస్తారు. బిల్లింగ్ దీని కోసం ఆగదు, ముందులాగే ఆఫ్‌లైన్‌లో పని చేస్తుంది.';
+
+  @override
+  String get headOfficeAddress => 'హెడ్ ఆఫీస్ చిరునామా';
+
+  @override
+  String get enrolmentCode => 'ఎన్‌రోల్‌మెంట్ కోడ్';
+
+  @override
+  String get connectedToTheHeadOffice => 'హెడ్ ఆఫీస్‌కు కనెక్ట్ అయింది.';
+
+  @override
+  String get connecting => 'కనెక్ట్ అవుతోంది…';
+
+  @override
+  String connectedToAs(Object orgName, Object branchName) {
+    return '✔ $orgName కు $branchName గా కనెక్ట్ అయింది';
+  }
+
+  @override
+  String get disconnectButton => 'డిస్‌కనెక్ట్ చేయండి…';
+
+  @override
+  String get sentToTheHeadOffice => 'హెడ్ ఆఫీస్‌కు పంపబడింది.';
+
+  @override
+  String get syncNow => 'ఇప్పుడే సింక్ చేయండి';
+
+  @override
+  String get headOffice => 'హెడ్ ఆఫీస్';
+
+  @override
+  String get phonepeSettingsSaved => 'PhonePe సెట్టింగ్‌లు సేవ్ అయ్యాయి.';
+
+  @override
+  String get onlinePaymentsPhonepe => 'ఆన్‌లైన్ చెల్లింపులు (PhonePe)';
+
+  @override
+  String get upiAndCardPaymentsAtThe =>
+      'కౌంటర్ వద్ద PhonePe ద్వారా UPI, కార్డ్ చెల్లింపులు. PhonePe బిజినెస్ డాష్‌బోర్డ్ (Developer settings) నుండి కీలు నమోదు చేయండి. ఒక చెల్లింపు విజయవంతం అయ్యే వరకు Test వాడండి.';
+
+  @override
+  String get testSandbox => 'Test (శాండ్‌బాక్స్)';
+
+  @override
+  String get liveProduction => 'Live (ప్రొడక్షన్)';
+
+  @override
+  String get clientId => 'Client ID';
+
+  @override
+  String get clientVersion => 'Client version';
+
+  @override
+  String get clientSecret => 'Client secret';
+
+  @override
+  String get savedTypeToReplace => 'సేవ్ అయింది · మార్చడానికి టైప్ చేయండి';
+
+  @override
+  String get offEnterAllThreeKeysTo =>
+      'ఆఫ్: PhonePe ద్వారా UPI, కార్డ్ చెల్లింపులు తీసుకోవడానికి మూడు కీలు నమోదు చేయండి.';
+
+  @override
+  String get savePhonepeSettings => 'PhonePe సెట్టింగ్‌లు సేవ్ చేయండి';
+
+  @override
+  String batchLine(
+    Object qty,
+    Object price,
+    Object batch,
+    Object expiry,
+    Object gst,
+  ) {
+    return '$qty × $price · బ్యాచ్ $batch · గడువు $expiry · GST $gst%';
+  }
+
+  @override
+  String discSuffix(Object disc) {
+    return ' · డిస్క్ $disc';
+  }
 }

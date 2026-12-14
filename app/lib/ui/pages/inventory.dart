@@ -240,7 +240,7 @@ class _InventoryPageState extends State<InventoryPage> {
     if (product == null || !mounted) return;
     setState(() => _selected = product.str('id'));
     _app.dataChanged();
-    toast(context, context.l.added2(product.str('name')));
+    toast(context, context.l.productAdded(product.str('name')));
   }
 
   Future<void> _edit() async {
@@ -252,7 +252,7 @@ class _InventoryPageState extends State<InventoryPage> {
     if (product == null) return;
     Json? updated;
     await showForm(context,
-        title: context.l.edit(product.str('name')),
+        title: context.l.editName(product.str('name')),
         submitText: context.l.saveChanges,
         note: context.l.changingTabletsPerStripConvertsThe(product.str('centralId').isEmpty ? '' : ' This product comes from the head office: its details, and its '
                 'price unless this branch keeps its own, change when the head office changes them.'),
@@ -460,7 +460,7 @@ class _InventoryPageState extends State<InventoryPage> {
   List<(String, int, TextAlign)> get _columns => [
     (context.l.product, 0, TextAlign.left), (context.l.category, 110, TextAlign.left), (context.l.hsn, 80, TextAlign.left),
     (context.l.gst, 50, TextAlign.right), (context.l.batch, 100, TextAlign.left), (context.l.expiry, 96, TextAlign.left),
-    (context.l.perStrip2, 80, TextAlign.right), (context.l.stock, 130, TextAlign.right), (context.l.reorder, 70,
+    (context.l.perStrip, 80, TextAlign.right), (context.l.stock, 130, TextAlign.right), (context.l.reorder, 70,
         TextAlign.right),
     (context.l.price, 86, TextAlign.right), (context.l.mrp, 86, TextAlign.right),
   ];
@@ -545,7 +545,7 @@ class _InventoryPageState extends State<InventoryPage> {
         if (row.warn) TextSpan(text: '${row.alert} · ', style: const TextStyle(color: Palette.coral, fontWeight: FontWeight.w600)),
         TextSpan(text: b == null
             ? context.l.noStock(inr(p.money('price')))
-            : context.l.batchExp2(b.str('batch'), b.str('expiry'), inr(p.money('price')))),
+            : context.l.batchExpPrice(b.str('batch'), b.str('expiry'), inr(p.money('price')))),
       ])),
       trailing: Text(rules.formatStock(b?.integer('stock') ?? 0, perPack)),
       onTap: () => _productActions(p),
@@ -578,8 +578,8 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
       });
     final details = [
       context.l.code(scan.str('code')),
-      if (scan.str('batch').isNotEmpty) context.l.batch2(scan.str('batch')),
-      if (scan.str('expiry').isNotEmpty) context.l.expiry2(scan.str('expiry')),
+      if (scan.str('batch').isNotEmpty) context.l.batchLower(scan.str('batch')),
+      if (scan.str('expiry').isNotEmpty) context.l.expiryLower(scan.str('expiry')),
     ].join(' · ');
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.pop(context)},

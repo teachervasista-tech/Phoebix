@@ -13,6 +13,7 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 String _when(String stamp) => stamp.isEmpty ? '' : stamp.replaceAll('T', ' ').padRight(16).substring(0, 16);
 
@@ -67,7 +68,7 @@ class _BackupPanelState extends State<BackupPanel> {
       return false;
     }
     setState(() => _error = null);
-    if (!quiet && mounted) toast(context, 'Backup settings saved.');
+    if (!quiet && mounted) toast(context, context.l.backupSettingsSaved);
     return true;
   }
 
@@ -84,10 +85,10 @@ class _BackupPanelState extends State<BackupPanel> {
       final result = await guard(context, () => _app.api.record('backup.now'));
       if (result == null || !mounted) return;
       if (result.str('cloudError').isNotEmpty) {
-        await showMessage(context, 'Backup saved on this PC only',
-            'Saved: ${result.str('file')}\n\nThe copy to the cloud folder failed: ${result.str('cloudError')}');
+        await showMessage(context, context.l.backupSavedOnThisPcOnly,
+            context.l.savedTheCopyToTheCloud(result.str('file'), result.str('cloudError')));
       } else {
-        toast(context, 'Backup saved${result['cloudFile'] != null ? ' (and copied to the cloud folder)' : ''}.');
+        toast(context, result['cloudFile'] != null ? context.l.backupSavedAndCopiedToThe : context.l.backupSaved);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -99,7 +100,7 @@ class _BackupPanelState extends State<BackupPanel> {
 
   Future<void> _openFolder(String folder) async {
     final problem = await openPath(folder);
-    if (problem != null && mounted) toast(context, 'No backups have been saved yet.');
+    if (problem != null && mounted) toast(context, context.l.noBackupsHaveBeenSavedYet);
   }
 
   Future<void> _restore() async {
@@ -107,10 +108,9 @@ class _BackupPanelState extends State<BackupPanel> {
     if (backups == null || !mounted) return;
     final path = await showDialog<String>(context: context, builder: (_) => _RestoreDialog(backups));
     if (path == null || !mounted) return;
-    if (!await confirm(context, 'Restore backup',
-        'Replace ALL current data with this backup?\n\n${path.split(RegExp(r'[\\/]')).last}\n\nA safety backup of the '
-        'current data is taken first. Everyone, phones included, signs in again afterwards.',
-        action: 'Restore')) {
+    if (!await confirm(context, context.l.restoreBackup,
+        context.l.replaceAllCurrentDataWithThis(path.split(RegExp(r'[\\/]')).last),
+        action: context.l.restore)) {
       return;
     }
     if (!mounted) return;
@@ -118,9 +118,8 @@ class _BackupPanelState extends State<BackupPanel> {
     final result = await guard(context, () => _app.api.record('backup.restore', {'path': path}));
     if (mounted) setState(() => _busy = false);
     if (result == null || !mounted) return;
-    await showMessage(context, 'Backup restored',
-        'The data is now as it was in the backup. Sign in again to continue.\n\nSafety backup of the data before '
-        'the restore:\n${result.str('safetyBackup')}');
+    await showMessage(context, context.l.backupRestored,
+        context.l.theDataIsNowAsIt(result.str('safetyBackup')));
     await _app.signOut();
   }
 
@@ -137,8 +136,8 @@ class _BackupPanelState extends State<BackupPanel> {
           final wide = isWide(context);
           final lastOk = settings.str('lastOk');
           final status = lastOk.isEmpty
-              ? 'No backup has been taken yet.'
-              : 'Last backup ${_when(lastOk)} · ${settings.str('lastStatus')}';
+              ? context.l.noBackupHasBeenTakenYet
+              : context.l.lastBackup(_when(lastOk), settings.str('lastStatus'));
           Widget folder(String label, TextEditingController c, String hint, String title) => SizedBox(
                 width: wide ? 540 : double.infinity,
                 child: TextField(
@@ -146,40 +145,39 @@ class _BackupPanelState extends State<BackupPanel> {
                   decoration: InputDecoration(
                     labelText: label,
                     hintText: hint,
-                    suffixIcon: IconButton(tooltip: 'Browse…', icon: const Icon(Icons.folder_open_outlined),
+                    suffixIcon: IconButton(tooltip: context.l.browse, icon: const Icon(Icons.folder_open_outlined),
                         onPressed: () => _browse(c, title)),
                   ),
                 ),
               );
           return Panel(
-            title: 'Backups',
+            title: context.l.backups,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              const Text('Phoebix saves a copy of all data every day and when it closes. A cloud folder (Google Drive '
-                  'or OneDrive for desktop) keeps a copy away from this PC too.', style: TextStyles.small),
+              Text(context.l.phoebixSavesACopyOfAll, style: TextStyles.small),
               const SizedBox(height: 10),
               Wrap(spacing: 12, runSpacing: 10, children: [
-                folder('Backup folder', _local, settings.str('effectiveLocalDir'), 'Choose the backup folder'),
-                folder('Cloud folder (optional)', _cloud, 'e.g. a folder inside Google Drive or OneDrive',
-                    'Choose a cloud-synced folder'),
+                folder(context.l.backupFolder, _local, settings.str('effectiveLocalDir'), context.l.chooseTheBackupFolder),
+                folder(context.l.cloudFolderOptional, _cloud, context.l.eGAFolderInsideGoogle,
+                    context.l.chooseACloudSyncedFolder),
               ]),
               if (suggestions.isNotEmpty && _cloud.text.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final s in suggestions)
-                      ActionChip(label: Text('Use $s'), onPressed: () => setState(() => _cloud.text = s)),
+                      ActionChip(label: Text(context.l.use(s)), onPressed: () => setState(() => _cloud.text = s)),
                   ]),
                 ),
               const SizedBox(height: 10),
               Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 SizedBox(width: 160, child: TextField(controller: _keep, keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Backups to keep'))),
+                    decoration: InputDecoration(labelText: context.l.backupsToKeep))),
                 SizedBox(
                   width: 380,
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Back up automatically'),
-                    subtitle: const Text('Once a day, and when Phoebix closes'),
+                    title: Text(context.l.backUpAutomatically),
+                    subtitle: Text(context.l.onceADayAndWhenPhoebix),
                     value: _auto,
                     onChanged: (v) => setState(() => _auto = v),
                   ),
@@ -189,15 +187,15 @@ class _BackupPanelState extends State<BackupPanel> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(status, key: const Key('backup-status'),
-                    style: TextStyle(color: settings.str('lastStatus').startsWith('OK') ? Palette.green : Palette.muted)),
+                    style: TextStyle(color: settings.str('lastStatus').startsWith(context.l.ok) ? Palette.green : Palette.muted)),
               ),
               Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-                OutlinedButton(onPressed: _busy ? null : _restore, child: const Text('Restore a backup…')),
+                OutlinedButton(onPressed: _busy ? null : _restore, child: Text(context.l.restoreABackup)),
                 OutlinedButton(onPressed: () => _openFolder(settings.str('effectiveLocalDir')),
-                    child: const Text('Open backup folder')),
-                OutlinedButton(onPressed: _busy ? null : _save, child: const Text('Save backup settings')),
+                    child: Text(context.l.openBackupFolder)),
+                OutlinedButton(onPressed: _busy ? null : _save, child: Text(context.l.saveBackupSettings)),
                 FilledButton(key: const Key('backup-now'), onPressed: _busy ? null : _backupNow,
-                    child: Text(_busy ? 'Working…' : 'Back up now')),
+                    child: Text(_busy ? context.l.working : context.l.backUpNow)),
               ]),
             ]),
           );
@@ -212,33 +210,34 @@ class _RestoreDialog extends StatelessWidget {
   final List<Json> backups;
 
   Future<void> _other(BuildContext context) async {
-    final file = await FilePicker.pickFile(dialogTitle: 'Choose a Phoebix backup', type: FileType.custom,
+    final file = await FilePicker.pickFile(dialogTitle: context.l.chooseAPhoebixBackup, type: FileType.custom,
         allowedExtensions: const ['zip', 'sqlite3']);
     if (file?.path != null && context.mounted) Navigator.pop(context, file!.path);
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Restore a backup'),
+        title: Text(context.l.restoreABackupTitle),
         content: SizedBox(
           width: 560,
           height: 360,
           child: SimpleTable(
-            columns: const [Col('Backup'), Col('Where', 70), Col('Saved', 140), Col.right('Size', 80)],
+            columns: [Col(context.l.backup), Col(context.l.where, 70), Col(context.l.savedAt, 140),
+                Col.right(context.l.size, 80)],
             rows: [
               for (final b in backups)
                 Cells(b.str('path'), [b.str('name'), b.str('where'), _when(b.str('modified')), _size(b.integer('size'))]),
             ],
             onSelect: (path) => Navigator.pop(context, path),
-            empty: 'No backups found in the backup folders.',
+            empty: context.l.noBackupsFoundInTheBackup,
             compact: (row) => ListTile(dense: true, title: Text(row.cells[0]),
                 subtitle: Text('${row.cells[1]} · ${row.cells[2]} · ${row.cells[3]}'),
                 onTap: () => Navigator.pop(context, row.id)),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          OutlinedButton(onPressed: () => _other(context), child: const Text('Choose another file…')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
+          OutlinedButton(onPressed: () => _other(context), child: Text(context.l.chooseAnotherFile)),
         ],
       );
 }
@@ -264,15 +263,14 @@ class _LicencePanelState extends State<LicencePanel> {
     final online = (app.licence ?? const <String, Object?>{}).str('lastOnline');
     toast(context, online.isNotEmpty && DateTime.tryParse(online) != null &&
             DateTime.now().toUtc().difference(DateTime.parse(online)).inMinutes < 2
-        ? 'Licence checked online.'
-        : 'Could not reach the licence server; using the saved licence.');
+        ? context.l.licenceCheckedOnline
+        : context.l.couldNotReachTheLicenceServer);
   }
 
   Future<void> _deactivate() async {
     final app = AppScope.of(context, listen: false);
-    if (!await confirm(context, 'Deactivate this computer',
-        "Release this computer's licence so it can be activated on another computer?\n\nPhoebix will ask for the "
-        'licence key the next time it is used here. Needs internet.', action: 'Deactivate')) {
+    if (!await confirm(context, context.l.deactivateThisComputer,
+        context.l.releaseThisComputerSLicenceSo, action: context.l.deactivate)) {
       return;
     }
     if (!mounted) return;
@@ -286,20 +284,22 @@ class _LicencePanelState extends State<LicencePanel> {
     final renew = s.str('renewBy');
     final expiry = s.str('licenseExpiry');
     final lines = [
-      '${s.flag('ok') ? '✔ Licensed' : '✖ ${s.str('message')}'}${s.str('licenseName').isEmpty ? '' : ' · ${s.str('licenseName')}'}',
-      'Licence key ${s.str('keyHint', '—')} · computer ID ${s.str('fingerprint', '—')}',
-      'Licence valid until ${expiry.isEmpty ? 'no expiry' : expiry.substring(0, expiry.length.clamp(0, 10))} · works '
-          'offline until ${renew.isEmpty ? '—' : renew.substring(0, renew.length.clamp(0, 10))} · last online check '
-          '${s.str('lastOnline').isEmpty ? 'never' : _when(s.str('lastOnline'))}',
+      '${s.flag('ok') ? '✔ ${context.l.licensed}' : '✖ ${s.str('message')}'}${s.str('licenseName').isEmpty ? '' : ' · ${s.str('licenseName')}'}',
+      context.l.licenceKeyComputerId(s.str('keyHint', '—'), s.str('fingerprint', '—')),
+      context.l.licenceValidUntilWorksOfflineUntil(
+          expiry.isEmpty ? context.l.noExpiry : expiry.substring(0, expiry.length.clamp(0, 10)),
+          renew.isEmpty ? '—' : renew.substring(0, renew.length.clamp(0, 10)),
+          s.str('lastOnline').isEmpty ? context.l.never : _when(s.str('lastOnline'))),
     ];
     return Panel(
-      title: 'Licence',
+      title: context.l.licence,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(lines.join('\n'), key: const Key('licence-status')),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-          OutlinedButton(onPressed: _busy ? null : _deactivate, child: const Text('Deactivate this computer…')),
-          FilledButton(onPressed: _busy ? null : _check, child: Text(_busy ? 'Checking…' : 'Check licence now')),
+          OutlinedButton(onPressed: _busy ? null : _deactivate, child: Text(context.l.deactivateThisComputerButton)),
+          FilledButton(onPressed: _busy ? null : _check,
+              child: Text(_busy ? context.l.checking : context.l.checkLicenceNow)),
         ]),
       ]),
     );
@@ -351,12 +351,12 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
   }
 
   Future<void> _disconnect() async {
-    if (!await confirm(context, 'Disconnect from the head office',
-        'Stop sending this branch\'s bills, stock and accounts to the head office?\n\nNothing is deleted here. To '
-        'connect again you need a new enrolment code.', action: 'Disconnect')) {
+    final done = context.l.disconnectedFromTheHeadOffice;
+    if (!await confirm(context, context.l.disconnectFromTheHeadOffice,
+        context.l.stopSendingThisBranchSBills, action: context.l.disconnect)) {
       return;
     }
-    await _run('hq.disconnect', const {}, 'Disconnected from the head office.');
+    await _run('hq.disconnect', const {}, done);
   }
 
   @override
@@ -370,25 +370,23 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
             body = [Text(s.str('reason'), key: const Key('hq-unavailable'), style: TextStyles.muted)];
           } else if (!s.flag('enrolled')) {
             body = [
-              const Text('For a pharmacy with several branches: this computer sends its bills, stock and accounts to '
-                  'the head office, where the owner sees every branch together. Billing never waits for it, and '
-                  'works offline as before.', style: TextStyles.small),
+              Text(context.l.forAPharmacyWithSeveralBranches, style: TextStyles.small),
               const SizedBox(height: 10),
               Wrap(spacing: 12, runSpacing: 10, children: [
                 field(TextField(key: const Key('hq-server'), controller: _server,
-                    decoration: const InputDecoration(labelText: 'Head-office address', hintText: 'https://…'))),
+                    decoration: InputDecoration(labelText: context.l.headOfficeAddress, hintText: 'https://…'))),
                 field(TextField(key: const Key('hq-code'), controller: _code,
-                    decoration: const InputDecoration(labelText: 'Enrolment code', hintText: '7K4-Q2M-95X'),
+                    decoration: InputDecoration(labelText: context.l.enrolmentCode, hintText: '7K4-Q2M-95X'),
                     onSubmitted: (_) => _run('hq.enrol', {'server': _server.text, 'code': _code.text},
-                        'Connected to the head office.'))),
+                        context.l.connectedToTheHeadOffice))),
               ]),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
               const SizedBox(height: 10),
               Align(alignment: Alignment.centerRight, child: FilledButton(
                 key: const Key('hq-connect'),
                 onPressed: _busy ? null : () => _run('hq.enrol', {'server': _server.text, 'code': _code.text},
-                    'Connected to the head office.'),
-                child: Text(_busy ? 'Connecting…' : 'Connect'),
+                    context.l.connectedToTheHeadOffice),
+                child: Text(_busy ? context.l.connecting : context.l.connect),
               )),
             ];
           } else {
@@ -397,9 +395,9 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
             body = [
               Text(
                 [
-                  '✔ Connected to ${s.str('orgName')} as ${s.str('branchName')}',
-                  'Last sent ${last.isEmpty ? 'never' : _when(last)} · '
-                      '${pending == 0 ? 'nothing waiting' : '$pending changes waiting'} · ${s.str('server')}',
+                  context.l.connectedToAs(s.str('orgName'), s.str('branchName')),
+                  context.l.lastSentSummary(last.isEmpty ? context.l.never : _when(last),
+                      pending == 0 ? context.l.nothingWaiting : context.l.changesWaiting(pending), s.str('server')),
                 ].join('\n'),
                 key: const Key('hq-status'),
               ),
@@ -409,14 +407,14 @@ class _HeadOfficePanelState extends State<HeadOfficePanel> {
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-                OutlinedButton(onPressed: _busy ? null : _disconnect, child: const Text('Disconnect…')),
+                OutlinedButton(onPressed: _busy ? null : _disconnect, child: Text(context.l.disconnectButton)),
                 FilledButton(key: const Key('hq-sync'),
-                    onPressed: _busy ? null : () => _run('hq.syncNow', const {}, 'Sent to the head office.'),
-                    child: Text(_busy ? 'Sending…' : 'Sync now')),
+                    onPressed: _busy ? null : () => _run('hq.syncNow', const {}, context.l.sentToTheHeadOffice),
+                    child: Text(_busy ? context.l.sending : context.l.syncNow)),
               ]),
             ];
           }
-          return Panel(title: 'Head office',
+          return Panel(title: context.l.headOffice,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: body));
         },
       );
@@ -471,7 +469,7 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
     }
     setState(() => _error = null);
     _app.dataChanged();
-    if (mounted) toast(context, 'PhonePe settings saved.');
+    if (mounted) toast(context, context.l.phonepeSettingsSaved);
   }
 
   @override
@@ -482,10 +480,9 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
           final wide = isWide(context);
           Widget field(Widget child) => SizedBox(width: wide ? 260 : double.infinity, child: child);
           return Panel(
-            title: 'Online payments (PhonePe)',
+            title: context.l.onlinePaymentsPhonepe,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              const Text('UPI and card payments at the counter through PhonePe. Enter the keys from the PhonePe '
-                  'business dashboard (Developer settings). Use Test until a payment has gone through.',
+              Text(context.l.upiAndCardPaymentsAtThe,
                   style: TextStyles.small),
               const SizedBox(height: 10),
               Wrap(spacing: 12, runSpacing: 10, children: [
@@ -494,20 +491,20 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
                   focusNode: _environmentFocus,
                   initialValue: _environment,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Mode'),
-                  items: const [
-                    DropdownMenuItem(value: 'sandbox', child: Text('Test (sandbox)')),
-                    DropdownMenuItem(value: 'production', child: Text('Live (production)')),
+                  decoration: InputDecoration(labelText: context.l.mode),
+                  items: [
+                    DropdownMenuItem(value: 'sandbox', child: Text(context.l.testSandbox)),
+                    DropdownMenuItem(value: 'production', child: Text(context.l.liveProduction)),
                   ],
                   onChanged: (v) => setState(() => _environment = v ?? 'sandbox'),
                 )),
-                field(TextField(controller: _clientId, decoration: const InputDecoration(labelText: 'Client ID'))),
-                field(TextField(controller: _version, decoration: const InputDecoration(labelText: 'Client version'))),
+                field(TextField(controller: _clientId, decoration: InputDecoration(labelText: context.l.clientId))),
+                field(TextField(controller: _version, decoration: InputDecoration(labelText: context.l.clientVersion))),
                 field(TextField(
                   controller: _secret,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: 'Client secret',
-                      hintText: s.flag('hasSecret') ? 'Saved · type to replace' : null),
+                  decoration: InputDecoration(labelText: context.l.clientSecret,
+                      hintText: s.flag('hasSecret') ? context.l.savedTypeToReplace : null),
                 )),
               ]),
               if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
@@ -515,15 +512,16 @@ class _PaymentsPanelState extends State<PaymentsPanel> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   s.flag('configured')
-                      ? 'On: the New Sale page offers UPI and card payments through PhonePe '
-                          '(${s.str('environment') == 'production' ? 'live' : 'test mode'}).'
-                      : 'Off: enter all three keys to take UPI and card payments through PhonePe.',
+                      ? context.l.onTheNewSalePageOffers(
+                          s.str('environment') == 'production' ? context.l.live : context.l.testMode)
+                      : context.l.offEnterAllThreeKeysTo,
                   key: const Key('phonepe-status'),
                   style: TextStyle(color: s.flag('configured') ? Palette.green : Palette.muted),
                 ),
               ),
               Align(alignment: Alignment.centerRight,
-                  child: FilledButton(key: const Key('save-phonepe'), onPressed: _save, child: const Text('Save PhonePe settings'))),
+                  child: FilledButton(key: const Key('save-phonepe'), onPressed: _save,
+                      child: Text(context.l.savePhonepeSettings))),
             ]),
           );
         },

@@ -64,7 +64,7 @@ class InvoiceDialog extends StatelessWidget {
         width: 560,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${sale.str('id')} · ${sale.str('date')} · ${sale.str('payment')} (${sale.str('status')})'),
-          Text(context.l.customer2(sale.str('customerName'))),
+          Text(context.l.invoiceCustomer(sale.str('customerName'))),
           if (sale.str('doctorName').isNotEmpty) Text(context.l.doctorDr(sale.str('doctorName'))),
           Text(context.l.billedBy(soldBy.str('name', '—')), style: TextStyles.muted),
           const Divider(height: 24),
@@ -75,8 +75,8 @@ class InvoiceDialog extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(l.str('name'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                    Text('${qtyText(l)} × ${inr(l.money('price'))} · batch ${l.str('batch')} · exp ${l.str('expiry')} · '
-                        'GST ${l.integer('gst')}%${l.bp('disc') == 0 ? '' : ' · disc ${discText(l)}'}',
+                    Text('${context.l.batchLine(qtyText(l), inr(l.money('price')), l.str('batch'), l.str('expiry'),
+                        l.integer('gst'))}${l.bp('disc') == 0 ? '' : context.l.discSuffix(discText(l))}',
                         style: TextStyles.small),
                   ]),
                 ),
@@ -84,7 +84,7 @@ class InvoiceDialog extends StatelessWidget {
               ]),
             ),
           const Divider(height: 24),
-          row(context.l.subtotal2, inr(totals.money('subtotal'))),
+          row(context.l.subtotal, inr(totals.money('subtotal'))),
           row(context.l.discount, '-${inr(totals.money('discount'))}'),
           if (intra) ...[row(context.l.cgst, inr(sum('cgst'))), row(context.l.sgst,
               inr(sum('sgst')))] else row(context.l.igst, inr(sum('igst'))),
@@ -107,7 +107,7 @@ class InvoiceDialog extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Row(children: [
                 const Icon(Icons.attach_file, size: 16, color: Palette.muted),
-                Expanded(child: Text(context.l.prescription2(a.str('filename')), style: TextStyles.muted)),
+                Expanded(child: Text(context.l.invoicePrescription(a.str('filename')), style: TextStyles.muted)),
                 TextButton(onPressed: () => openPrescription(context, a.integer('id')), child: Text(context.l.open)),
                 TextButton(onPressed: () => savePrescription(context, a.integer('id')), child: Text(context.l.saveCopy)),
               ]),

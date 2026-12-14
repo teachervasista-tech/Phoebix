@@ -23,7 +23,7 @@ Future<bool> returnItems(BuildContext context, String saleId) async {
   if (record == null || !context.mounted) return false;
   final verb = record.str('refundMode') == 'Cash' ? context.l.refund : context.l.adjustedAgainstDues;
   AppScope.of(context, listen: false).dataChanged();
-  toast(context, context.l.saved2(record.str('id'), verb, inr(record.money('total'))));
+  toast(context, context.l.returnSaved(record.str('id'), verb, inr(record.money('total'))));
   return true;
 }
 
@@ -59,7 +59,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
     for (var i = 0; i < lines.length; i++) {
       final qty = int.tryParse(_qty[i].text.trim().isEmpty ? '0' : _qty[i].text.trim());
       if (qty == null || qty < 0) {
-        setState(() => _error = context.l.enterWholeNumbers2);
+        setState(() => _error = context.l.enterWholeNumbersSentence);
         return;
       }
       items.add({'index': lines[i].integer('index'), 'qty': qty});

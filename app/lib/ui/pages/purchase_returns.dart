@@ -267,7 +267,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
 
     final columns = [Col(context.l.date, 100), Col(context.l.returnWord, 80), Col(context.l.distributor),
         Col(context.l.reason, 110), Col.right(context.l.items, 60),
-      Col.right(context.l.creditNote2, 110), Col(context.l.by, 90)];
+      Col.right(context.l.creditNote, 110), Col(context.l.by, 90)];
     final past = Panel(
       title: context.l.pastReturns,
       child: SimpleTable(
