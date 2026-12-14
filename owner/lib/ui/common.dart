@@ -99,7 +99,7 @@ class _LoaderState extends State<Loader> {
       return Center(child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ErrorNote(_error!.message),
+          ErrorNote(shownError(context, _error!.message)),
           gap(context, 12),
           OutlinedButton.icon(onPressed: _reload, icon: const Icon(Icons.refresh), label: Text(context.l.tryAgain)),
         ]),
@@ -110,7 +110,7 @@ class _LoaderState extends State<Loader> {
       if (_error != null)
         Material(color: Palette.greenLight, child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(context.l.showingTheLastFigures(_error!.message), style: TextStyles.error),
+          child: Text(context.l.showingTheLastFigures(shownError(context, _error!.message)), style: TextStyles.error),
         )),
       Expanded(child: widget.builder(context, data, _reload)),
     ]);

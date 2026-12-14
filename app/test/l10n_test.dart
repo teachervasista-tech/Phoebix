@@ -8,6 +8,7 @@ import 'package:phoebix/l10n/errors_te.dart';
 import 'package:phoebix/ui/app.dart';
 import 'package:phoebix/ui/state.dart' show pages;
 import 'package:phoebix/ui/words.dart';
+import 'package:phoebix_ui_kit/messages.dart' show sharedErrorsTe;
 
 import 'ui_support.dart';
 
@@ -17,6 +18,26 @@ Map<String, Object?> _arb(String name) =>
 Set<String> _words(Map<String, Object?> arb) => {for (final key in arb.keys) if (!key.startsWith('@')) key};
 
 final _placeholder = RegExp(r'\{(\w+)\}');
+
+/// Each English message of [table] is still in the Dart files under [dirs] (its fixed words, word for word), and
+/// its Telugu uses no part the English does not have.
+void _stillMade(Map<String, String> table, List<String> dirs) {
+  final sources = [
+    for (final dir in dirs)
+      for (final file in Directory(dir).listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('.dart')) file.readAsStringSync(),
+  ].join('\n')
+      // 'a ' 'b' across lines is one string; \' is a quote and \\ a backslash
+      .replaceAll(RegExp(r"""['"]\s*\n\s*['"]"""), '').replaceAll(r"\'", "'").replaceAll(r'\\', r'\');
+  final hole = RegExp(r'\{\d+\}');
+  for (final MapEntry(key: en, value: te) in table.entries) {
+    for (final piece in en.split(hole).where((p) => p.trim().length > 3)) {
+      expect(sources.contains(piece), isTrue, reason: 'no longer in the sources: "$piece" of "$en"');
+    }
+    final enHoles = {for (final m in hole.allMatches(en)) m[0]};
+    expect({for (final m in hole.allMatches(te)) m[0]}.difference(enHoles), isEmpty, reason: te);
+  }
+}
 
 void main() {
   everyPageInTelugu();
@@ -32,22 +53,13 @@ void main() {
     }
   });
 
-  test('every error message in Telugu is still made, word for word, by the services or rules', () {
-    final sources = [
-      for (final dir in ['lib/services', 'lib/api', 'lib/data', '../packages/phoebix_core/lib'])
-        for (final file in Directory(dir).listSync(recursive: true).whereType<File>())
-          if (file.path.endsWith('.dart')) file.readAsStringSync(),
-    ].join('\n')
-        // 'a ' 'b' across lines is one string; \' is a quote and \\ a backslash
-        .replaceAll(RegExp(r"""['"]\s*\n\s*['"]"""), '').replaceAll(r"\'", "'").replaceAll(r'\\', r'\');
-    final hole = RegExp(r'\{\d+\}');
-    for (final MapEntry(key: en, value: te) in teluguErrors.entries) {
-      for (final piece in en.split(hole).where((p) => p.trim().length > 3)) {
-        expect(sources.contains(piece), isTrue, reason: 'no longer in the sources: "$piece" of "$en"');
-      }
-      final enHoles = {for (final m in hole.allMatches(en)) m[0]};
-      expect({for (final m in hole.allMatches(te)) m[0]}.difference(enHoles), isEmpty, reason: te);
-    }
+  test("every error message in Telugu is still made, word for word, by the shop app's services", () {
+    _stillMade(teluguErrors, ['lib/services', 'lib/api', 'lib/data']);
+  });
+
+  test('every shared error message in Telugu is still made by the rules, head office or sync protocol', () {
+    _stillMade(sharedErrorsTe,
+        ['../packages/phoebix_core/lib', '../server/lib', '../packages/phoebix_sync_protocol/lib']);
   });
 
   test('an error message is found in Telugu with its changing parts', () {

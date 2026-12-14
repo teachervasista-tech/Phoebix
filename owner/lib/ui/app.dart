@@ -125,7 +125,7 @@ class _SignInPageState extends State<SignInPage> {
     try {
       await _state.signIn(_server.text, _username.text, _password.text);
     } on ApiError catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -208,7 +208,7 @@ class _PasswordPageState extends State<PasswordPage> {
         await _state.sessionEnded();
         return;
       }
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

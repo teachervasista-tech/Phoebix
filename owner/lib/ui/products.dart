@@ -98,7 +98,7 @@ class _ProductsPageState extends State<ProductsPage> {
       if (error.needsSignIn) {
         await state.sessionEnded();
       } else if (mounted) {
-        await showMessage(context, context.l.importWord, error.message);
+        await showMessage(context, context.l.importWord, shownError(context, error.message));
       }
     }
   }
@@ -312,7 +312,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         await state.sessionEnded();
         return;
       }
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

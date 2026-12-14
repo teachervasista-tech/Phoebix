@@ -160,7 +160,9 @@ class TransferPage extends StatelessWidget {
                     await state.api.cancelTransfer(id);
                     reload();
                   } on ApiError catch (error) {
-                    if (context.mounted) await showMessage(context, context.l.transfer, error.message);
+                    if (context.mounted) {
+                      await showMessage(context, context.l.transfer, shownError(context, error.message));
+                    }
                     reload();
                   }
                 }, icon: Icons.close),
@@ -273,7 +275,7 @@ class _NewTransferPageState extends State<NewTransferPage> {
         await _state.sessionEnded();
         return;
       }
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

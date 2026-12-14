@@ -170,7 +170,7 @@ class _PushSwitchState extends State<_PushSwitch> {
       if (error.needsSignIn) {
         await _state.sessionEnded();
       } else if (mounted) {
-        await showMessage(context, context.l.notifications, error.message);
+        await showMessage(context, context.l.notifications, shownError(context, error.message));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -212,7 +212,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
         });
       }
     }, onError: (Object error) {
-      if (mounted) setState(() => _error = '$error');
+      if (mounted) setState(() => _error = shownError(context, '$error'));
     });
   }
 
@@ -235,7 +235,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
         if (mounted) Navigator.pop(context);
         await _state.sessionEnded();
       } else if (mounted) {
-        setState(() => _error = error.message);
+        setState(() => _error = shownError(context, error.message));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -63,7 +63,7 @@ class _StaffPageState extends State<StaffPage> {
     if (error.needsSignIn) {
       await _state.sessionEnded();
     } else if (mounted) {
-      await showMessage(context, context.l.staff, error.message);
+      await showMessage(context, context.l.staff, shownError(context, error.message));
     }
   }
 
@@ -215,7 +215,7 @@ class _AddStaffPageState extends State<AddStaffPage> {
         await state.sessionEnded();
         return;
       }
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) setState(() => _error = shownError(context, error.message));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
