@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phoebix/ui/words.dart';
 import 'package:phoebix/api/api.dart';
 import 'package:phoebix/ui/app.dart';
 import 'package:phoebix/ui/invoice.dart';
@@ -20,7 +21,7 @@ void main() {
 
   testWidgets('a picker: Enter takes the choice and moves on; its arrow is labelled and not a Tab stop', (tester) async {
     String? chosen;
-    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Column(children: [
+    await tester.pumpWidget(MaterialApp(localizationsDelegates: L.localizationsDelegates, home: Scaffold(body: Column(children: [
       PickerField<String>(label: 'Doctor', entries: const [DropdownMenuEntry(value: 'd1', label: 'Dr Rao')],
           onSelected: (v) => chosen = v),
       const TextField(decoration: InputDecoration(labelText: 'Next field')),
@@ -54,7 +55,7 @@ void main() {
     final batch = batchesOf(product).firstWhere((b) => (b['stock']! as int) > 5);
     final sale = svc.billing.checkout({'lines': [{'productId': product['id'], 'batchId': batch['id'], 'qty': 2}],
         'customerId': customer['id'], 'redeem': 5}, 'Cash');
-    await tester.pumpWidget(MaterialApp(home: InvoiceDialog(svc.billing.invoice(sale['id']! as String))));
+    await tester.pumpWidget(MaterialApp(localizationsDelegates: L.localizationsDelegates, home: InvoiceDialog(svc.billing.invoice(sale['id']! as String))));
     expect(find.text('-₹5.00'), findsOneWidget);
   });
 

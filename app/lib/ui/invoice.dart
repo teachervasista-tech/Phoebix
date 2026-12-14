@@ -13,6 +13,7 @@ import 'printing.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 export '../print/documents.dart' show discText, qtyText;
 
@@ -63,9 +64,9 @@ class InvoiceDialog extends StatelessWidget {
         width: 560,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${sale.str('id')} · ${sale.str('date')} · ${sale.str('payment')} (${sale.str('status')})'),
-          Text('Customer: ${sale.str('customerName')}'),
-          if (sale.str('doctorName').isNotEmpty) Text('Doctor: Dr ${sale.str('doctorName')}'),
-          Text('Billed by: ${soldBy.str('name', '—')}', style: TextStyles.muted),
+          Text(context.l.customer2(sale.str('customerName'))),
+          if (sale.str('doctorName').isNotEmpty) Text(context.l.doctorDr(sale.str('doctorName'))),
+          Text(context.l.billedBy(soldBy.str('name', '—')), style: TextStyles.muted),
           const Divider(height: 24),
           for (final l in lines)
             Padding(
@@ -83,43 +84,46 @@ class InvoiceDialog extends StatelessWidget {
               ]),
             ),
           const Divider(height: 24),
-          row('Subtotal', inr(totals.money('subtotal'))),
-          row('Discount', '-${inr(totals.money('discount'))}'),
-          if (intra) ...[row('CGST', inr(sum('cgst'))), row('SGST', inr(sum('sgst')))] else row('IGST', inr(sum('igst'))),
-          if (totals.integer('redeem') != 0) row('Points redeemed', '-${inr(pointsToPaise(totals.integer('redeem')))}'),
-          row('Total', inr(totals.money('total')), bold: true),
+          row(context.l.subtotal2, inr(totals.money('subtotal'))),
+          row(context.l.discount, '-${inr(totals.money('discount'))}'),
+          if (intra) ...[row(context.l.cgst, inr(sum('cgst'))), row(context.l.sgst,
+              inr(sum('sgst')))] else row(context.l.igst, inr(sum('igst'))),
+          if (totals.integer('redeem') != 0) row(context.l.pointsRedeemed,
+              '-${inr(pointsToPaise(totals.integer('redeem')))}'),
+          row(context.l.total, inr(totals.money('total')), bold: true),
           const SizedBox(height: 6),
-          Text('Points earned: ${sale.integer('earned')}', style: TextStyles.muted),
+          Text(context.l.pointsEarned(sale.integer('earned')), style: TextStyles.muted),
           for (final r in invoice.objects('returns'))
-            Text('Returned ${inr(r.money('total'))} on ${r.str('date')} (${r.str('refundMode')})', style: TextStyles.muted),
+            Text(context.l.returnedOn(inr(r.money('total')), r.str('date'), r.str('refundMode')), style: TextStyles.muted),
           if (invoice.flag('hasBank')) ...[
             const SizedBox(height: 12),
-            const Text('Pay to', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(context.l.payTo, style: TextStyle(fontWeight: FontWeight.w600)),
             Text('${bank.str('accountHolder')} — ${bank.str('bankName')}'),
-            Text('A/c ${bank.str('accountNumber')} · IFSC ${bank.str('ifsc')}'),
-            if (bank.str('upiId').isNotEmpty) Text('UPI ${bank.str('upiId')}'),
+            Text(context.l.aCIfsc(bank.str('accountNumber'), bank.str('ifsc'))),
+            if (bank.str('upiId').isNotEmpty) Text(context.l.upi(bank.str('upiId'))),
           ],
           for (final a in invoice.objects('attachments'))
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(children: [
                 const Icon(Icons.attach_file, size: 16, color: Palette.muted),
-                Expanded(child: Text('Prescription: ${a.str('filename')}', style: TextStyles.muted)),
-                TextButton(onPressed: () => openPrescription(context, a.integer('id')), child: const Text('Open')),
-                TextButton(onPressed: () => savePrescription(context, a.integer('id')), child: const Text('Save copy')),
+                Expanded(child: Text(context.l.prescription2(a.str('filename')), style: TextStyles.muted)),
+                TextButton(onPressed: () => openPrescription(context, a.integer('id')), child: Text(context.l.open)),
+                TextButton(onPressed: () => savePrescription(context, a.integer('id')), child: Text(context.l.saveCopy)),
               ]),
             ),
         ]),
       ),
       actionsOverflowButtonSpacing: 8,
       actions: [
-        TextButton(onPressed: () => shareInvoice(context, invoice), child: Text(isWide(context) ? 'Save PDF' : 'Share')),
+        TextButton(onPressed: () => shareInvoice(context, invoice),
+            child: Text(isWide(context) ? context.l.savePdf : context.l.share)),
         OutlinedButton(
           onPressed: () {
             lastInvoiceFormat = InvoiceFormat.receipt;
             printInvoice(context, invoice, format: InvoiceFormat.receipt);
           },
-          child: const Text('Receipt (80 mm)'),
+          child: Text(context.l.receipt80Mm),
         ),
         FilledButton.icon(
           onPressed: () {
@@ -127,9 +131,9 @@ class InvoiceDialog extends StatelessWidget {
             printInvoice(context, invoice);
           },
           icon: const Icon(Icons.print_outlined, size: 18),
-          label: const Text('Print A4'),
+          label: Text(context.l.printA4),
         ),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close)),
       ],
     );
   }
@@ -142,7 +146,7 @@ Future<void> openPrescription(BuildContext context, int attachmentId) async {
   if (found == null || !context.mounted) return;
   final problem = await openBytes(found.str('name'), (found['data']! as List).cast<int>());
   if (problem != null && context.mounted) {
-    await showMessage(context, 'Could not open the prescription', '$problem Use Save copy instead.');
+    await showMessage(context, context.l.couldNotOpenThePrescription, context.l.useSaveCopyInstead(problem));
   }
 }
 

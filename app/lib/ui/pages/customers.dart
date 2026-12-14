@@ -19,6 +19,7 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 const customerTabs = ['customers', 'dues', 'reminders', 'doctors'];
 
@@ -69,25 +70,25 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
   Future<void> _adjust(List<Json> customers) async {
     final customer = customers.where((c) => c.str('id') == _selected).firstOrNull;
     if (customer == null) {
-      toast(context, 'Select a customer first.');
+      toast(context, context.l.selectACustomerFirst);
       return;
     }
     final done = await showForm(context,
-        title: 'Adjust points',
-        note: 'Administrators only. Use a negative number to deduct.',
+        title: context.l.adjustPoints,
+        note: context.l.administratorsOnlyUseANegativeNumber,
         fields: [
-          FieldSpec('customer', 'Customer', kind: FieldKind.readonly,
-              initial: '${customer.str('name')} (${customer.integer('points')} pts)'),
-          const FieldSpec('delta', 'Points to add / deduct', initial: '0'),
+          FieldSpec('customer', context.l.customer, kind: FieldKind.readonly,
+              initial: context.l.nameWithPoints(customer.str('name'), customer.integer('points'))),
+          FieldSpec('delta', context.l.pointsToAddDeduct, initial: '0'),
         ],
         onSubmit: (v) async {
           final delta = int.tryParse(v['delta'] ?? '');
-          if (delta == null) throw const ApiError('Enter a whole number of points (negative to deduct).');
+          if (delta == null) throw ApiError(context.l.enterAWholeNumberOfPoints);
           await _app.api.call('customers.adjustPoints', {'customerId': customer.str('id'), 'delta': delta});
         });
     if (done != null && mounted) {
       _app.dataChanged();
-      toast(context, 'Points updated for ${customer.str('name')}.');
+      toast(context, context.l.pointsUpdatedFor(customer.str('name')));
     }
   }
 
@@ -102,18 +103,20 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
     return Loader<List<Json>>(
       load: () => _app.api.records('customers.list'),
       builder: (context, customers, reload) => PageFrame(
-        title: 'Customers',
-        subtitle: 'Patients, credit dues and doctors',
+        title: context.l.customers,
+        subtitle: context.l.patientsCreditDuesAndDoctors,
         actions: [
-          PageAction('Export CSV', _export, icon: Icons.download_outlined),
-          if (_app.isAdmin) PageAction('Adjust points', _selected == null ? null : () => _adjust(customers), icon: Icons.stars_outlined),
-          PageAction('New customer', () => addCustomer(context), primary: true),
+          PageAction(context.l.exportCsv, _export, icon: Icons.download_outlined),
+          if (_app.isAdmin) PageAction(context.l.adjustPoints, _selected == null ? null : () => _adjust(customers),
+              icon: Icons.stars_outlined),
+          PageAction(context.l.newCustomer, () => addCustomer(context), primary: true),
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TabBar(
             controller: _tabs,
-            tabs: [const Tab(text: 'Customers'), Tab(text: wide ? 'Credit dues' : 'Dues'), const Tab(text: 'Reminders'),
-              const Tab(text: 'Doctors')],
+            tabs: [Tab(text: context.l.customers), Tab(text: wide ? context.l.creditDues : context.l.dues),
+                Tab(text: context.l.reminders),
+              Tab(text: context.l.doctors)],
           ),
           Expanded(
             child: TabBarView(controller: _tabs, children: [
@@ -128,9 +131,10 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
     );
   }
 
-  static const _columns = [
-    Col('Customer'), Col('Phone', 130), Col('Email', 190), Col('State', 110), Col('Tier', 80), Col.right('Points', 70),
-    Col.right('Total spent', 110), Col.right('Visits', 60), Col('Joined', 100),
+  List<Col> get _columns => [
+    Col(context.l.customer), Col(context.l.phone, 130), Col(context.l.email, 190), Col(context.l.state, 110),
+        Col(context.l.tier, 80), Col.right(context.l.points, 70),
+    Col.right(context.l.totalSpent, 110), Col.right(context.l.visits, 60), Col(context.l.joined, 100),
   ];
 
   Widget _customersTab(List<Json> customers) {
@@ -149,7 +153,8 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
           child: SizedBox(
             width: isWide(context) ? 340 : double.infinity,
             child: TextField(controller: _search, onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search customers', hintText: 'Name, phone or email')),
+                decoration: InputDecoration(prefixIcon: Icon(Icons.search), labelText: context.l.searchCustomers,
+                    hintText: context.l.namePhoneOrEmail)),
           ),
         ),
         gap(context, 10),
@@ -160,7 +165,7 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
               columns: _columns,
               rows: rows,
               selected: _selected,
-              empty: customers.isEmpty ? 'No customers yet — add one here or while billing.' : 'Nobody matches.',
+              empty: customers.isEmpty ? context.l.noCustomersYetAddOneHere : context.l.nobodyMatches,
               onSelect: (id) => setState(() => _selected = id),
               onOpen: (id) {
                 setState(() => _selected = id);
@@ -168,15 +173,15 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
               },
               compact: (row) => ListTile(
                 title: Text(row.cells[0], style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${row.cells[1]} · ${row.cells[4]} · ${row.cells[5]} pts'),
+                subtitle: Text(context.l.customerTile(row.cells[1], row.cells[4], row.cells[5])),
                 trailing: Text(row.cells[6]),
               ),
             ),
           ),
         ),
         if (isWide(context))
-          const Padding(padding: EdgeInsets.only(top: 6),
-              child: Text('Double-click a customer to see their bills and bill them again.', style: TextStyles.small)),
+          Padding(padding: EdgeInsets.only(top: 6),
+              child: Text(context.l.doubleClickACustomerToSee, style: TextStyles.small)),
       ]),
     );
   }
@@ -202,11 +207,11 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
           Text([c.str('phone'), if (c.str('email').isNotEmpty && c.str('email') != '—') c.str('email'),
             if (c.str('address').isNotEmpty) c.str('address')].join(' · '), style: TextStyles.muted),
           gap(context, 6),
-          Text('${c.str('tier')} · ${c.integer('points')} points · spent ${inr0(c.money('spent'))} over '
-              '${c.integer('visits')} visits · since ${c.str('joined')}'),
+          Text(context.l.pointsSpentOverVisitsSince(c.str('tier'), c.integer('points'), inr0(c.money('spent')),
+              c.integer('visits'), c.str('joined'))),
           const Divider(height: 24),
-          const Text('Bills', style: TextStyles.h2),
-          if (bills.isEmpty) const EmptyNote('No bills yet.'),
+          Text(context.l.bills, style: TextStyles.h2),
+          if (bills.isEmpty) EmptyNote(context.l.noBillsYet),
           for (final s in bills)
             ListTile(
               dense: true,
@@ -217,7 +222,7 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
                   '${counted(s.objects('lines').isEmpty ? s.integer('items') : s.objects('lines').length, 'item')}'),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text(inr(s.money('total'))),
-                IconButton(icon: const Icon(Icons.replay, size: 18), tooltip: 'Bill these items again',
+                IconButton(icon: const Icon(Icons.replay, size: 18), tooltip: context.l.billTheseItemsAgain,
                     onPressed: () => Navigator.pop(context, ('repeat', s.str('id')))),
               ]),
               onTap: () => Navigator.pop(context, ('open', s.str('id'))),
@@ -225,8 +230,8 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, ('edit', '')), child: const Text('Edit details')),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+        TextButton(onPressed: () => Navigator.pop(context, ('edit', '')), child: Text(context.l.editDetails)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close)),
       ],
     ),
   );
@@ -256,11 +261,12 @@ class _Reminders extends StatefulWidget {
 class _RemindersState extends State<_Reminders> {
   String? _selected;
 
-  static const columns = [Col('Due', 100), Col('Customer'), Col('Phone', 130), Col('Medicine'), Col('Language', 90)];
+  List<Col> get columns => [Col(context.l.due, 100), Col(context.l.customer), Col(context.l.phone, 130),
+      Col(context.l.medicine), Col(context.l.language, 90)];
 
   Json? _pick(List<Json> due) {
     final refill = due.where((f) => '${f['id']}' == _selected).firstOrNull;
-    if (refill == null) toast(context, 'Select a reminder first.');
+    if (refill == null) toast(context, context.l.selectAReminderFirst);
     return refill;
   }
 
@@ -272,7 +278,7 @@ class _RemindersState extends State<_Reminders> {
     if (message is! Map || !mounted) return;
     final uri = Uri.parse('${message['url']}');
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (mounted) toast(context, 'Could not open WhatsApp. Is it installed on this device?');
+      if (mounted) toast(context, context.l.couldNotOpenWhatsappIsIt);
       return;
     }
     if (!mounted) return;
@@ -287,8 +293,8 @@ class _RemindersState extends State<_Reminders> {
     final app = AppScope.of(context, listen: false);
     final refill = _pick(due);
     if (refill == null) return;
-    final ok = await confirm(context, 'Skip this reminder?',
-        '${refill.str('customerName')} will not be reminded about ${refill.str('productName')}.', action: 'Skip');
+    final ok = await confirm(context, context.l.skipThisReminder,
+        context.l.willNotBeRemindedAbout(refill.str('customerName'), refill.str('productName')), action: context.l.skip);
     if (!ok || !mounted) return;
     await guard(context, () => app.api.call('refills.skip', {'id': refill['id']}));
     if (!mounted) return;
@@ -302,14 +308,15 @@ class _RemindersState extends State<_Reminders> {
     final templates = await guard(context, () => app.api.call('refills.templates'));
     if (templates is! Map || !mounted) return;
     final done = await showForm(context,
-        title: 'Reminder messages',
-        note: 'These words are filled in: ${templateFields.map((f) => '{$f}').join(' ')}',
+        title: context.l.reminderMessages,
+        note: context.l.theseWordsAreFilledIn(templateFields.map((f) => '{$f}').join(' ')),
         fields: [
           for (final MapEntry(key: language, value: name) in reminderLanguages.entries)
-            FieldSpec(language, 'Message in $name', kind: FieldKind.multiline, initial: '${templates[language] ?? ''}'),
+            FieldSpec(language, context.l.messageIn(name), kind: FieldKind.multiline,
+                initial: '${templates[language] ?? ''}'),
         ],
         onSubmit: (v) => app.api.call('refills.saveTemplates', {'data': v}));
-    if (done != null && mounted) toast(context, 'Reminder messages saved.');
+    if (done != null && mounted) toast(context, context.l.reminderMessagesSaved);
   }
 
   @override
@@ -325,8 +332,7 @@ class _RemindersState extends State<_Reminders> {
               reminderLanguages[f.str('language')] ?? f.str('language')], warn: f.str('dueDate').compareTo(now) < 0),
         ];
         return ListView(padding: const EdgeInsets.only(top: 12), children: [
-          const Text('Customers who agreed to WhatsApp reminders and are due a refill. Send opens WhatsApp with the '
-              'message ready; press Send there.', style: TextStyles.muted),
+          Text(context.l.customersWhoAgreedToWhatsappReminders, style: TextStyles.muted),
           gap(context, 8),
           Card(
             clipBehavior: Clip.antiAlias,
@@ -335,12 +341,12 @@ class _RemindersState extends State<_Reminders> {
               columns: columns,
               rows: rows,
               selected: _selected,
-              empty: 'No refill reminders are due.',
+              empty: context.l.noRefillRemindersAreDue,
               onSelect: (id) => setState(() => _selected = id),
               compact: (row) => ListTile(
                 selected: row.id == _selected,
                 title: Text(row.cells[1], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                subtitle: Text('${row.cells[3]} · due ${row.cells[0]}'),
+                subtitle: Text(context.l.reminderTile(row.cells[3], row.cells[0])),
                 trailing: Text(row.cells[4]),
               ),
             ),
@@ -348,11 +354,11 @@ class _RemindersState extends State<_Reminders> {
           gap(context, 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(onPressed: _selected == null ? null : () => _send(due, reload),
-                icon: const Icon(Icons.send_outlined, size: 18), label: const Text('Send on WhatsApp')),
-            OutlinedButton(onPressed: _selected == null ? null : () => _skip(due, reload), child: const Text('Skip')),
+                icon: const Icon(Icons.send_outlined, size: 18), label: Text(context.l.sendOnWhatsapp)),
+            OutlinedButton(onPressed: _selected == null ? null : () => _skip(due, reload), child: Text(context.l.skip)),
             if (app.isAdmin)
               OutlinedButton.icon(onPressed: _editMessages, icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Edit messages')),
+                  label: Text(context.l.editMessages)),
           ]),
         ]);
       },
@@ -370,25 +376,27 @@ class _Dues extends StatefulWidget {
 class _DuesState extends State<_Dues> {
   String? _selected;
 
-  static const columns = [Col('Customer'), Col('Phone', 130), Col.right('Credit bills', 100), Col('Oldest bill', 110),
-    Col.right('Owes', 120)];
+  List<Col> get columns => [Col(context.l.customer), Col(context.l.phone, 130), Col.right(context.l.creditBills, 100),
+      Col(context.l.oldestBill, 110),
+    Col.right(context.l.owes, 120)];
 
   Future<void> _collect(List<Json> balances) async {
     final app = AppScope.of(context, listen: false);
     final b = balances.where((b) => b.obj('customer').str('id') == _selected).firstOrNull;
     if (b == null) {
-      toast(context, 'Select a customer with dues first.');
+      toast(context, context.l.selectACustomerWithDuesFirst);
       return;
     }
     final customer = b.obj('customer');
     final owes = b.money('balance');
     final done = await showForm(context,
-        title: 'Receive from ${customer.str('name')}',
-        note: 'Owes ${inr(owes)}',
+        title: context.l.receiveFrom(customer.str('name')),
+        note: context.l.owesAmount(inr(owes)),
         fields: [
-          FieldSpec('amount', 'Amount received (₹) *', initial: typedRupees(owes > 0 ? owes : 0)),
-          FieldSpec('mode', 'Paid by', kind: FieldKind.choice, options: trade.ledgerModes, initial: trade.ledgerModes.first),
-          const FieldSpec('note', 'Note'),
+          FieldSpec('amount', context.l.amountReceivedRequired, initial: typedRupees(owes > 0 ? owes : 0)),
+          FieldSpec('mode', context.l.paidBy, kind: FieldKind.choice, options: trade.ledgerModes,
+              initial: trade.ledgerModes.first),
+          FieldSpec('note', context.l.note),
         ],
         onSubmit: (v) => app.api.call('credit.collect',
             {'customerId': customer.str('id'), 'amount': v['amount'], 'mode': v['mode'], 'note': v['note']}));
@@ -396,7 +404,7 @@ class _DuesState extends State<_Dues> {
     app.dataChanged();
     // Dues collected in cash count towards the open shift.
     unawaited(app.reloadShift());
-    toast(context, 'Payment from ${customer.str('name')} recorded.');
+    toast(context, context.l.paymentFromRecorded(customer.str('name')));
   }
 
   @override
@@ -414,7 +422,7 @@ class _DuesState extends State<_Dues> {
         ];
         final total = balances.fold(0, (sum, b) => sum + (b.money('balance') > 0 ? b.money('balance') : 0));
         return ListView(padding: const EdgeInsets.only(top: 12), children: [
-          Text("Customers owe ${inr(total)} in total. Credit bills are made by choosing 'Credit' at checkout.",
+          Text(context.l.customersOweInTotalCreditBills(inr(total)),
               style: TextStyles.muted),
           gap(context, 8),
           Card(
@@ -424,32 +432,34 @@ class _DuesState extends State<_Dues> {
               columns: columns,
               rows: rows,
               selected: _selected,
-              empty: 'Nobody owes anything.',
+              empty: context.l.nobodyOwesAnything,
               onSelect: (id) => setState(() => _selected = id),
               compact: (row) => ListTile(
                 selected: row.id == _selected,
                 title: Text(row.cells[0], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                subtitle: Text('${row.cells[2]} credit bills · oldest ${row.cells[3]}'),
+                subtitle: Text(context.l.creditBillsOldest(row.cells[2], row.cells[3])),
                 trailing: Text(row.cells[4]),
               ),
             ),
           ),
           gap(context, 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton(onPressed: _selected == null ? null : () => _collect(balances), child: const Text('Receive payment')),
+            FilledButton(onPressed: _selected == null ? null : () => _collect(balances),
+                child: Text(context.l.receivePayment)),
             OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-dues.csv', columns, rows),
-                icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
+                icon: const Icon(Icons.download_outlined, size: 18), label: Text(context.l.exportCsv)),
           ]),
           gap(context, 16),
-          const Text('Payments received', style: TextStyles.h2),
+          Text(context.l.paymentsReceived, style: TextStyles.h2),
           gap(context, 6),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(
               shrinkWrap: true,
-              columns: const [Col('Date', 100), Col('Customer'), Col.right('Amount', 110), Col('Mode', 120), Col('Note', 200),
-                Col('By', 90)],
-              empty: 'No payments received yet.',
+              columns: [Col(context.l.date, 100), Col(context.l.customer), Col.right(context.l.amount, 110),
+                  Col(context.l.mode, 120), Col(context.l.note, 200),
+                Col(context.l.by, 90)],
+              empty: context.l.noPaymentsReceivedYet,
               rows: [
                 for (final p in payments)
                   Cells('${p['id']}', [p.str('date'), p.str('partyName'), inr(p.money('amount')), p.str('mode'), p.str('note'),
@@ -489,9 +499,10 @@ class _DoctorsState extends State<_Doctors> {
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: SimpleTable(
-                columns: const [Col('Doctor'), Col('Specialty', 150), Col('Phone', 130), Col('Registration', 130),
-                  Col.right('Bills', 60), Col.right('Value', 110)],
-                empty: 'No doctors yet.',
+                columns: [Col(context.l.doctor), Col(context.l.specialty, 150), Col(context.l.phone, 130),
+                    Col(context.l.registration, 130),
+                  Col.right(context.l.bills, 60), Col.right(context.l.value, 110)],
+                empty: context.l.noDoctorsYet,
                 selected: _selected,
                 onSelect: (id) => setState(() => _selected = id),
                 onOpen: (id) async {
@@ -505,7 +516,7 @@ class _DoctorsState extends State<_Doctors> {
                       d.str('registration').isEmpty ? '—' : d.str('registration'), '${d.integer('bills')}',
                       inr0(d.money('value'))]),
                 ],
-                compact: (row) => ListTile(title: Text('Dr ${row.cells[0]}'),
+                compact: (row) => ListTile(title: Text(context.l.dr2(row.cells[0])),
                     subtitle: Text('${row.cells[1]} · ${counted(int.tryParse(row.cells[4]) ?? 0, 'bill')}'), trailing: Text(row.cells[5])),
               ),
             ),
@@ -515,13 +526,13 @@ class _DoctorsState extends State<_Doctors> {
             alignment: Alignment.centerLeft,
             child: Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton.icon(onPressed: () => addDoctor(context), icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add doctor')),
+                  label: Text(context.l.addDoctor)),
               OutlinedButton.icon(
                 onPressed: doctors.any((d) => d.str('id') == _selected)
                     ? () => editDoctor(context, doctors.firstWhere((d) => d.str('id') == _selected))
                     : null,
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Edit doctor'),
+                label: Text(context.l.editDoctor),
               ),
             ]),
           ),

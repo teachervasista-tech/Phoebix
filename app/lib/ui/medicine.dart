@@ -12,6 +12,7 @@ import 'package:phoebix_core/rules.dart' show formatStock, isExpired;
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 typedef AddToBill = void Function(String productId);
 
@@ -63,7 +64,7 @@ class _InfoDialogState extends State<_InfoDialog> {
     }
     state.dataChanged();
     if (!mounted) return;
-    toast(context, 'Limits saved for ${p.str('name')}.');
+    toast(context, context.l.limitsSavedFor(p.str('name')));
     Navigator.pop(context);
   }
 
@@ -74,17 +75,18 @@ class _InfoDialogState extends State<_InfoDialog> {
     final perPack = p.integer('unitsPerPack', 1);
     final margin = info['margin'];
     final facts = [
-      ('Composition', p.str('composition').isEmpty ? '— (add it with Inventory → Edit product)' : p.str('composition')),
-      ('Manufacturer', p.str('manufacturer', '—')),
-      ('Brand · pack', p.str('brand').isEmpty ? '—' : p.str('brand')),
-      ('Category', p.str('category')),
-      ('Schedule', scheduleLabels[p.str('schedule')] ?? p.str('schedule')),
-      ('HSN · GST', '${p.str('hsn').isEmpty ? '—' : p.str('hsn')} · ${p.integer('gst')}%'),
-      ('Price · MRP', '${inr(p.money('price'))} · ${inr(p.money('mrp'))} per pack'),
-      ('Stock', '${info.str('stockText')}${info.flag('belowMin') ? '  (below minimum)' : ''}'
+      (context.l.composition,
+          p.str('composition').isEmpty ? context.l.addItWithInventoryEditProduct : p.str('composition')),
+      (context.l.manufacturer, p.str('manufacturer', '—')),
+      (context.l.brandPack, p.str('brand').isEmpty ? '—' : p.str('brand')),
+      (context.l.category, p.str('category')),
+      (context.l.schedule, scheduleLabels[p.str('schedule')] ?? p.str('schedule')),
+      (context.l.hsnGst, '${p.str('hsn').isEmpty ? '—' : p.str('hsn')} · ${p.integer('gst')}%'),
+      (context.l.priceMrp, context.l.perPack(inr(p.money('price')), inr(p.money('mrp')))),
+      (context.l.stock, '${info.str('stockText')}${info.flag('belowMin') ? '  (below minimum)' : ''}'
           '${info.flag('aboveMax') ? '  (above maximum)' : ''}'),
-      ('Margin on last purchase', margin == null ? '—' : '$margin%'),
-      ('Barcode', p.str('barcode').isEmpty ? '—' : displayBarcode(p.str('barcode'))),
+      (context.l.marginOnLastPurchase, margin == null ? '—' : '$margin%'),
+      (context.l.barcode, p.str('barcode').isEmpty ? '—' : displayBarcode(p.str('barcode'))),
     ];
     // A phone has no room for the tables: each row is a short paragraph of 'Heading value' pairs instead.
     final narrow = MediaQuery.sizeOf(context).width < 600;
@@ -145,8 +147,8 @@ class _InfoDialogState extends State<_InfoDialog> {
                     ]),
             ),
           const SizedBox(height: 12),
-          const Text('Batches', style: TextStyles.h2),
-          table(['Batch', 'Expiry', 'Stock', 'Cost/pack', 'Bought from'], [
+          Text(context.l.batches, style: TextStyles.h2),
+          table([context.l.batch, context.l.expiry, context.l.stock, context.l.costPack, context.l.boughtFrom], [
             for (final b in batches)
               // 'expired' in words too, not only the warning colour.
               [b.str('batch'), '${b.str('expiry')}${isExpired(b.str('expiry')) ? ' (expired)' : ''}',
@@ -155,17 +157,19 @@ class _InfoDialogState extends State<_InfoDialog> {
                 b.str('distributor').isEmpty ? '—' : b.str('distributor')],
           ], warn: {for (var i = 0; i < batches.length; i++) if (isExpired(batches[i].str('expiry'))) i}),
           const SizedBox(height: 12),
-          const Text('Purchase history', style: TextStyles.h2),
-          if (history.isEmpty) const EmptyNote('Not bought through Purchases yet.')
-          else table(['Date', 'Distributor', 'Invoice', 'Qty+free', 'Rate', 'Disc', 'Net/pack'], [
+          Text(context.l.purchaseHistory, style: TextStyles.h2),
+          if (history.isEmpty) EmptyNote(context.l.notBoughtThroughPurchasesYet)
+          else table([context.l.date, context.l.distributor, context.l.invoice, context.l.qtyFree, context.l.rate,
+              context.l.disc, context.l.netPack], [
             for (final h in history)
               [h.str('date'), h.str('distributor'), h.str('invoiceNo'), '${h.integer('qty')}+${h.integer('free')}',
                 inr(h.money('rate')), '${_pct(h.bp('disc'))}%', inr(h.money('landedRate'))],
           ]),
           const SizedBox(height: 12),
           Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final (key, label) in const [('reorder', 'Reorder (packs)'), ('min', 'Min stock (packs)'), ('max', 'Max stock (packs)'),
-                ('disc', 'Max disc %')])
+            for (final (key, label) in [('reorder', context.l.reorderPacks), ('min', context.l.minStockPacks), ('max',
+                context.l.maxStockPacks),
+                ('disc', context.l.maxDisc)])
               SizedBox(width: 140, child: TextField(controller: _limits[key], readOnly: !admin,
                   decoration: InputDecoration(labelText: label))),
           ]),
@@ -175,15 +179,15 @@ class _InfoDialogState extends State<_InfoDialog> {
       actions: [
         TextButton(
           onPressed: () => showSubstitutes(context, p.str('id'), onAdd: widget.onAdd),
-          child: Text('Substitutes${isWide(context) ? ' (Alt+S)' : ''}'),
+          child: Text('${context.l.substitutes}${isWide(context) ? ' (Alt+S)' : ''}'),
         ),
         if (widget.onAdd != null)
           TextButton(onPressed: () {
             Navigator.pop(context);
             widget.onAdd!(p.str('id'));
-          }, child: const Text('Add to bill')),
-        if (admin) FilledButton(onPressed: _save, child: const Text('Save limits')),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          }, child: Text(context.l.addToBill)),
+        if (admin) FilledButton(onPressed: _save, child: Text(context.l.saveLimits)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close)),
       ],
     );
   }
@@ -204,13 +208,13 @@ Future<void> showSubstitutes(BuildContext context, String productId, {AddToBill?
   final chosen = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('Substitutes for ${product.str('name')}'),
+      title: Text(context.l.substitutesFor(product.str('name'))),
       content: SizedBox(
         width: 600,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(product.str('composition'), style: TextStyles.muted),
           const SizedBox(height: 8),
-          if (found.isEmpty) const EmptyNote('No other medicine in stock has this composition.'),
+          if (found.isEmpty) EmptyNote(context.l.noOtherMedicineInStockHas),
           Flexible(
             child: ListView(shrinkWrap: true, children: [
               for (final s in found)
@@ -223,7 +227,8 @@ Future<void> showSubstitutes(BuildContext context, String productId, {AddToBill?
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(inr(s.money('price'))),
-                        Text('${inr((s.money('price') / s.integer('unitsPerPack', 1).clamp(1, 1 << 30)).round())} / unit',
+                        Text(context.l.pricePerUnit(inr((s.money('price') / s.integer('unitsPerPack', 1).clamp(1,
+                            1 << 30)).round())),
                             style: TextStyles.small),
                       ]),
                   onTap: onAdd == null ? null : () => Navigator.pop(context, s.str('id')),
@@ -231,11 +236,11 @@ Future<void> showSubstitutes(BuildContext context, String productId, {AddToBill?
             ]),
           ),
           if (onAdd != null && found.isNotEmpty)
-            const Padding(padding: EdgeInsets.only(top: 6), child: Text('Tap a medicine to add it to the bill.',
+            Padding(padding: EdgeInsets.only(top: 6), child: Text(context.l.tapAMedicineToAddIt,
                 style: TextStyles.small)),
         ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close))],
     ),
   );
   if (chosen != null) onAdd?.call(chosen);

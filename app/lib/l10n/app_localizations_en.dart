@@ -813,7 +813,7 @@ class LEn extends L {
   }
 
   @override
-  String points(Object redeem) {
+  String pointsLine(Object redeem) {
     return 'Points  −$redeem';
   }
 
@@ -927,4 +927,488 @@ class LEn extends L {
 
   @override
   String get enterWholeNumbers => 'Enter whole numbers';
+
+  @override
+  String get selectACustomerFirst => 'Select a customer first.';
+
+  @override
+  String get adjustPoints => 'Adjust points';
+
+  @override
+  String get administratorsOnlyUseANegativeNumber =>
+      'Administrators only. Use a negative number to deduct.';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String nameWithPoints(Object name, Object points) {
+    return '$name ($points pts)';
+  }
+
+  @override
+  String get pointsToAddDeduct => 'Points to add / deduct';
+
+  @override
+  String get enterAWholeNumberOfPoints =>
+      'Enter a whole number of points (negative to deduct).';
+
+  @override
+  String pointsUpdatedFor(Object name) {
+    return 'Points updated for $name.';
+  }
+
+  @override
+  String get patientsCreditDuesAndDoctors =>
+      'Patients, credit dues and doctors';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get creditDues => 'Credit dues';
+
+  @override
+  String get dues => 'Dues';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get doctors => 'Doctors';
+
+  @override
+  String get tier => 'Tier';
+
+  @override
+  String get points => 'Points';
+
+  @override
+  String get totalSpent => 'Total spent';
+
+  @override
+  String get visits => 'Visits';
+
+  @override
+  String get joined => 'Joined';
+
+  @override
+  String get searchCustomers => 'Search customers';
+
+  @override
+  String get namePhoneOrEmail => 'Name, phone or email';
+
+  @override
+  String get noCustomersYetAddOneHere =>
+      'No customers yet — add one here or while billing.';
+
+  @override
+  String get nobodyMatches => 'Nobody matches.';
+
+  @override
+  String customerTile(Object cells, Object cells2, Object cells3) {
+    return '$cells · $cells2 · $cells3 pts';
+  }
+
+  @override
+  String get doubleClickACustomerToSee =>
+      'Double-click a customer to see their bills and bill them again.';
+
+  @override
+  String pointsSpentOverVisitsSince(
+    Object tier,
+    Object points,
+    Object spent,
+    Object visits,
+    Object joined,
+  ) {
+    return '$tier · $points points · spent $spent over $visits visits · since $joined';
+  }
+
+  @override
+  String get bills => 'Bills';
+
+  @override
+  String get billTheseItemsAgain => 'Bill these items again';
+
+  @override
+  String get editDetails => 'Edit details';
+
+  @override
+  String get due => 'Due';
+
+  @override
+  String get medicine => 'Medicine';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get selectAReminderFirst => 'Select a reminder first.';
+
+  @override
+  String get couldNotOpenWhatsappIsIt =>
+      'Could not open WhatsApp. Is it installed on this device?';
+
+  @override
+  String get skipThisReminder => 'Skip this reminder?';
+
+  @override
+  String willNotBeRemindedAbout(Object customerName, Object productName) {
+    return '$customerName will not be reminded about $productName.';
+  }
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get reminderMessages => 'Reminder messages';
+
+  @override
+  String theseWordsAreFilledIn(Object f) {
+    return 'These words are filled in: $f';
+  }
+
+  @override
+  String messageIn(Object name) {
+    return 'Message in $name';
+  }
+
+  @override
+  String get reminderMessagesSaved => 'Reminder messages saved.';
+
+  @override
+  String get customersWhoAgreedToWhatsappReminders =>
+      'Customers who agreed to WhatsApp reminders and are due a refill. Send opens WhatsApp with the message ready; press Send there.';
+
+  @override
+  String get noRefillRemindersAreDue => 'No refill reminders are due.';
+
+  @override
+  String reminderTile(Object cells, Object cells2) {
+    return '$cells · due $cells2';
+  }
+
+  @override
+  String get sendOnWhatsapp => 'Send on WhatsApp';
+
+  @override
+  String get editMessages => 'Edit messages';
+
+  @override
+  String get creditBills => 'Credit bills';
+
+  @override
+  String get oldestBill => 'Oldest bill';
+
+  @override
+  String get owes => 'Owes';
+
+  @override
+  String get selectACustomerWithDuesFirst =>
+      'Select a customer with dues first.';
+
+  @override
+  String receiveFrom(Object name) {
+    return 'Receive from $name';
+  }
+
+  @override
+  String owesAmount(Object owes) {
+    return 'Owes $owes';
+  }
+
+  @override
+  String get amountReceivedRequired => 'Amount received (₹) *';
+
+  @override
+  String get paidBy => 'Paid by';
+
+  @override
+  String paymentFromRecorded(Object name) {
+    return 'Payment from $name recorded.';
+  }
+
+  @override
+  String customersOweInTotalCreditBills(Object total) {
+    return 'Customers owe $total in total. Credit bills are made by choosing \'Credit\' at checkout.';
+  }
+
+  @override
+  String get nobodyOwesAnything => 'Nobody owes anything.';
+
+  @override
+  String creditBillsOldest(Object cells, Object cells2) {
+    return '$cells credit bills · oldest $cells2';
+  }
+
+  @override
+  String get receivePayment => 'Receive payment';
+
+  @override
+  String get paymentsReceived => 'Payments received';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get mode => 'Mode';
+
+  @override
+  String get by => 'By';
+
+  @override
+  String get noPaymentsReceivedYet => 'No payments received yet.';
+
+  @override
+  String get registration => 'Registration';
+
+  @override
+  String get value => 'Value';
+
+  @override
+  String get noDoctorsYet => 'No doctors yet.';
+
+  @override
+  String dr2(Object cells) {
+    return 'Dr $cells';
+  }
+
+  @override
+  String limitsSavedFor(Object name) {
+    return 'Limits saved for $name.';
+  }
+
+  @override
+  String get composition => 'Composition';
+
+  @override
+  String get addItWithInventoryEditProduct =>
+      '— (add it with Inventory → Edit product)';
+
+  @override
+  String get manufacturer => 'Manufacturer';
+
+  @override
+  String get brandPack => 'Brand · pack';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get schedule => 'Schedule';
+
+  @override
+  String get hsnGst => 'HSN · GST';
+
+  @override
+  String get priceMrp => 'Price · MRP';
+
+  @override
+  String perPack(Object price, Object mrp) {
+    return '$price · $mrp per pack';
+  }
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get marginOnLastPurchase => 'Margin on last purchase';
+
+  @override
+  String get barcode => 'Barcode';
+
+  @override
+  String get batches => 'Batches';
+
+  @override
+  String get expiry => 'Expiry';
+
+  @override
+  String get costPack => 'Cost/pack';
+
+  @override
+  String get boughtFrom => 'Bought from';
+
+  @override
+  String get purchaseHistory => 'Purchase history';
+
+  @override
+  String get notBoughtThroughPurchasesYet =>
+      'Not bought through Purchases yet.';
+
+  @override
+  String get distributor => 'Distributor';
+
+  @override
+  String get invoice => 'Invoice';
+
+  @override
+  String get qtyFree => 'Qty+free';
+
+  @override
+  String get rate => 'Rate';
+
+  @override
+  String get netPack => 'Net/pack';
+
+  @override
+  String get reorderPacks => 'Reorder (packs)';
+
+  @override
+  String get minStockPacks => 'Min stock (packs)';
+
+  @override
+  String get maxStockPacks => 'Max stock (packs)';
+
+  @override
+  String get maxDisc => 'Max disc %';
+
+  @override
+  String get saveLimits => 'Save limits';
+
+  @override
+  String substitutesFor(Object name) {
+    return 'Substitutes for $name';
+  }
+
+  @override
+  String get noOtherMedicineInStockHas =>
+      'No other medicine in stock has this composition.';
+
+  @override
+  String pricePerUnit(Object unitsPerPack) {
+    return '$unitsPerPack / unit';
+  }
+
+  @override
+  String get tapAMedicineToAddIt => 'Tap a medicine to add it to the bill.';
+
+  @override
+  String customer2(Object customerName) {
+    return 'Customer: $customerName';
+  }
+
+  @override
+  String doctorDr(Object doctorName) {
+    return 'Doctor: Dr $doctorName';
+  }
+
+  @override
+  String billedBy(Object name) {
+    return 'Billed by: $name';
+  }
+
+  @override
+  String get subtotal2 => 'Subtotal';
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get cgst => 'CGST';
+
+  @override
+  String get sgst => 'SGST';
+
+  @override
+  String get igst => 'IGST';
+
+  @override
+  String get pointsRedeemed => 'Points redeemed';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String pointsEarned(Object earned) {
+    return 'Points earned: $earned';
+  }
+
+  @override
+  String returnedOn(Object total, Object date, Object refundMode) {
+    return 'Returned $total on $date ($refundMode)';
+  }
+
+  @override
+  String get payTo => 'Pay to';
+
+  @override
+  String aCIfsc(Object accountNumber, Object ifsc) {
+    return 'A/c $accountNumber · IFSC $ifsc';
+  }
+
+  @override
+  String upi(Object upiId) {
+    return 'UPI $upiId';
+  }
+
+  @override
+  String prescription2(Object filename) {
+    return 'Prescription: $filename';
+  }
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get saveCopy => 'Save copy';
+
+  @override
+  String get savePdf => 'Save PDF';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get receipt80Mm => 'Receipt (80 mm)';
+
+  @override
+  String get printA4 => 'Print A4';
+
+  @override
+  String get couldNotOpenThePrescription => 'Could not open the prescription';
+
+  @override
+  String useSaveCopyInstead(Object problem) {
+    return '$problem Use Save copy instead.';
+  }
+
+  @override
+  String get refund => 'Refund';
+
+  @override
+  String get adjustedAgainstDues => 'Adjusted against dues:';
+
+  @override
+  String saved2(Object id, Object verb, Object total) {
+    return '$id saved · $verb $total';
+  }
+
+  @override
+  String get enterWholeNumbers2 => 'Enter whole numbers.';
+
+  @override
+  String returnItemsFrom(Object saleId) {
+    return 'Return items from $saleId';
+  }
+
+  @override
+  String batchSoldCanReturn(Object batch, Object i, Object left) {
+    return 'Batch $batch · sold $i · can return $left';
+  }
+
+  @override
+  String get returnWord => 'Return';
+
+  @override
+  String returnQuantityOf(Object name) {
+    return 'Return quantity of $name';
+  }
+
+  @override
+  String get saveReturn => 'Save return';
 }

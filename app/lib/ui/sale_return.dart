@@ -12,6 +12,7 @@ import 'invoice.dart' show qtyText;
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 /// Opens the return form for [saleId]; true when a return was saved.
 Future<bool> returnItems(BuildContext context, String saleId) async {
@@ -20,9 +21,9 @@ Future<bool> returnItems(BuildContext context, String saleId) async {
   if (found == null || !context.mounted) return false;
   final record = await showDialog<Json>(context: context, builder: (_) => _ReturnDialog(saleId, found));
   if (record == null || !context.mounted) return false;
-  final verb = record.str('refundMode') == 'Cash' ? 'Refund' : 'Adjusted against dues:';
+  final verb = record.str('refundMode') == 'Cash' ? context.l.refund : context.l.adjustedAgainstDues;
   AppScope.of(context, listen: false).dataChanged();
-  toast(context, '${record.str('id')} saved · $verb ${inr(record.money('total'))}');
+  toast(context, context.l.saved2(record.str('id'), verb, inr(record.money('total'))));
   return true;
 }
 
@@ -58,7 +59,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
     for (var i = 0; i < lines.length; i++) {
       final qty = int.tryParse(_qty[i].text.trim().isEmpty ? '0' : _qty[i].text.trim());
       if (qty == null || qty < 0) {
-        setState(() => _error = 'Enter whole numbers.');
+        setState(() => _error = context.l.enterWholeNumbers2);
         return;
       }
       items.add({'index': lines[i].integer('index'), 'qty': qty});
@@ -80,7 +81,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text('Return items from ${widget.saleId}'),
+        title: Text(context.l.returnItemsFrom(widget.saleId)),
         scrollable: true,
         content: SizedBox(
           width: 520,
@@ -95,7 +96,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(lines[i].str('name'), style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text('Batch ${lines[i].str('batch')} · sold ${qtyText(lines[i])} · can return ${lines[i].integer('left')}',
+                      Text(context.l.batchSoldCanReturn(lines[i].str('batch'), qtyText(lines[i]), lines[i].integer('left')),
                           style: TextStyles.small),
                     ]),
                   ),
@@ -108,7 +109,8 @@ class _ReturnDialogState extends State<_ReturnDialog> {
                       textAlign: TextAlign.center,
                       // Shows 'Return'; a screen reader also hears which product, as each line has one.
                       decoration: InputDecoration(
-                          label: Text('Return', semanticsLabel: 'Return quantity of ${lines[i].str('name')}')),
+                          label: Text(context.l.returnWord,
+                              semanticsLabel: context.l.returnQuantityOf(lines[i].str('name')))),
                       onSubmitted: (_) => _busy ? null : _save(),
                     ),
                   ),
@@ -117,7 +119,7 @@ class _ReturnDialogState extends State<_ReturnDialog> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _mode,
-              decoration: const InputDecoration(labelText: 'Refund'),
+              decoration: InputDecoration(labelText: context.l.refund),
               items: [for (final m in credit ? trade.refundModes : const ['Cash']) DropdownMenuItem(value: m, child: Text(m))],
               onChanged: (m) => setState(() => _mode = m ?? 'Cash'),
             ),
@@ -125,8 +127,8 @@ class _ReturnDialogState extends State<_ReturnDialog> {
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: _busy ? null : _save, child: const Text('Save return')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(context.l.saveReturn)),
         ],
       );
 }

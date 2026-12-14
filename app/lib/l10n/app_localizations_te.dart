@@ -816,7 +816,7 @@ class LTe extends L {
   }
 
   @override
-  String points(Object redeem) {
+  String pointsLine(Object redeem) {
     return 'పాయింట్లు  −$redeem';
   }
 
@@ -932,4 +932,487 @@ class LTe extends L {
 
   @override
   String get enterWholeNumbers => 'పూర్ణ సంఖ్యలు నమోదు చేయండి';
+
+  @override
+  String get selectACustomerFirst => 'ముందుగా ఒక కస్టమర్‌ను ఎంచుకోండి.';
+
+  @override
+  String get adjustPoints => 'పాయింట్లు సర్దుబాటు చేయండి';
+
+  @override
+  String get administratorsOnlyUseANegativeNumber =>
+      'అడ్మినిస్ట్రేటర్లకు మాత్రమే. తగ్గించడానికి నెగటివ్ సంఖ్య వాడండి.';
+
+  @override
+  String get customer => 'కస్టమర్';
+
+  @override
+  String nameWithPoints(Object name, Object points) {
+    return '$name ($points పాయింట్లు)';
+  }
+
+  @override
+  String get pointsToAddDeduct => 'జోడించాల్సిన / తగ్గించాల్సిన పాయింట్లు';
+
+  @override
+  String get enterAWholeNumberOfPoints =>
+      'పాయింట్లను పూర్ణ సంఖ్యగా నమోదు చేయండి (తగ్గించడానికి నెగటివ్).';
+
+  @override
+  String pointsUpdatedFor(Object name) {
+    return '$name పాయింట్లు నవీకరించబడ్డాయి.';
+  }
+
+  @override
+  String get patientsCreditDuesAndDoctors =>
+      'పేషెంట్లు, క్రెడిట్ బాకీలు, డాక్టర్లు';
+
+  @override
+  String get exportCsv => 'CSV ఎగుమతి';
+
+  @override
+  String get creditDues => 'క్రెడిట్ బాకీలు';
+
+  @override
+  String get dues => 'బాకీలు';
+
+  @override
+  String get reminders => 'రిమైండర్లు';
+
+  @override
+  String get doctors => 'డాక్టర్లు';
+
+  @override
+  String get tier => 'టియర్';
+
+  @override
+  String get points => 'పాయింట్లు';
+
+  @override
+  String get totalSpent => 'మొత్తం ఖర్చు';
+
+  @override
+  String get visits => 'సందర్శనలు';
+
+  @override
+  String get joined => 'చేరిన తేదీ';
+
+  @override
+  String get searchCustomers => 'కస్టమర్లను వెతకండి';
+
+  @override
+  String get namePhoneOrEmail => 'పేరు, ఫోన్ లేదా ఈమెయిల్';
+
+  @override
+  String get noCustomersYetAddOneHere =>
+      'ఇంకా కస్టమర్లు లేరు — ఇక్కడ లేదా బిల్ చేసేటప్పుడు జోడించండి.';
+
+  @override
+  String get nobodyMatches => 'ఎవరూ సరిపోలలేదు.';
+
+  @override
+  String customerTile(Object cells, Object cells2, Object cells3) {
+    return '$cells · $cells2 · $cells3 పాయింట్లు';
+  }
+
+  @override
+  String get doubleClickACustomerToSee =>
+      'కస్టమర్ బిల్లులు చూసి మళ్ళీ బిల్ చేయడానికి వారిపై డబుల్-క్లిక్ చేయండి.';
+
+  @override
+  String pointsSpentOverVisitsSince(
+    Object tier,
+    Object points,
+    Object spent,
+    Object visits,
+    Object joined,
+  ) {
+    return '$tier · $points పాయింట్లు · $visits సందర్శనల్లో $spent ఖర్చు · $joined నుండి';
+  }
+
+  @override
+  String get bills => 'బిల్లులు';
+
+  @override
+  String get billTheseItemsAgain => 'ఈ ఐటమ్‌లను మళ్ళీ బిల్ చేయండి';
+
+  @override
+  String get editDetails => 'వివరాలు మార్చండి';
+
+  @override
+  String get due => 'గడువు';
+
+  @override
+  String get medicine => 'మందు';
+
+  @override
+  String get language => 'భాష';
+
+  @override
+  String get selectAReminderFirst => 'ముందుగా ఒక రిమైండర్ ఎంచుకోండి.';
+
+  @override
+  String get couldNotOpenWhatsappIsIt =>
+      'WhatsApp తెరవలేకపోయాం. ఈ పరికరంలో ఇన్‌స్టాల్ అయి ఉందా?';
+
+  @override
+  String get skipThisReminder => 'ఈ రిమైండర్ దాటవేయాలా?';
+
+  @override
+  String willNotBeRemindedAbout(Object customerName, Object productName) {
+    return '$productName గురించి $customerName కు రిమైండర్ వెళ్ళదు.';
+  }
+
+  @override
+  String get skip => 'దాటవేయండి';
+
+  @override
+  String get reminderMessages => 'రిమైండర్ సందేశాలు';
+
+  @override
+  String theseWordsAreFilledIn(Object f) {
+    return 'ఈ పదాలు నింపబడతాయి: $f';
+  }
+
+  @override
+  String messageIn(Object name) {
+    return '$name లో సందేశం';
+  }
+
+  @override
+  String get reminderMessagesSaved => 'రిమైండర్ సందేశాలు సేవ్ అయ్యాయి.';
+
+  @override
+  String get customersWhoAgreedToWhatsappReminders =>
+      'WhatsApp రిమైండర్లకు అంగీకరించి, రీఫిల్ గడువు వచ్చిన కస్టమర్లు. పంపండి నొక్కితే సందేశం సిద్ధంగా WhatsApp తెరుచుకుంటుంది; అక్కడ Send నొక్కండి.';
+
+  @override
+  String get noRefillRemindersAreDue => 'గడువు వచ్చిన రీఫిల్ రిమైండర్లు లేవు.';
+
+  @override
+  String reminderTile(Object cells, Object cells2) {
+    return '$cells · గడువు $cells2';
+  }
+
+  @override
+  String get sendOnWhatsapp => 'WhatsApp లో పంపండి';
+
+  @override
+  String get editMessages => 'సందేశాలు మార్చండి';
+
+  @override
+  String get creditBills => 'క్రెడిట్ బిల్లులు';
+
+  @override
+  String get oldestBill => 'పాత బిల్';
+
+  @override
+  String get owes => 'బాకీ';
+
+  @override
+  String get selectACustomerWithDuesFirst =>
+      'ముందుగా బాకీ ఉన్న కస్టమర్‌ను ఎంచుకోండి.';
+
+  @override
+  String receiveFrom(Object name) {
+    return '$name నుండి స్వీకరించండి';
+  }
+
+  @override
+  String owesAmount(Object owes) {
+    return 'బాకీ $owes';
+  }
+
+  @override
+  String get amountReceivedRequired => 'స్వీకరించిన మొత్తం (₹) *';
+
+  @override
+  String get paidBy => 'చెల్లింపు విధానం';
+
+  @override
+  String paymentFromRecorded(Object name) {
+    return '$name నుండి చెల్లింపు నమోదైంది.';
+  }
+
+  @override
+  String customersOweInTotalCreditBills(Object total) {
+    return 'కస్టమర్ల మొత్తం బాకీ $total. చెక్అవుట్‌లో \'Credit\' ఎంచుకుంటే క్రెడిట్ బిల్ అవుతుంది.';
+  }
+
+  @override
+  String get nobodyOwesAnything => 'ఎవరికీ బాకీ లేదు.';
+
+  @override
+  String creditBillsOldest(Object cells, Object cells2) {
+    return '$cells క్రెడిట్ బిల్లులు · పాతది $cells2';
+  }
+
+  @override
+  String get receivePayment => 'చెల్లింపు స్వీకరించండి';
+
+  @override
+  String get paymentsReceived => 'స్వీకరించిన చెల్లింపులు';
+
+  @override
+  String get date => 'తేదీ';
+
+  @override
+  String get amount => 'మొత్తం';
+
+  @override
+  String get mode => 'విధానం';
+
+  @override
+  String get by => 'చేసినవారు';
+
+  @override
+  String get noPaymentsReceivedYet => 'ఇంకా చెల్లింపులు రాలేదు.';
+
+  @override
+  String get registration => 'రిజిస్ట్రేషన్';
+
+  @override
+  String get value => 'విలువ';
+
+  @override
+  String get noDoctorsYet => 'ఇంకా డాక్టర్లు లేరు.';
+
+  @override
+  String dr2(Object cells) {
+    return 'డా. $cells';
+  }
+
+  @override
+  String limitsSavedFor(Object name) {
+    return '$name పరిమితులు సేవ్ అయ్యాయి.';
+  }
+
+  @override
+  String get composition => 'కాంపోజిషన్';
+
+  @override
+  String get addItWithInventoryEditProduct =>
+      '— (ఇన్వెంటరీ → ప్రోడక్ట్ మార్చండి లో జోడించండి)';
+
+  @override
+  String get manufacturer => 'తయారీదారు';
+
+  @override
+  String get brandPack => 'బ్రాండ్ · ప్యాక్';
+
+  @override
+  String get category => 'వర్గం';
+
+  @override
+  String get schedule => 'షెడ్యూల్';
+
+  @override
+  String get hsnGst => 'HSN · GST';
+
+  @override
+  String get priceMrp => 'ధర · MRP';
+
+  @override
+  String perPack(Object price, Object mrp) {
+    return 'ప్యాక్‌కు $price · $mrp';
+  }
+
+  @override
+  String get stock => 'స్టాక్';
+
+  @override
+  String get marginOnLastPurchase => 'చివరి కొనుగోలుపై మార్జిన్';
+
+  @override
+  String get barcode => 'బార్‌కోడ్';
+
+  @override
+  String get batches => 'బ్యాచ్‌లు';
+
+  @override
+  String get expiry => 'గడువు';
+
+  @override
+  String get costPack => 'ఖరీదు/ప్యాక్';
+
+  @override
+  String get boughtFrom => 'కొన్నది ఎక్కడ';
+
+  @override
+  String get purchaseHistory => 'కొనుగోలు చరిత్ర';
+
+  @override
+  String get notBoughtThroughPurchasesYet => 'ఇంకా కొనుగోళ్ల ద్వారా కొనలేదు.';
+
+  @override
+  String get distributor => 'డిస్ట్రిబ్యూటర్';
+
+  @override
+  String get invoice => 'ఇన్వాయిస్';
+
+  @override
+  String get qtyFree => 'పరిమాణం+ఉచితం';
+
+  @override
+  String get rate => 'రేటు';
+
+  @override
+  String get netPack => 'నికర/ప్యాక్';
+
+  @override
+  String get reorderPacks => 'రీఆర్డర్ (ప్యాక్‌లు)';
+
+  @override
+  String get minStockPacks => 'కనీస స్టాక్ (ప్యాక్‌లు)';
+
+  @override
+  String get maxStockPacks => 'గరిష్ఠ స్టాక్ (ప్యాక్‌లు)';
+
+  @override
+  String get maxDisc => 'గరిష్ఠ డిస్కౌంట్ %';
+
+  @override
+  String get saveLimits => 'పరిమితులు సేవ్ చేయండి';
+
+  @override
+  String substitutesFor(Object name) {
+    return '$name కు ప్రత్యామ్నాయాలు';
+  }
+
+  @override
+  String get noOtherMedicineInStockHas =>
+      'ఈ కాంపోజిషన్ ఉన్న వేరే మందు స్టాక్‌లో లేదు.';
+
+  @override
+  String pricePerUnit(Object unitsPerPack) {
+    return 'యూనిట్‌కు $unitsPerPack';
+  }
+
+  @override
+  String get tapAMedicineToAddIt => 'బిల్‌కు జోడించడానికి మందును నొక్కండి.';
+
+  @override
+  String customer2(Object customerName) {
+    return 'కస్టమర్: $customerName';
+  }
+
+  @override
+  String doctorDr(Object doctorName) {
+    return 'డాక్టర్: డా. $doctorName';
+  }
+
+  @override
+  String billedBy(Object name) {
+    return 'బిల్ చేసినవారు: $name';
+  }
+
+  @override
+  String get subtotal2 => 'ఉప మొత్తం';
+
+  @override
+  String get discount => 'డిస్కౌంట్';
+
+  @override
+  String get cgst => 'CGST';
+
+  @override
+  String get sgst => 'SGST';
+
+  @override
+  String get igst => 'IGST';
+
+  @override
+  String get pointsRedeemed => 'వాడిన పాయింట్లు';
+
+  @override
+  String get total => 'మొత్తం';
+
+  @override
+  String pointsEarned(Object earned) {
+    return 'సంపాదించిన పాయింట్లు: $earned';
+  }
+
+  @override
+  String returnedOn(Object total, Object date, Object refundMode) {
+    return '$date న $total తిరిగి ఇచ్చారు ($refundMode)';
+  }
+
+  @override
+  String get payTo => 'చెల్లించాల్సింది';
+
+  @override
+  String aCIfsc(Object accountNumber, Object ifsc) {
+    return 'ఖాతా $accountNumber · IFSC $ifsc';
+  }
+
+  @override
+  String upi(Object upiId) {
+    return 'UPI $upiId';
+  }
+
+  @override
+  String prescription2(Object filename) {
+    return 'ప్రిస్క్రిప్షన్: $filename';
+  }
+
+  @override
+  String get open => 'తెరవండి';
+
+  @override
+  String get saveCopy => 'కాపీ సేవ్ చేయండి';
+
+  @override
+  String get savePdf => 'PDF సేవ్ చేయండి';
+
+  @override
+  String get share => 'షేర్ చేయండి';
+
+  @override
+  String get receipt80Mm => 'రసీదు (80 mm)';
+
+  @override
+  String get printA4 => 'A4 ప్రింట్';
+
+  @override
+  String get couldNotOpenThePrescription => 'ప్రిస్క్రిప్షన్ తెరవలేకపోయాం';
+
+  @override
+  String useSaveCopyInstead(Object problem) {
+    return '$problem బదులుగా కాపీ సేవ్ చేయండి వాడండి.';
+  }
+
+  @override
+  String get refund => 'రీఫండ్';
+
+  @override
+  String get adjustedAgainstDues => 'బాకీలో సర్దుబాటు:';
+
+  @override
+  String saved2(Object id, Object verb, Object total) {
+    return '$id సేవ్ అయింది · $verb $total';
+  }
+
+  @override
+  String get enterWholeNumbers2 => 'పూర్ణ సంఖ్యలు నమోదు చేయండి.';
+
+  @override
+  String returnItemsFrom(Object saleId) {
+    return '$saleId నుండి ఐటమ్‌లు తిరిగి తీసుకోండి';
+  }
+
+  @override
+  String batchSoldCanReturn(Object batch, Object i, Object left) {
+    return 'బ్యాచ్ $batch · అమ్మింది $i · తిరిగి తీసుకోగలిగేది $left';
+  }
+
+  @override
+  String get returnWord => 'రిటర్న్';
+
+  @override
+  String returnQuantityOf(Object name) {
+    return '$name రిటర్న్ పరిమాణం';
+  }
+
+  @override
+  String get saveReturn => 'రిటర్న్ సేవ్ చేయండి';
 }

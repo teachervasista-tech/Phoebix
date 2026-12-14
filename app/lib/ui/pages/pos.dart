@@ -1070,7 +1070,7 @@ class _PosPageState extends State<PosPage> {
           Text(context.l.subtotal(inr(totals.money('subtotal')))),
           Text(context.l.billDiscount2(inr(totals.money('discount')))),
           Text(context.l.gst(inr(totals.money('tax')))),
-          Text(context.l.points(inr(pointsToPaise(totals.integer('redeem'))))),
+          Text(context.l.pointsLine(inr(pointsToPaise(totals.integer('redeem'))))),
         ]),
       ),
     ]);
