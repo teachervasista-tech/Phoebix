@@ -12,6 +12,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../state.dart';
 import 'common.dart';
+import 'words.dart';
 
 /// The days [range] covers, as the server needs them: an open end is today, an open start a year before the end.
 (String, String) span(DateRange range) {
@@ -35,8 +36,8 @@ class _SalesPageState extends State<SalesPage> {
     final state = OwnerScope.of(context, listen: false);
     final (start, end) = span(_range);
     return PageFrame(
-      title: 'Sales by branch',
-      subtitle: '$start to $end · cancelled bills left out',
+      title: context.l.salesByBranch,
+      subtitle: context.l.toCancelledBillsLeftOut(start, end),
       scroll: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         DateRangeBar(value: _range, onChanged: (range) => setState(() => _range = range)),
@@ -71,27 +72,28 @@ class _Body extends StatelessWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       StatTiles([
-        ('Sales', inr0(total('total'))),
-        ('Bills', '${total('count')}'),
-        ('Items', '${total('items')}'),
-        ('Refunds', inr0(total('refunds'))),
+        (context.l.sales, inr0(total('total'))),
+        (context.l.bills, '${total('count')}'),
+        (context.l.items, '${total('items')}'),
+        (context.l.refunds, inr0(total('refunds'))),
       ]),
       gap(context, 12),
       Expanded(
         child: Panel(
           padding: EdgeInsets.zero,
           child: SimpleTable(
-            columns: const [Col('Branch', 160), Col.right('Sales', 110), Col.right('Bills', 60), Col.right('Items', 60),
-                Col.right('Refunds', 100), Col('How customers paid')],
+            columns: [Col(context.l.branch, 160), Col.right(context.l.sales, 110), Col.right(context.l.bills, 60),
+                Col.right(context.l.items, 60),
+                Col.right(context.l.refunds, 100), Col(context.l.howCustomersPaid)],
             rows: [
               for (final b in branches)
                 Cells(b.str('id'), [b.str('name'), inr0(b.money('total')), '${b.integer('count')}', '${b.integer('items')}',
                     inr0(b.money('refunds')), modes(b.obj('payments'))]),
             ],
-            empty: 'No branches to show.',
+            empty: context.l.noBranchesToShow,
             compact: (row) => ListTile(
               title: Text(row.cells[0]),
-              subtitle: Text('${row.cells[2]} bills · ${row.cells[3]} items · refunds ${row.cells[4]}\n${row.cells[5]}'),
+              subtitle: Text(context.l.billsItemsRefunds(row.cells[2], row.cells[3], row.cells[4], row.cells[5])),
               isThreeLine: true,
               trailing: Text(row.cells[1], style: TextStyles.h2),
             ),

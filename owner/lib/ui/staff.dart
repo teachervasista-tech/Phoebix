@@ -13,17 +13,19 @@ import 'package:phoebix_ui_kit/widgets.dart';
 import '../api.dart';
 import '../state.dart';
 import 'common.dart';
+import 'words.dart';
 
-String roleLabel(String role) => role == 'admin' ? 'Administrator' : 'Cashier';
+String roleLabel(BuildContext context, String role) => role == 'admin' ? context.l.administrator : context.l.cashier;
 
 /// A change on its way to a branch, in words.
-String waitingLabel(Json change) {
+String waitingLabel(BuildContext context, Json change) {
   final username = change.str(BranchUser.username);
   return switch (change.str(BranchUser.action)) {
-    BranchUser.add => 'New account $username (${change.str('name')}, ${roleLabel(change.str('role')).toLowerCase()})',
-    BranchUser.setActive => change.flag('active') ? 'Switch $username on' : 'Switch $username off',
-    BranchUser.resetPassword => 'New password for $username',
-    _ => 'A change to $username',
+    BranchUser.add => context.l.newAccount(username, change.str('name'), roleLabel(context,
+        change.str('role')).toLowerCase()),
+    BranchUser.setActive => change.flag('active') ? context.l.switchOn(username) : context.l.switchOff(username),
+    BranchUser.resetPassword => context.l.newPasswordFor(username),
+    _ => context.l.aChangeTo(username),
   };
 }
 
@@ -31,16 +33,15 @@ String waitingLabel(Json change) {
 Future<void> showTemporaryPassword(BuildContext context, String username, String branch, String password) => showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Temporary password'),
+        title: Text(context.l.temporaryPassword),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Give $username this temporary password:'),
+          Text(context.l.giveThisTemporaryPassword(username)),
           gap(context, 8),
           SelectableText(password, style: TextStyles.h2),
           gap(context, 8),
-          Text('It works at $branch once the branch has synced (within a minute while it is online). $username '
-              'chooses their own password at the first sign-in. It is not shown again.', style: TextStyles.muted),
+          Text(context.l.itWorksAtOnceTheBranch(branch, username), style: TextStyles.muted),
         ]),
-        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l.done))],
       ),
     );
 
@@ -62,7 +63,7 @@ class _StaffPageState extends State<StaffPage> {
     if (error.needsSignIn) {
       await _state.sessionEnded();
     } else if (mounted) {
-      await showMessage(context, 'Staff', error.message);
+      await showMessage(context, context.l.staff, error.message);
     }
   }
 
@@ -82,11 +83,11 @@ class _StaffPageState extends State<StaffPage> {
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text('$username at $branchName'),
+        title: Text(context.l.at(username, branchName)),
         children: [
           SimpleDialogOption(onPressed: () => Navigator.pop(context, 'active'),
-              child: Text(active ? 'Switch off' : 'Switch on')),
-          SimpleDialogOption(onPressed: () => Navigator.pop(context, 'password'), child: const Text('New password')),
+              child: Text(active ? context.l.switchOff2 : context.l.switchOn2)),
+          SimpleDialogOption(onPressed: () => Navigator.pop(context, 'password'), child: Text(context.l.newPassword)),
         ],
       ),
     );
@@ -94,17 +95,18 @@ class _StaffPageState extends State<StaffPage> {
     try {
       if (choice == 'active') {
         if (active &&
-            !await confirm(context, 'Switch off $username', '$username cannot sign in at $branchName once it has '
-                'synced. Bills they made are kept.', action: 'Switch off')) {
+            !await confirm(context, context.l.switchOff3(username), context.l.cannotSignInAtOnceIt(username,
+                branchName), action: context.l.switchOff2)) {
           return;
         }
         await _state.api.setStaffActive(branch.str('id'), username, active: !active);
         if (!mounted) return;
-        toast(context, '$username is switched ${active ? 'off' : 'on'} at $branchName\'s next sync.');
+        toast(context, active ? context.l.isSwitchedOffAtSNext(username, branchName)
+            : context.l.isSwitchedOnAtSNext(username, branchName));
         _reload();
       } else {
-        if (!await confirm(context, 'New password for $username', 'Give $username a new temporary password? Their '
-            'current password stops working once $branchName has synced.', action: 'New password')) {
+        if (!await confirm(context, context.l.newPasswordFor(username),
+            context.l.giveANewTemporaryPasswordTheir(username, branchName), action: context.l.newPassword)) {
           return;
         }
         final reply = await _state.api.resetStaffPassword(branch.str('id'), username);
@@ -119,31 +121,32 @@ class _StaffPageState extends State<StaffPage> {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-        title: 'Branch staff',
-        subtitle: 'The accounts at each branch, as it last sent them. A change reaches a branch at its next sync',
-        actions: [PageAction('Add staff', _add, primary: true)],
+        title: context.l.branchStaff,
+        subtitle: context.l.theAccountsAtEachBranchAs,
+        actions: [PageAction(context.l.addStaff, _add, primary: true)],
         child: Loader(
           reloadKey: _version,
           load: _state.api.staff,
           builder: (context, data, reload) {
             final branches = data.objects('branches');
-            if (branches.isEmpty) return const EmptyNote('No branches you look after yet.');
+            if (branches.isEmpty) return EmptyNote(context.l.noBranchesYouLookAfterYet);
             return ListView(children: [
               for (final b in branches) ...[
                 Panel(
-                  title: '${b.str('name')} · last sent ${freshness(data.str('now'), b['lastPushAt'])}',
+                  title: context.l.lastSent2(b.str('name'), freshness(data.str('now'), b['lastPushAt'], context.l)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SimpleTable(
                       shrinkWrap: true,
-                      columns: const [Col('Username', 150), Col('Name'), Col('Role', 120), Col('', 190)],
+                      columns: [Col(context.l.username, 150), Col(context.l.name), Col(context.l.role, 120), Col('', 190)],
                       rows: [
                         for (final u in b.objects('users'))
                           Cells(u.str('username'), [
-                            u.str('username'), u.str('name'), roleLabel(u.str('role')),
-                            !u.flag('active') ? 'Switched off' : u.flag('mustChange') ? 'Must choose a password' : 'Active',
+                            u.str('username'), u.str('name'), roleLabel(context, u.str('role')),
+                            !u.flag('active') ? context.l.switchedOff
+                                : u.flag('mustChange') ? context.l.mustChooseAPassword : context.l.active,
                           ], muted: !u.flag('active')),
                       ],
-                      empty: '${b.str('name')} has not sent its accounts yet.',
+                      empty: context.l.hasNotSentItsAccountsYet(b.str('name')),
                       onSelect: (username) => _change(b, b.objects('users').firstWhere((u) => u.str('username') == username)),
                       compact: (row) => ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -155,7 +158,7 @@ class _StaffPageState extends State<StaffPage> {
                     for (final w in b.objects('waiting'))
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text('On its way: ${waitingLabel(w)}', style: TextStyles.muted),
+                        child: Text(context.l.onItsWay2(waitingLabel(context, w)), style: TextStyles.muted),
                       ),
                   ]),
                 ),
@@ -194,7 +197,7 @@ class _AddStaffPageState extends State<AddStaffPage> {
   Future<void> _save() async {
     final state = OwnerScope.of(context, listen: false);
     if (_branch == null) {
-      setState(() => _error = 'Choose the branch.');
+      setState(() => _error = context.l.chooseTheBranch);
       return;
     }
     setState(() {
@@ -220,7 +223,7 @@ class _AddStaffPageState extends State<AddStaffPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Add staff')),
+        appBar: AppBar(title: Text(context.l.addStaff)),
         body: Loader(
           load: OwnerScope.of(context, listen: false).api.me,
           builder: (context, me, _) {
@@ -232,8 +235,8 @@ class _AddStaffPageState extends State<AddStaffPage> {
       );
 
   Widget _form(BuildContext context) => PageFrame(
-          title: 'Add staff',
-          subtitle: 'A new account at a branch, with a temporary password to hand over',
+          title: context.l.addStaff,
+          subtitle: context.l.aNewAccountAtABranch,
           scroll: true,
           child: Panel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -242,7 +245,7 @@ class _AddStaffPageState extends State<AddStaffPage> {
                   width: 280,
                   child: DropdownButtonFormField<String>(
                     initialValue: _branch,
-                    decoration: const InputDecoration(labelText: 'Branch'),
+                    decoration: InputDecoration(labelText: context.l.branch),
                     items: [
                       for (final b in _branches) DropdownMenuItem(value: b.str('id'), child: Text(b.str('name'))),
                     ],
@@ -250,17 +253,17 @@ class _AddStaffPageState extends State<AddStaffPage> {
                   ),
                 ),
                 SizedBox(width: 280, child: TextField(controller: _name,
-                    decoration: const InputDecoration(labelText: 'Full name'))),
+                    decoration: InputDecoration(labelText: context.l.fullName))),
                 SizedBox(width: 280, child: TextField(controller: _username,
-                    decoration: const InputDecoration(labelText: 'Username', helperText: 'Letters, digits, . - _'))),
+                    decoration: InputDecoration(labelText: context.l.username, helperText: context.l.lettersDigits))),
                 SizedBox(
                   width: 280,
                   child: DropdownButtonFormField<String>(
                     initialValue: _role,
-                    decoration: const InputDecoration(labelText: 'Role'),
-                    items: const [
-                      DropdownMenuItem(value: 'staff', child: Text('Cashier')),
-                      DropdownMenuItem(value: 'admin', child: Text('Administrator')),
+                    decoration: InputDecoration(labelText: context.l.role),
+                    items: [
+                      DropdownMenuItem(value: 'staff', child: Text(context.l.cashier)),
+                      DropdownMenuItem(value: 'admin', child: Text(context.l.administrator)),
                     ],
                     onChanged: (role) => setState(() => _role = role ?? _role),
                   ),
@@ -273,7 +276,7 @@ class _AddStaffPageState extends State<AddStaffPage> {
                 child: FilledButton.icon(
                   onPressed: _busy ? null : _save,
                   icon: const Icon(Icons.person_add_alt_outlined),
-                  label: const Text('Add account'),
+                  label: Text(context.l.addAccount),
                 ),
               ),
             ]),

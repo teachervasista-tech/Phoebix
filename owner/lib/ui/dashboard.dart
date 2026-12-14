@@ -14,6 +14,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 import '../state.dart';
 import 'branch.dart';
 import 'common.dart';
+import 'words.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -25,10 +26,10 @@ class DashboardPage extends StatelessWidget {
     return Loader(
       load: () => state.api.dashboard(day),
       builder: (context, data, reload) => PageFrame(
-        title: 'Dashboard',
-        subtitle: '${state.orgName} · ${data.str('day')} · as each branch last sent it',
+        title: context.l.dashboard,
+        subtitle: context.l.asEachBranchLastSentIt(state.orgName, data.str('day')),
         scroll: true,
-        actions: [PageAction('Refresh', reload, icon: Icons.refresh)],
+        actions: [PageAction(context.l.refresh, reload, icon: Icons.refresh)],
         child: _Body(data),
       ),
     );
@@ -56,49 +57,50 @@ class _Body extends StatelessWidget {
     }
 
     final table = Panel(
-      title: 'Branches',
+      title: context.l.branches,
       child: branches.isEmpty
-          ? const EmptyNote('No branch has connected yet. Connect one under Settings → Head office on its PC.')
+          ? EmptyNote(context.l.noBranchHasConnectedYetConnect)
           : SimpleTable(
               shrinkWrap: true,
-              columns: const [Col('Branch'), Col.right('Today', 110), Col.right('Bills', 60), Col.right('Alerts', 60),
-                  Col('Last sent', 110)],
+              columns: [Col(context.l.branch), Col.right(context.l.today, 110), Col.right(context.l.bills, 60),
+                  Col.right(context.l.alerts, 60),
+                  Col(context.l.lastSent, 110)],
               rows: [
                 for (final b in branches)
                   Cells(b.str('id'), [b.str('name'), inr0(b.money('todayTotal')), '${b.integer('todayCount')}',
-                      '${b.integer('alertCount')}', freshness(now, b['lastPushAt'])],
+                      '${b.integer('alertCount')}', freshness(now, b['lastPushAt'], context.l)],
                       warn: isStale(now, b['lastPushAt'])),
               ],
               onSelect: open,
               compact: (row) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(row.cells[0]),
-                subtitle: Text('${row.cells[2]} bills · ${row.cells[3]} alerts · sent ${row.cells[4]}',
+                subtitle: Text(context.l.billsAlertsSent(row.cells[2], row.cells[3], row.cells[4]),
                     style: row.warn ? const TextStyle(color: Palette.coral) : null),
                 trailing: Text(row.cells[1], style: TextStyles.h2),
                 onTap: () => open(row.id),
               ),
             ),
     );
-    final chart = Panel(title: 'Sales — last 7 days, all branches', child: SizedBox(height: 220, child: WeekChart(week)));
+    final chart = Panel(title: context.l.salesLast7DaysAllBranches, child: SizedBox(height: 220, child: WeekChart(week)));
     final alertPanel = Panel(
-      title: 'Stock alerts',
+      title: context.l.stockAlerts,
       child: alerts.isEmpty
-          ? const EmptyNote('Nothing needs attention.')
+          ? EmptyNote(context.l.nothingNeedsAttention)
           : Column(children: [
               for (final a in alerts.take(30))
                 Line(icon: Icons.warning_amber_rounded, title: a.str('product'), subtitle: a.str('note'),
                     trailing: a.str('branch'), onTap: () => open(a.str('branchId'))),
-              if (alerts.length > 30) Text('and ${alerts.length - 30} more: open a branch to see all.',
+              if (alerts.length > 30) Text(context.l.andMoreOpenABranchTo(alerts.length - 30),
                   style: TextStyles.muted),
             ]),
     );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       StatTiles([
-        ("Today's sales", inr0(totals.money('todayTotal'))),
-        ('Bills today', '${totals.integer('todayCount')}'),
-        ('Customers owe', inr0(totals.money('creditDue'))),
-        ('Owed to distributors', inr0(totals.money('payable'))),
+        (context.l.todaySSales, inr0(totals.money('todayTotal'))),
+        (context.l.billsToday, '${totals.integer('todayCount')}'),
+        (context.l.customersOwe, inr0(totals.money('creditDue'))),
+        (context.l.owedToDistributors, inr0(totals.money('payable'))),
       ]),
       gap(context, 14),
       table,

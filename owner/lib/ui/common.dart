@@ -9,21 +9,24 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../api.dart';
 import '../state.dart';
+import 'words.dart';
 
 /// A branch whose last push is older than this is shown as behind: its PC is off or offline.
 const staleAfter = Duration(hours: 3);
 
 /// How long ago [lastPushAt] was, as of the server's [now]: 'just now', '12 min ago', '3 h ago', '2 days ago', or
-/// 'never' before the first push. Both times are the server's, so the phone's clock does not matter.
-String freshness(String now, Object? lastPushAt) {
+/// 'never' before the first push, in the language of [words] (English without them). Both times are the server's,
+/// so the phone's clock does not matter.
+String freshness(String now, Object? lastPushAt, [L? words]) {
+  final l = words ?? lookupL(const Locale('en'));
   final at = DateTime.tryParse('${lastPushAt ?? ''}');
   final current = DateTime.tryParse(now);
-  if (at == null || current == null) return 'never';
+  if (at == null || current == null) return l.never;
   final ago = current.difference(at);
-  if (ago.inMinutes < 2) return 'just now';
-  if (ago.inHours < 1) return '${ago.inMinutes} min ago';
-  if (ago.inDays < 1) return '${ago.inHours} h ago';
-  return ago.inDays == 1 ? '1 day ago' : '${ago.inDays} days ago';
+  if (ago.inMinutes < 2) return l.justNow;
+  if (ago.inHours < 1) return l.minutesAgo(ago.inMinutes);
+  if (ago.inDays < 1) return l.hoursAgo(ago.inHours);
+  return l.daysAgo(ago.inDays);
 }
 
 /// Whether a branch's figures are behind (see [staleAfter]).
@@ -98,7 +101,7 @@ class _LoaderState extends State<Loader> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ErrorNote(_error!.message),
           gap(context, 12),
-          OutlinedButton.icon(onPressed: _reload, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+          OutlinedButton.icon(onPressed: _reload, icon: const Icon(Icons.refresh), label: Text(context.l.tryAgain)),
         ]),
       ));
     }
@@ -107,7 +110,7 @@ class _LoaderState extends State<Loader> {
       if (_error != null)
         Material(color: Palette.greenLight, child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text('Showing the last figures: ${_error!.message}', style: TextStyles.error),
+          child: Text(context.l.showingTheLastFigures(_error!.message), style: TextStyles.error),
         )),
       Expanded(child: widget.builder(context, data, _reload)),
     ]);

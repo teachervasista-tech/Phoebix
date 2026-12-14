@@ -12,7 +12,6 @@ import 'package:phoebix_ui_kit/theme.dart';
 import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../api.dart';
-import '../l10n/app_localizations.dart';
 import '../state.dart';
 import 'alerts.dart';
 import 'dashboard.dart';
@@ -21,6 +20,7 @@ import 'sales.dart';
 import 'staff.dart';
 import 'stock.dart';
 import 'transfers.dart';
+import 'words.dart';
 
 class OwnerApp extends StatelessWidget {
   const OwnerApp({required this.state, this.compact = false, super.key});
@@ -135,12 +135,12 @@ class _SignInPageState extends State<SignInPage> {
   Widget build(BuildContext context) {
     // Served by the head office itself (the web build at /owner/): its address is known.
     final fromServer = webServer().isNotEmpty && _state.server == webServer();
-    return _Card(title: 'Sign in', children: [
+    return _Card(title: context.l.signIn, children: [
       if (_state.notice.isNotEmpty) ...[ErrorNote(_state.notice), gap(context, 8)],
       if (!fromServer) ...[
         TextField(
           controller: _server,
-          decoration: const InputDecoration(labelText: 'Head-office address', hintText: 'https://hq.example.com'),
+          decoration: InputDecoration(labelText: context.l.headOfficeAddress, hintText: 'https://hq.example.com'),
           keyboardType: TextInputType.url,
           autofillHints: const [AutofillHints.url],
         ),
@@ -148,23 +148,23 @@ class _SignInPageState extends State<SignInPage> {
       ],
       TextField(
         controller: _username,
-        decoration: const InputDecoration(labelText: 'Username'),
+        decoration: InputDecoration(labelText: context.l.username),
         autofillHints: const [AutofillHints.username],
         textInputAction: TextInputAction.next,
       ),
       gap(context, 12),
       TextField(
         controller: _password,
-        decoration: const InputDecoration(labelText: 'Password'),
+        decoration: InputDecoration(labelText: context.l.password),
         obscureText: true,
         autofillHints: const [AutofillHints.password],
         onSubmitted: (_) => _busy ? null : _signIn(),
       ),
       if (_error.isNotEmpty) ...[gap(context, 12), ErrorNote(_error)],
       gap(context, 16),
-      FilledButton(onPressed: _busy ? null : _signIn, child: Text(_busy ? 'Signing in…' : 'Sign in')),
+      FilledButton(onPressed: _busy ? null : _signIn, child: Text(_busy ? context.l.signingIn : context.l.signIn)),
       gap(context, 12),
-      const Text('Vasista Tech gives you your username and a temporary password.', style: TextStyles.small),
+      Text(context.l.vasistaTechGivesYouYourUsername, style: TextStyles.small),
     ]);
   }
 }
@@ -201,7 +201,7 @@ class _PasswordPageState extends State<PasswordPage> {
       await _state.changePassword(_current.text, _next.text, _repeat.text);
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
-        toast(context, 'Password changed.');
+        toast(context, context.l.passwordChanged);
       }
     } on ApiError catch (error) {
       if (error.needsSignIn) {
@@ -220,23 +220,23 @@ class _PasswordPageState extends State<PasswordPage> {
     Widget field(TextEditingController controller, String label) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextField(controller: controller, decoration: InputDecoration(labelText: label), obscureText: true,
-              autofillHints: [label.startsWith('Current') ? AutofillHints.password : AutofillHints.newPassword]),
+              autofillHints: [label.startsWith(context.l.current) ? AutofillHints.password : AutofillHints.newPassword]),
         );
-    return _Card(title: first ? 'Choose your password' : 'Change password', children: [
+    return _Card(title: first ? context.l.chooseYourPassword : context.l.changePassword, children: [
       if (first) ...[
-        const Text('You signed in with a temporary password. Choose your own before you go on: 8 characters or more.',
+        Text(context.l.youSignedInWithATemporary,
             style: TextStyles.muted),
         gap(context, 12),
       ],
-      field(_current, first ? 'Current (temporary) password' : 'Current password'),
-      field(_next, 'New password'),
-      field(_repeat, 'New password again'),
+      field(_current, first ? context.l.currentTemporaryPassword : context.l.currentPassword),
+      field(_next, context.l.newPassword),
+      field(_repeat, context.l.newPasswordAgain),
       if (_error.isNotEmpty) ...[ErrorNote(_error), gap(context, 12)],
-      FilledButton(onPressed: _busy ? null : _change, child: const Text('Change password')),
+      FilledButton(onPressed: _busy ? null : _change, child: Text(context.l.changePassword)),
       gap(context, 8),
       TextButton(
         onPressed: _busy ? null : () => first ? _state.signOut() : Navigator.of(context).pop(),
-        child: Text(first ? 'Sign out' : 'Cancel'),
+        child: Text(first ? context.l.signOut : context.l.cancel),
       ),
     ]);
   }
@@ -245,18 +245,19 @@ class _PasswordPageState extends State<PasswordPage> {
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
 
-  final String label;
+  /// The page's name, in the given words.
+  final String Function(L l) label;
   final IconData icon;
   final Widget page;
 }
 
-const _destinations = [
-  _Destination('Dashboard', Icons.dashboard_outlined, DashboardPage()),
-  _Destination('Stock', Icons.inventory_2_outlined, StockPage()),
-  _Destination('Sales', Icons.bar_chart, SalesPage()),
-  _Destination('Transfers', Icons.local_shipping_outlined, TransfersPage()),
-  _Destination('Products', Icons.medication_outlined, ProductsPage()),
-  _Destination('Staff', Icons.badge_outlined, StaffPage()),
+final _destinations = [
+  _Destination((l) => l.dashboard, Icons.dashboard_outlined, DashboardPage()),
+  _Destination((l) => l.stock, Icons.inventory_2_outlined, StockPage()),
+  _Destination((l) => l.sales, Icons.bar_chart, SalesPage()),
+  _Destination((l) => l.transfers, Icons.local_shipping_outlined, TransfersPage()),
+  _Destination((l) => l.products, Icons.medication_outlined, ProductsPage()),
+  _Destination((l) => l.staff, Icons.badge_outlined, StaffPage()),
 ];
 
 class Shell extends StatefulWidget {
@@ -305,7 +306,7 @@ class _ShellState extends State<Shell> {
     final user = state.user ?? const <String, Object?>{};
     final words = L.of(context);
     final account = PopupMenuButton<String>(
-      tooltip: 'Account',
+      tooltip: context.l.account,
       icon: const Icon(Icons.account_circle_outlined),
       onSelected: (choice) async {
         if (choice == 'password') {
@@ -344,9 +345,9 @@ class _ShellState extends State<Shell> {
             trailing: Expanded(child: Align(alignment: Alignment.bottomCenter,
                 child: Padding(padding: const EdgeInsets.only(bottom: 12), child: account))),
             destinations: [
-              for (final d in _destinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
+              for (final d in _destinations) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label(context.l))),
               NavigationRailDestination(icon: _bell(state.unread, selected: false),
-                  selectedIcon: _bell(state.unread, selected: true), label: const Text('Alerts')),
+                  selectedIcon: _bell(state.unread, selected: true), label: Text(context.l.alerts)),
             ],
           ),
           const VerticalDivider(width: 1),
@@ -355,12 +356,12 @@ class _ShellState extends State<Shell> {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(_destinations[index].label), actions: [
+      appBar: AppBar(title: Text(_destinations[index].label(context.l)), actions: [
         IconButton(
-          tooltip: state.unread == 0 ? 'Alerts' : 'Alerts: ${state.unread} new',
+          tooltip: state.unread == 0 ? context.l.alerts : context.l.alertsNew(state.unread),
           icon: _bell(state.unread, selected: false),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => Scaffold(appBar: AppBar(title: const Text('Alerts')), body: const AlertsPage()))),
+              builder: (_) => Scaffold(appBar: AppBar(title: Text(context.l.alerts)), body: const AlertsPage()))),
         ),
         account,
       ]),
@@ -368,7 +369,7 @@ class _ShellState extends State<Shell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [for (final d in _destinations) NavigationDestination(icon: Icon(d.icon), label: d.label)],
+        destinations: [for (final d in _destinations) NavigationDestination(icon: Icon(d.icon), label: d.label(context.l))],
       ),
     );
   }

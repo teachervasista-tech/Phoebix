@@ -14,6 +14,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 import '../api.dart';
 import '../state.dart';
 import 'common.dart';
+import 'words.dart';
 
 IconData alertIcon(String kind) => switch (kind) {
       'silent' => Icons.cloud_off_outlined,
@@ -49,16 +50,16 @@ class _AlertsPageState extends State<AlertsPage> {
 
   Future<void> _settings() async {
     final saved = await showDialog<bool>(context: context, builder: (_) => const _SettingsDialog());
-    if (saved == true && mounted) toast(context, 'Alert settings saved.');
+    if (saved == true && mounted) toast(context, context.l.alertSettingsSaved);
   }
 
   @override
   Widget build(BuildContext context) => PageFrame(
-        title: 'Alerts',
-        subtitle: 'What needs a look at the branches',
+        title: context.l.alerts,
+        subtitle: context.l.whatNeedsALookAtThe,
         actions: [
-          PageAction('Refresh', () => setState(() => _version++), icon: Icons.refresh),
-          if (_state.isOwner) PageAction('Settings', _settings, icon: Icons.tune),
+          PageAction(context.l.refresh, () => setState(() => _version++), icon: Icons.refresh),
+          if (_state.isOwner) PageAction(context.l.settings, _settings, icon: Icons.tune),
         ],
         child: Loader(
           reloadKey: _version,
@@ -70,7 +71,7 @@ class _AlertsPageState extends State<AlertsPage> {
             final now = data.str('now');
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                for (final (open, label) in [(false, 'All'), (true, 'Open now')])
+                for (final (open, label) in [(false, context.l.all), (true, context.l.openNow)])
                   ChoiceChip(label: Text(label), selected: _openOnly == open,
                       onSelected: (_) => setState(() => _openOnly = open)),
                 if (_state.push.supported && data.str('pushKey').isNotEmpty) _PushSwitch(data.str('pushKey')),
@@ -80,8 +81,8 @@ class _AlertsPageState extends State<AlertsPage> {
                 child: Panel(
                   padding: EdgeInsets.zero,
                   child: shown.isEmpty
-                      ? EmptyNote(_openOnly ? 'Nothing open: every branch is syncing and its stock is fine.'
-                          : 'No alerts in the last 30 days.')
+                      ? EmptyNote(_openOnly ? context.l.nothingOpenEveryBranchIsSyncing
+                          : context.l.noAlertsInTheLast30)
                       : ListView.separated(
                           itemCount: shown.length,
                           separatorBuilder: (_, _) => const Divider(height: 1),
@@ -91,7 +92,7 @@ class _AlertsPageState extends State<AlertsPage> {
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('Open alerts stay until they clear; the rest are kept for 30 days.', style: TextStyles.small),
+                child: Text(context.l.openAlertsStayUntilTheyClear, style: TextStyles.small),
               ),
             ]);
           },
@@ -110,9 +111,8 @@ class _AlertTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = alert.flag('open');
     final resolved = alert.str('resolvedAt');
-    final when = resolved.isEmpty
-        ? freshness(now, alert.str('createdAt'))
-        : 'cleared ${freshness(now, resolved)}';
+    final cleared = freshness(now, resolved, context.l);
+    final when = resolved.isEmpty ? freshness(now, alert.str('createdAt'), context.l) : context.l.cleared(cleared);
     final title = Text(alert.str('title'),
         style: TextStyle(fontWeight: isNew ? FontWeight.w700 : FontWeight.w500, color: resolved.isEmpty ? null : Palette.muted));
     return ListTile(
@@ -121,7 +121,7 @@ class _AlertTile extends StatelessWidget {
           ? Row(children: [
               Flexible(child: title),
               const SizedBox(width: 8),
-              const Badge(label: Text('New'), backgroundColor: Palette.coral),
+              Badge(label: Text(context.l.newWord), backgroundColor: Palette.coral),
             ])
           : title,
       subtitle: Text('${alert.str('detail')}\n${alert.obj('branch').str('name')} · $when${open ? ' · open' : ''}'),
@@ -170,7 +170,7 @@ class _PushSwitchState extends State<_PushSwitch> {
       if (error.needsSignIn) {
         await _state.sessionEnded();
       } else if (mounted) {
-        await showMessage(context, 'Notifications', error.message);
+        await showMessage(context, context.l.notifications, error.message);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -180,7 +180,7 @@ class _PushSwitchState extends State<_PushSwitch> {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Switch(value: _on ?? false, onChanged: _on == null || _busy ? null : _set),
-        const Text('Notify this browser'),
+        Text(context.l.notifyThisBrowser),
       ]);
 }
 
@@ -244,26 +244,25 @@ class _SettingsDialogState extends State<_SettingsDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Alert settings'),
+        title: Text(context.l.alertSettings),
         content: SizedBox(
           width: 360,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             TextField(
               controller: _refund,
               enabled: _loaded && !_busy,
-              decoration: const InputDecoration(labelText: 'Raise refunds of (₹) or more', prefixText: '₹ '),
+              decoration: InputDecoration(labelText: context.l.raiseRefundsOfOrMore, prefixText: '₹ '),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onSubmitted: (_) => _save(),
             ),
             gap(context, 8),
-            const Text('Leave it empty to stop refund alerts. Cancelled bills, low and expiring stock, and branches '
-                'that stop syncing are always raised.', style: TextStyles.small),
+            Text(context.l.leaveItEmptyToStopRefund, style: TextStyles.small),
             if (_error.isNotEmpty) ...[gap(context, 8), ErrorNote(_error)],
           ]),
         ),
         actions: [
-          TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: _loaded && !_busy ? _save : null, child: const Text('Save')),
+          TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(context.l.cancel)),
+          FilledButton(onPressed: _loaded && !_busy ? _save : null, child: Text(context.l.save)),
         ],
       );
 }

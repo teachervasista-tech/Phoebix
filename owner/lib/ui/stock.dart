@@ -12,6 +12,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../state.dart';
 import 'common.dart';
+import 'words.dart';
 
 class StockPage extends StatefulWidget {
   const StockPage({super.key});
@@ -39,17 +40,17 @@ class _StockPageState extends State<StockPage> {
         width: 280,
         child: TextField(
           controller: _search,
-          decoration: const InputDecoration(labelText: 'Search name, brand, barcode', prefixIcon: Icon(Icons.search)),
+          decoration: InputDecoration(labelText: context.l.searchNameBrandBarcode, prefixIcon: Icon(Icons.search)),
           textInputAction: TextInputAction.search,
           onSubmitted: (text) => setState(() => _query = text.trim()),
         ),
       ),
-      for (final (value, label) in [('', 'All'), ('low', 'Low stock'), ('expiring', 'Expiring soon')])
+      for (final (value, label) in [('', context.l.all), ('low', context.l.lowStock), ('expiring', context.l.expiringSoon)])
         ChoiceChip(label: Text(label), selected: _filter == value, onSelected: (_) => setState(() => _filter = value)),
     ]);
     return PageFrame(
-      title: 'Stock across branches',
-      subtitle: 'As each branch last sent it',
+      title: context.l.stockAcrossBranches,
+      subtitle: context.l.asEachBranchLastSentIt2,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         controls,
         gap(context, 12),
@@ -94,10 +95,10 @@ class _Table extends StatelessWidget {
         child: Panel(
           padding: EdgeInsets.zero,
           child: SimpleTable(
-            columns: [const Col('Product'), for (final b in branches) Col.right(b.str('name'), 110),
-                const Col.right('Total', 110)],
+            columns: [Col(context.l.product), for (final b in branches) Col.right(b.str('name'), 110),
+                Col.right(context.l.total, 110)],
             rows: rows,
-            empty: 'No products match.',
+            empty: context.l.noProductsMatch,
             compact: (row) => ListTile(
               title: Text(row.cells.first, style: row.warn ? const TextStyle(color: Palette.coral) : null),
               subtitle: Text([for (final (i, b) in branches.indexed) '${b.str('name')}: ${row.cells[i + 1]}'].join(' · ')),
@@ -109,8 +110,10 @@ class _Table extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          '↓ low stock   ⌛ expiring soon${data.flag('more') ? '   · Only the first ${products.length} are shown: search to '
-              'find others.' : ''}',
+          [
+            context.l.lowStockExpiringSoon,
+            if (data.flag('more')) context.l.onlyTheFirstAreShownSearch(products.length),
+          ].join('   · '),
           style: TextStyles.small,
         ),
       ),

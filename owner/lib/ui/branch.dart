@@ -13,6 +13,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../state.dart';
 import 'common.dart';
+import 'words.dart';
 
 class BranchPage extends StatelessWidget {
   const BranchPage({required this.id, required this.name, required this.day, super.key});
@@ -36,10 +37,10 @@ class BranchPage extends StatelessWidget {
           final address = [store.str('address'), store.str('gstin')].where((s) => s.isNotEmpty).join(' · ');
           return PageFrame(
             title: name,
-            subtitle: 'Sent ${freshness(data.str('now'), branch['lastPushAt'])}'
-                '${address.isEmpty ? '' : ' · $address'}',
+            subtitle: context.l.sent(freshness(data.str('now'), branch['lastPushAt'], context.l),
+                address.isEmpty ? '' : ' · $address'),
             scroll: true,
-            actions: [PageAction('Refresh', reload, icon: Icons.refresh)],
+            actions: [PageAction(context.l.refresh, reload, icon: Icons.refresh)],
             child: _Body(data.obj('figures')),
           );
         },
@@ -58,39 +59,39 @@ class _Body extends StatelessWidget {
     final notes = data.obj('alertNotes');
     final alerts = <(String, String, String)>[
       for (final due in data.objects('paymentAlerts'))
-        (due.str('name'), inr0(due.money('balance')), 'Payment due to distributor'),
+        (due.str('name'), inr0(due.money('balance')), context.l.paymentDueToDistributor),
       for (final p in data.objects('alerts'))
         (p.str('name'), formatStock(p.integer('stock'), p.integer('unitsPerPack', 1)), notes.str(p.str('id'))),
     ];
     final week = [for (final d in data['week'] as List? ?? const <Object?>[]) ('${(d as List)[0]}', d[1] as int)];
     final recent = data.objects('recent');
     final alertPanel = Panel(
-      title: 'Alerts — stock, expiry and payments',
+      title: context.l.alertsStockExpiryAndPayments,
       child: alerts.isEmpty
-          ? const EmptyNote('Nothing needs attention.')
+          ? EmptyNote(context.l.nothingNeedsAttention)
           : Column(children: [
               for (final (name, amount, note) in alerts)
                 Line(icon: Icons.warning_amber_rounded, title: name, subtitle: note, trailing: amount),
             ]),
     );
     final recentPanel = Panel(
-      title: 'Recent bills',
+      title: context.l.recentBills,
       child: recent.isEmpty
-          ? const EmptyNote('No bills yet.')
+          ? EmptyNote(context.l.noBillsYet)
           : Column(children: [
               for (final s in recent)
                 Line(title: s.str('id'), subtitle: '${s.str('customerName')} · ${s.str('payment')} · ${s.str('date')}',
                     trailing: inr0(s.money('total'))),
             ]),
     );
-    final chart = Panel(title: 'Sales — last 7 days', child: SizedBox(height: 220, child: WeekChart(week)));
+    final chart = Panel(title: context.l.salesLast7Days, child: SizedBox(height: 220, child: WeekChart(week)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       StatTiles([
-        ("Today's sales", inr0(data.money('todayTotal'))),
-        ('Bills today', '${data.integer('todayCount')}'),
-        ('Customers', '${data.integer('customerCount')}'),
-        ('Customers owe', inr0(data.money('creditDue'))),
-        ('Owed to distributors', inr0(data.money('payable'))),
+        (context.l.todaySSales, inr0(data.money('todayTotal'))),
+        (context.l.billsToday, '${data.integer('todayCount')}'),
+        (context.l.customers, '${data.integer('customerCount')}'),
+        (context.l.customersOwe, inr0(data.money('creditDue'))),
+        (context.l.owedToDistributors, inr0(data.money('payable'))),
       ]),
       gap(context, 14),
       if (isWide(context))
