@@ -12,6 +12,7 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 String offerValue(Json o) {
   if (o.str('type') != 'percent') return inr(o.money('discount'));
@@ -68,7 +69,7 @@ class _RewardsPageState extends State<RewardsPage> {
     if (!mounted) return;
     setState(() => _rulesError = null);
     _app.dataChanged();
-    toast(context, 'Reward rules saved.');
+    toast(context, context.l.rewardRulesSaved);
   }
 
   Future<void> _call(String method, Json args) async {
@@ -78,29 +79,29 @@ class _RewardsPageState extends State<RewardsPage> {
 
   Future<void> _addOffer() async {
     final done = await showForm(context,
-        title: 'New offer',
-        submitText: 'Create offer',
-        note: 'A percentage or a rupee amount off the whole bill, chosen at checkout until the date it ends.',
-        fields: const [
-          FieldSpec('name', 'Offer name *'),
-          FieldSpec('discount', 'Discount *', initial: '10'),
-          FieldSpec('type', 'Type', kind: FieldKind.choice, options: ['percent', 'fixed'],
-              optionLabels: {'percent': 'Percentage off', 'fixed': 'Fixed amount off (₹)'}, initial: 'percent'),
-          FieldSpec('end', 'Valid until *', kind: FieldKind.date, futureOnly: true),
+        title: context.l.newOffer,
+        submitText: context.l.createOffer,
+        note: context.l.aPercentageOrARupeeAmount,
+        fields: [
+          FieldSpec('name', context.l.offerNameRequired),
+          FieldSpec('discount', context.l.discountRequired, initial: '10'),
+          FieldSpec('type', context.l.typeWord, kind: FieldKind.choice, options: ['percent', 'fixed'],
+              optionLabels: {'percent': context.l.percentageOff, 'fixed': context.l.fixedAmountOff}, initial: 'percent'),
+          FieldSpec('end', context.l.validUntilRequired, kind: FieldKind.date, futureOnly: true),
         ],
         onSubmit: (v) => _app.api.call('loyalty.addOffer',
             {'name': v['name'], 'discount': v['discount'], 'kind': v['type'], 'end': v['end']}));
     if (done != null && mounted) {
       _app.dataChanged();
-      toast(context, 'Offer ${done['name']} created.');
+      toast(context, context.l.offerCreated(done['name'] ?? ''));
     }
   }
 
   Future<void> _delete(List<Json> offers) async {
     final offer = offers.where((o) => o.str('id') == _selected).firstOrNull;
     if (offer == null) return;
-    if (!await confirm(context, 'Delete offer', 'Delete "${offer.str('name')}"? Bills already made keep their discount.',
-        action: 'Delete')) {
+    if (!await confirm(context, context.l.deleteOffer, context.l.deleteBillsAlreadyMadeKeepTheir(offer.str('name')),
+        action: context.l.delete)) {
       return;
     }
     await _call('loyalty.deleteOffer', {'offerId': offer.str('id')});
@@ -118,10 +119,10 @@ class _RewardsPageState extends State<RewardsPage> {
           final (stats, rules, offers) = data;
           _show(rules);
           return PageFrame(
-            title: 'Rewards & Offers',
-            subtitle: 'Points, redemption limits and discount offers',
+            title: context.l.rewardsOffers,
+            subtitle: context.l.pointsRedemptionLimitsAndDiscountOffers,
             scroll: true,
-            actions: [PageAction('New offer', _addOffer, primary: true)],
+            actions: [PageAction(context.l.newOffer, _addOffer, primary: true)],
             child: _body(stats, rules, offers),
           );
         },
@@ -130,37 +131,38 @@ class _RewardsPageState extends State<RewardsPage> {
   Widget _body(Json stats, Json rules, List<Json> offers) {
     final wide = isWide(context);
     final tiles = [
-      ('Points earned this month', '${stats.integer('earned')}'),
-      ('Points redeemed this month', '${stats.integer('redeemed')}'),
-      ('Customers with a purchase', '${stats.integer('memberVisitPercent')}%'),
+      (context.l.pointsEarnedThisMonth, '${stats.integer('earned')}'),
+      (context.l.pointsRedeemedThisMonth, '${stats.integer('redeemed')}'),
+      (context.l.customersWithAPurchase, '${stats.integer('memberVisitPercent')}%'),
     ];
     final rulesPanel = Panel(
-      title: 'Earning & redemption',
+      title: context.l.earningRedemption,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        for (final (key, label) in const [
-          ('earnPer', 'Spend (₹) per step'), ('pointsPerRupee', 'Points earned per step'),
-          ('redeemMaxPercent', 'Max % of bill payable with points'),
+        for (final (key, label) in [
+          ('earnPer', context.l.spendPerStep), ('pointsPerRupee', context.l.pointsEarnedPerStep),
+          ('redeemMaxPercent', context.l.maxOfBillPayableWithPoints),
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: TextField(controller: _fields[key], keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: label), onSubmitted: (_) => _saveRules()),
           ),
-        Text('Each ₹${rules.integer('earnPer')} spent earns ${rules.integer('pointsPerRupee')} point'
-            '${rules.integer('pointsPerRupee') == 1 ? '' : 's'}; points can pay up to '
-            '${rules.integer('redeemMaxPercent')}% of a bill. 1 point = ₹1 when redeemed.', style: TextStyles.small),
+        Text(context.l.earningRule(rules.integer('earnPer'), rules.integer('pointsPerRupee'),
+            rules.integer('redeemMaxPercent')), style: TextStyles.small),
         if (_rulesError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_rulesError!)),
         gap(context, 10),
-        Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: _saveRules, child: const Text('Save rules'))),
+        Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: _saveRules,
+            child: Text(context.l.saveRules))),
         const Divider(height: 28),
-        for (final (key, label) in const [
-          ('birthday', 'Birthday bonus points'), ('wellness', 'Wellness programme points'), ('refill', 'Refill reminder bonus'),
+        for (final (key, label) in [
+          ('birthday', context.l.birthdayBonusPoints), ('wellness', context.l.wellnessProgrammePoints), ('refill',
+              context.l.refillReminderBonus),
         ])
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(label),
             subtitle: key == 'refill'
-                ? const Text('$refillBonusPoints extra points when a customer buys again after a WhatsApp reminder.',
+                ? Text(context.l.extraPointsWhenACustomerBuys(refillBonusPoints),
                     style: TextStyles.small)
                 : null,
             value: rules.flag(key),
@@ -170,23 +172,24 @@ class _RewardsPageState extends State<RewardsPage> {
     );
     final selected = offers.where((o) => o.str('id') == _selected).firstOrNull;
     final offersPanel = Panel(
-      title: 'Offers',
+      title: context.l.offers,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         SimpleTable(
           shrinkWrap: true,
-          columns: const [Col('Offer'), Col.right('Discount', 100), Col('Valid until', 110), Col('Status', 90)],
+          columns: [Col(context.l.offer), Col.right(context.l.discount, 100), Col(context.l.validUntil, 110),
+              Col(context.l.status, 90)],
           rows: [
             for (final o in offers)
-              Cells(o.str('id'), [o.str('name'), offerValue(o), o.str('end'), offerState(o)],
+              Cells(o.str('id'), [o.str('name'), offerValue(o), o.str('end'), shown(context, offerState(o))],
                   muted: offerState(o) != 'Active'),
           ],
           selected: _selected,
-          empty: 'No offers yet.',
+          empty: context.l.noOffersYet,
           onSelect: (id) => setState(() => _selected = id),
           compact: (row) => ListTile(
             selected: row.id == _selected,
             title: Text(row.cells[0], style: TextStyle(color: row.muted ? Palette.muted : Palette.ink)),
-            subtitle: Text('until ${row.cells[2]} · ${row.cells[3]}'),
+            subtitle: Text(context.l.until(row.cells[2], row.cells[3])),
             trailing: Text(row.cells[1]),
           ),
         ),
@@ -194,9 +197,9 @@ class _RewardsPageState extends State<RewardsPage> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton(
             onPressed: selected == null ? null : () => _call('loyalty.toggleOffer', {'offerId': selected.str('id')}),
-            child: Text(selected != null && selected.flag('enabled') ? 'Turn off' : 'Turn on'),
+            child: Text(selected != null && selected.flag('enabled') ? context.l.turnOff : context.l.turnOn),
           ),
-          OutlinedButton(onPressed: selected == null ? null : () => _delete(offers), child: const Text('Delete')),
+          OutlinedButton(onPressed: selected == null ? null : () => _delete(offers), child: Text(context.l.delete)),
         ]),
       ]),
     );

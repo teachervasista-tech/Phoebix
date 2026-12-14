@@ -13,6 +13,37 @@ extension Words on BuildContext {
   L get l => L.of(this);
 }
 
+/// A stored value (a category, a stock filter, a status, Yes/No) in the chosen language. The value itself stays
+/// English, as the services and other screens read it; unknown values show as they are.
+String shown(BuildContext context, String value) {
+  final l = context.l;
+  return switch (value) {
+    'Tablets' => l.tabletsCategory,
+    'Capsules' => l.capsules,
+    'Syrups' => l.syrups,
+    'Injections' => l.injections,
+    'Ointments' => l.ointments,
+    'Devices' => l.devices,
+    'Personal care' => l.personalCare,
+    'Wellness' => l.wellness,
+    'Others' => l.others,
+    'All' => l.all,
+    'Low stock' => l.lowStock,
+    'Near expiry' => l.nearExpiry,
+    'Expired' => l.expired,
+    'Yes' => l.yes,
+    'No' => l.no,
+    'Off' => l.off,
+    'Active' => l.active,
+    'Disabled' => l.disabled,
+    _ => value,
+  };
+}
+
+/// Labels for a choice of stored [values], for FieldSpec.optionLabels.
+Map<String, String> shownAll(BuildContext context, Iterable<String> values) =>
+    {for (final v in values) v: shown(context, v)};
+
 /// A menu page's title in the chosen language ([PageInfo.label] is the English).
 extension PageTitle on PageInfo {
   String title(BuildContext context) {

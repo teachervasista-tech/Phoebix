@@ -1411,4 +1411,632 @@ class LEn extends L {
 
   @override
   String get saveReturn => 'Save return';
+
+  @override
+  String get tabletsCategory => 'Tablets';
+
+  @override
+  String get capsules => 'Capsules';
+
+  @override
+  String get syrups => 'Syrups';
+
+  @override
+  String get injections => 'Injections';
+
+  @override
+  String get ointments => 'Ointments';
+
+  @override
+  String get devices => 'Devices';
+
+  @override
+  String get personalCare => 'Personal care';
+
+  @override
+  String get wellness => 'Wellness';
+
+  @override
+  String get others => 'Others';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get lowStock => 'Low stock';
+
+  @override
+  String get nearExpiry => 'Near expiry';
+
+  @override
+  String get expired => 'Expired';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get disabled => 'Disabled';
+
+  @override
+  String earningRule(Object earnPer, int points, Object percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return 'Each ₹$earnPer spent earns $_temp0; points can pay up to $percent% of a bill. 1 point = ₹1 when redeemed.';
+  }
+
+  @override
+  String stockSummary(int products, Object low, int batches) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products products',
+      one: '1 product',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      batches,
+      locale: localeName,
+      other: '$batches batches',
+      one: '1 batch',
+    );
+    return '$_temp0 · $low low stock · $_temp1 near expiry';
+  }
+
+  @override
+  String get productNameRequired => 'Product name *';
+
+  @override
+  String get compositionSaltStrength => 'Composition (salt + strength)';
+
+  @override
+  String get hsnCode => 'HSN code';
+
+  @override
+  String get scheduleDrugsRules => 'Schedule (Drugs Rules)';
+
+  @override
+  String get tabletsPerStrip1IfNot => 'Tablets per strip (1 if not sold loose)';
+
+  @override
+  String get allowLooseTabletSale => 'Allow loose tablet sale';
+
+  @override
+  String get ownPriceAtThisBranch => 'Own price at this branch';
+
+  @override
+  String get sellingPricePerStripPackRequired =>
+      'Selling price per strip/pack (₹) *';
+
+  @override
+  String get mrpPerStripPackRequired => 'MRP per strip/pack (₹) *';
+
+  @override
+  String get gstRequired => 'GST % *';
+
+  @override
+  String get reorderLevelPacks => 'Reorder level (packs)';
+
+  @override
+  String get refillReminderAfterDaysPerPack =>
+      'Refill reminder after (days per pack, 0 for none)';
+
+  @override
+  String get selectAProductRowFirst => 'Select a product row first.';
+
+  @override
+  String found(Object name) {
+    return 'Found $name.';
+  }
+
+  @override
+  String barcodeLinkedTo(Object code, Object name) {
+    return 'Barcode $code linked to $name.';
+  }
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get newBarcodeEnterTheProductDetails =>
+      'New barcode — enter the product details. Batch and expiry were read from the barcode where available; change anything that is not right.';
+
+  @override
+  String get openingStockStrips => 'Opening stock (strips)';
+
+  @override
+  String get batchNoIfStock => 'Batch no. (if stock)';
+
+  @override
+  String get expiryDateIfStock => 'Expiry date (if stock)';
+
+  @override
+  String added2(Object name) {
+    return '$name added.';
+  }
+
+  @override
+  String get onlyAnAdministratorCanEditProducts =>
+      'Only an administrator can edit products.';
+
+  @override
+  String edit(Object name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String changingTabletsPerStripConvertsThe(Object centralId) {
+    return 'Changing tablets per strip converts the stock on hand (e.g. 5 strips → 50 tablets). Administrators only.$centralId';
+  }
+
+  @override
+  String updated(Object name) {
+    return '$name updated.';
+  }
+
+  @override
+  String get batchAndExpiryWereReadFrom =>
+      'Batch and expiry were read from the barcode — check them against the pack and change if needed.';
+
+  @override
+  String get thisBarcodeHasNoBatchExpiry =>
+      'This barcode has no batch/expiry; enter them from the pack.';
+
+  @override
+  String updatePriceMrpIfThisStock(Object note) {
+    return '${note}Update price/MRP if this stock is priced differently.';
+  }
+
+  @override
+  String get receiveStock => 'Receive stock';
+
+  @override
+  String get receive => 'Receive';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get batchNoRequired => 'Batch no. *';
+
+  @override
+  String get expiryDateRequired => 'Expiry date *';
+
+  @override
+  String quantityStripsOfRequired(Object perPack) {
+    return 'Quantity (strips of $perPack) *';
+  }
+
+  @override
+  String get quantityRequired => 'Quantity *';
+
+  @override
+  String get extraLooseTablets => 'Extra loose tablets';
+
+  @override
+  String get sellingPricePerStripPack => 'Selling price per strip/pack (₹)';
+
+  @override
+  String get mrpPerStripPack => 'MRP per strip/pack (₹)';
+
+  @override
+  String stockReceivedFor(Object name) {
+    return 'Stock received for $name.';
+  }
+
+  @override
+  String labelsFor(Object name) {
+    return 'Labels for $name';
+  }
+
+  @override
+  String get thisProductHasNoBarcodeYet =>
+      'This product has no barcode yet: an in-store one is given to it.';
+
+  @override
+  String get print => 'Print';
+
+  @override
+  String get labelsToPrint => 'Labels to print';
+
+  @override
+  String get enterHowManyLabelsToPrint =>
+      'Enter how many labels to print (1 to 500).';
+
+  @override
+  String get printLabels => 'Print labels';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get batchesExpiryAndReorderLevels =>
+      'Batches, expiry and reorder levels';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get tapTheCameraToScanA =>
+      'Tap the camera to scan a pack, or type its code';
+
+  @override
+  String get scanAPackOrTypeIts => 'Scan a pack, or type its code + Enter';
+
+  @override
+  String get find => 'Find';
+
+  @override
+  String get searchProducts => 'Search products';
+
+  @override
+  String get nameSaltMakerHsnBarcode => 'Name, salt, maker, HSN, barcode';
+
+  @override
+  String get noProductsYetAddOneOr =>
+      'No products yet — add one, or receive a purchase bill.';
+
+  @override
+  String get nothingMatches => 'Nothing matches.';
+
+  @override
+  String get eachBatchIsListedOnIts =>
+      'Each batch is listed on its own row; the earliest-expiry batch is billed first. Double-click a row for medicine info.';
+
+  @override
+  String get hsn => 'HSN';
+
+  @override
+  String get gst2 => 'GST';
+
+  @override
+  String get perStrip2 => 'Per strip';
+
+  @override
+  String get reorder => 'Reorder';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get mrp => 'MRP';
+
+  @override
+  String noStock(Object price) {
+    return 'No stock · $price';
+  }
+
+  @override
+  String batchExp2(Object batch, Object expiry, Object price) {
+    return 'Batch $batch · exp $expiry · $price';
+  }
+
+  @override
+  String code(Object code) {
+    return 'Code $code';
+  }
+
+  @override
+  String batch2(Object batch) {
+    return 'batch $batch';
+  }
+
+  @override
+  String expiry2(Object expiry) {
+    return 'expiry $expiry';
+  }
+
+  @override
+  String get barcodeNotFound => 'Barcode not found';
+
+  @override
+  String get addAsANewProduct => 'Add as a new product…';
+
+  @override
+  String get orThisPackIsAProduct =>
+      '…or this pack is a product already in the list:';
+
+  @override
+  String get linkBarcode => 'Link barcode';
+
+  @override
+  String get rewardRulesSaved => 'Reward rules saved.';
+
+  @override
+  String get newOffer => 'New offer';
+
+  @override
+  String get createOffer => 'Create offer';
+
+  @override
+  String get aPercentageOrARupeeAmount =>
+      'A percentage or a rupee amount off the whole bill, chosen at checkout until the date it ends.';
+
+  @override
+  String get offerNameRequired => 'Offer name *';
+
+  @override
+  String get discountRequired => 'Discount *';
+
+  @override
+  String get typeWord => 'Type';
+
+  @override
+  String get percentageOff => 'Percentage off';
+
+  @override
+  String get fixedAmountOff => 'Fixed amount off (₹)';
+
+  @override
+  String get validUntilRequired => 'Valid until *';
+
+  @override
+  String offerCreated(Object name) {
+    return 'Offer $name created.';
+  }
+
+  @override
+  String get deleteOffer => 'Delete offer';
+
+  @override
+  String deleteBillsAlreadyMadeKeepTheir(Object name) {
+    return 'Delete \"$name\"? Bills already made keep their discount.';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get pointsRedemptionLimitsAndDiscountOffers =>
+      'Points, redemption limits and discount offers';
+
+  @override
+  String get pointsEarnedThisMonth => 'Points earned this month';
+
+  @override
+  String get pointsRedeemedThisMonth => 'Points redeemed this month';
+
+  @override
+  String get customersWithAPurchase => 'Customers with a purchase';
+
+  @override
+  String get earningRedemption => 'Earning & redemption';
+
+  @override
+  String get spendPerStep => 'Spend (₹) per step';
+
+  @override
+  String get pointsEarnedPerStep => 'Points earned per step';
+
+  @override
+  String get maxOfBillPayableWithPoints => 'Max % of bill payable with points';
+
+  @override
+  String get saveRules => 'Save rules';
+
+  @override
+  String get birthdayBonusPoints => 'Birthday bonus points';
+
+  @override
+  String get wellnessProgrammePoints => 'Wellness programme points';
+
+  @override
+  String get refillReminderBonus => 'Refill reminder bonus';
+
+  @override
+  String extraPointsWhenACustomerBuys(Object refillBonusPoints) {
+    return '$refillBonusPoints extra points when a customer buys again after a WhatsApp reminder.';
+  }
+
+  @override
+  String get offers => 'Offers';
+
+  @override
+  String get validUntil => 'Valid until';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get noOffersYet => 'No offers yet.';
+
+  @override
+  String until(Object cells, Object cells2) {
+    return 'until $cells · $cells2';
+  }
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get turnOn => 'Turn on';
+
+  @override
+  String get staff => 'Staff';
+
+  @override
+  String get administrator => 'Administrator';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get newUser => 'New user';
+
+  @override
+  String get createUser => 'Create user';
+
+  @override
+  String get theUserMustChooseTheirOwn =>
+      'The user must choose their own password at first sign-in.';
+
+  @override
+  String get loginIdRequired => 'Login ID *';
+
+  @override
+  String get lettersDigitsDotDashOrUnderscore =>
+      'letters, digits, dot, dash or underscore';
+
+  @override
+  String get fullNameRequired => 'Full name *';
+
+  @override
+  String get temporaryPasswordRequired => 'Temporary password *';
+
+  @override
+  String canNowSignInWithThe(Object username) {
+    return '$username can now sign in with the temporary password.';
+  }
+
+  @override
+  String get selectAUserFirst => 'Select a user first.';
+
+  @override
+  String edit2(Object username) {
+    return 'Edit $username';
+  }
+
+  @override
+  String get aResetPasswordIsTemporaryThe =>
+      'A reset password is temporary: the user chooses their own at the next sign-in.';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get resetPasswordOptional => 'Reset password (optional)';
+
+  @override
+  String saved3(Object username) {
+    return '$username saved.';
+  }
+
+  @override
+  String get mustChangeAtNextSignIn => 'Must change at next sign-in';
+
+  @override
+  String get setWord => 'Set';
+
+  @override
+  String get loginIdsForStaffEverySale =>
+      'Login IDs for staff — every sale is stamped with the signed-in user';
+
+  @override
+  String get editResetPassword => 'Edit / reset password';
+
+  @override
+  String userTile(Object cells, Object cells2, Object toLowerCase) {
+    return '$cells · $cells2 · password $toLowerCase';
+  }
+
+  @override
+  String get toDispatch => 'To dispatch';
+
+  @override
+  String get requested => 'Requested';
+
+  @override
+  String get inTransit => 'In transit';
+
+  @override
+  String get toReceive => 'To receive';
+
+  @override
+  String get received => 'Received';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String dispatchedTo(Object id, Object toName) {
+    return '$id dispatched to $toName.';
+  }
+
+  @override
+  String receivedIntoStock(Object id) {
+    return '$id received into stock.';
+  }
+
+  @override
+  String get stockMovedBetweenBranchesAsThe =>
+      'Stock moved between branches, as the owner asked';
+
+  @override
+  String get incoming => 'Incoming';
+
+  @override
+  String get outgoing => 'Outgoing';
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get items => 'Items';
+
+  @override
+  String get noStockHasBeenSentTo => 'No stock has been sent to this branch.';
+
+  @override
+  String get theOwnerHasNotAskedThis =>
+      'The owner has not asked this branch to send stock.';
+
+  @override
+  String items2(Object cells, Object cells2) {
+    return '$cells items$cells2';
+  }
+
+  @override
+  String get quantitiesMustBeWholeNumbers =>
+      'Quantities must be whole numbers.';
+
+  @override
+  String received2(Object text) {
+    return 'received $text';
+  }
+
+  @override
+  String to2(Object toName) {
+    return 'To $toName';
+  }
+
+  @override
+  String from2(Object fromName) {
+    return 'From $fromName';
+  }
+
+  @override
+  String get dispatch => 'Dispatch';
+
+  @override
+  String get enterWhatYouArePackingThe =>
+      'Enter what you are packing. The stock leaves this branch, soonest expiry first.';
+
+  @override
+  String get enterWhatArrivedItIsAdded =>
+      'Enter what arrived. It is added to this branch\'s stock as the same batches.';
+
+  @override
+  String batchExp3(Object batch, Object expiry) {
+    return 'batch $batch · exp $expiry';
+  }
+
+  @override
+  String get packs => 'Packs';
+
+  @override
+  String get loose => 'Loose';
 }

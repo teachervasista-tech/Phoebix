@@ -9,11 +9,12 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 const roles = ['staff', 'admin'];
 
 /// A role as people say it.
-const roleLabels = {'staff': 'Staff', 'admin': 'Administrator'};
+Map<String, String> roleLabels(BuildContext context) => {'staff': context.l.staff, 'admin': context.l.administrator};
 
 class UsersPage extends StatefulWidget {
   const UsersPage({super.key});
@@ -25,47 +26,50 @@ class UsersPage extends StatefulWidget {
 class _UsersPageState extends State<UsersPage> {
   String? _selected;
 
-  static const columns = [Col('Login ID', 150), Col('Name'), Col('Role', 90), Col('Status', 100), Col('Password', 220)];
+  List<Col> get columns => [Col(context.l.loginId, 150), Col(context.l.name), Col(context.l.role, 90),
+      Col(context.l.status, 100), Col(context.l.password, 220)];
 
   Future<void> _add() async {
     final app = AppScope.of(context, listen: false);
     Json? created;
     await showForm(context,
-        title: 'New user',
-        submitText: 'Create user',
-        note: 'The user must choose their own password at first sign-in.',
-        fields: const [
-          FieldSpec('username', 'Login ID *', hint: 'letters, digits, dot, dash or underscore'),
-          FieldSpec('name', 'Full name *'),
-          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, optionLabels: roleLabels, initial: 'staff'),
-          FieldSpec('password', 'Temporary password *', kind: FieldKind.password),
+        title: context.l.newUser,
+        submitText: context.l.createUser,
+        note: context.l.theUserMustChooseTheirOwn,
+        fields: [
+          FieldSpec('username', context.l.loginIdRequired, hint: context.l.lettersDigitsDotDashOrUnderscore),
+          FieldSpec('name', context.l.fullNameRequired),
+          FieldSpec('role', context.l.role, kind: FieldKind.choice, options: roles, optionLabels: roleLabels(context),
+              initial: 'staff'),
+          FieldSpec('password', context.l.temporaryPasswordRequired, kind: FieldKind.password),
         ],
         onSubmit: (v) async => created = await app.api.record('users.create',
             {'username': v['username'], 'name': v['name'], 'role': v['role'], 'password': v['password']}));
     if (created == null || !mounted) return;
     app.dataChanged();
-    toast(context, '${created!.str('username')} can now sign in with the temporary password.');
+    toast(context, context.l.canNowSignInWithThe(created!.str('username')));
   }
 
   Future<void> _edit(List<Json> users) async {
     final app = AppScope.of(context, listen: false);
     final user = users.where((u) => '${u['id']}' == _selected).firstOrNull;
     if (user == null) {
-      toast(context, 'Select a user first.');
+      toast(context, context.l.selectAUserFirst);
       return;
     }
     Json? saved;
     await showForm(context,
-        title: 'Edit ${user.str('username')}',
-        submitText: 'Save changes',
-        note: 'A reset password is temporary: the user chooses their own at the next sign-in.',
+        title: context.l.edit2(user.str('username')),
+        submitText: context.l.saveChanges,
+        note: context.l.aResetPasswordIsTemporaryThe,
         fields: [
-          FieldSpec('name', 'Full name', initial: user.str('name')),
-          FieldSpec('role', 'Role', kind: FieldKind.choice, options: roles, optionLabels: roleLabels,
+          FieldSpec('name', context.l.fullName, initial: user.str('name')),
+          FieldSpec('role', context.l.role, kind: FieldKind.choice, options: roles, optionLabels: roleLabels(context),
               initial: user.str('role')),
-          FieldSpec('status', 'Status', kind: FieldKind.choice, options: const ['Active', 'Disabled'],
+          FieldSpec('status', context.l.status, kind: FieldKind.choice, options: const ['Active', 'Disabled'],
+              optionLabels: shownAll(context, const ['Active', 'Disabled']),
               initial: user.flag('active') ? 'Active' : 'Disabled'),
-          const FieldSpec('newPassword', 'Reset password (optional)', kind: FieldKind.password),
+          FieldSpec('newPassword', context.l.resetPasswordOptional, kind: FieldKind.password),
         ],
         onSubmit: (v) async => saved = await app.api.record('users.update', {
               'userId': user['id'], 'name': v['name'], 'role': v['role'], 'active': v['status'] == 'Active',
@@ -76,7 +80,7 @@ class _UsersPageState extends State<UsersPage> {
     app
       ..userChanged(updated)
       ..dataChanged();
-    toast(context, '${updated.str('username')} saved.');
+    toast(context, context.l.saved3(updated.str('username')));
   }
 
   @override
@@ -87,15 +91,17 @@ class _UsersPageState extends State<UsersPage> {
       builder: (context, users, reload) {
         final rows = [
           for (final u in users)
-            Cells('${u['id']}', [u.str('username'), u.str('name'), roleLabels[u.str('role')] ?? u.str('role'), u.flag('active') ? 'Active' : 'Disabled',
-              u.flag('mustChangePassword') ? 'Must change at next sign-in' : 'Set'], muted: !u.flag('active')),
+            Cells('${u['id']}', [u.str('username'), u.str('name'), roleLabels(context)[u.str('role')] ?? u.str('role'), shown(context, u.flag('active') ? 'Active' : 'Disabled'),
+              u.flag('mustChangePassword') ? context.l.mustChangeAtNextSignIn : context.l.setWord],
+                  muted: !u.flag('active')),
         ];
         return PageFrame(
-          title: 'Users',
-          subtitle: 'Login IDs for staff — every sale is stamped with the signed-in user',
+          title: context.l.users,
+          subtitle: context.l.loginIdsForStaffEverySale,
           actions: [
-            PageAction('Edit / reset password', _selected == null ? null : () => _edit(users), icon: Icons.edit_outlined),
-            PageAction('New user', _add, primary: true),
+            PageAction(context.l.editResetPassword, _selected == null ? null : () => _edit(users),
+                icon: Icons.edit_outlined),
+            PageAction(context.l.newUser, _add, primary: true),
           ],
           child: Card(
             clipBehavior: Clip.antiAlias,
@@ -111,7 +117,7 @@ class _UsersPageState extends State<UsersPage> {
               compact: (row) => ListTile(
                 title: Text('${row.cells[1]} (@${row.cells[0]})',
                     style: TextStyle(color: row.muted ? Palette.muted : Palette.ink)),
-                subtitle: Text('${row.cells[2]} · ${row.cells[3]} · password ${row.cells[4].toLowerCase()}'),
+                subtitle: Text(context.l.userTile(row.cells[2], row.cells[3], row.cells[4].toLowerCase())),
                 trailing: const Icon(Icons.chevron_right),
               ),
             ),

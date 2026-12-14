@@ -12,44 +12,46 @@ import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/rules.dart' as rules;
-import 'package:phoebix_core/text.dart';
 import '../medicine.dart';
 import '../printing.dart';
 import '../scan.dart';
 import '../state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 const categories = ['Tablets', 'Capsules', 'Syrups', 'Injections', 'Ointments', 'Devices', 'Personal care', 'Wellness',
   'Others'];
 const filters = ['All', 'Low stock', 'Near expiry', 'Expired'];
 
 /// Editable product fields, filled from an existing product and/or a scan.
-List<FieldSpec> productFields(Json? p, Json scan) {
+List<FieldSpec> productFields(BuildContext context, Json? p, Json scan) {
   final category = p?.str('category') ?? 'Tablets';
   return [
-    FieldSpec('name', 'Product name *', initial: p?.str('name') ?? ''),
-    FieldSpec('brand', 'Brand · pack', initial: p?.str('brand') ?? ''),
-    FieldSpec('manufacturer', 'Manufacturer', initial: p?.str('manufacturer') ?? ''),
-    FieldSpec('composition', 'Composition (salt + strength)', initial: p?.str('composition') ?? ''),
-    FieldSpec('barcode', 'Barcode', initial: scan.str('code').isNotEmpty ? scan.str('code') : displayBarcode(p?.str('barcode') ?? '')),
-    FieldSpec('category', 'Category', kind: FieldKind.choice,
-        options: categories.contains(category) ? categories : [...categories, category], initial: category),
-    FieldSpec('hsn', 'HSN code', initial: p?.str('hsn') ?? ''),
-    FieldSpec('schedule', 'Schedule (Drugs Rules)', kind: FieldKind.choice, options: drugSchedules,
+    FieldSpec('name', context.l.productNameRequired, initial: p?.str('name') ?? ''),
+    FieldSpec('brand', context.l.brandPack, initial: p?.str('brand') ?? ''),
+    FieldSpec('manufacturer', context.l.manufacturer, initial: p?.str('manufacturer') ?? ''),
+    FieldSpec('composition', context.l.compositionSaltStrength, initial: p?.str('composition') ?? ''),
+    FieldSpec('barcode', context.l.barcode,
+        initial: scan.str('code').isNotEmpty ? scan.str('code') : displayBarcode(p?.str('barcode') ?? '')),
+    FieldSpec('category', context.l.category, kind: FieldKind.choice,
+        options: categories.contains(category) ? categories : [...categories, category],
+        optionLabels: shownAll(context, categories), initial: category),
+    FieldSpec('hsn', context.l.hsnCode, initial: p?.str('hsn') ?? ''),
+    FieldSpec('schedule', context.l.scheduleDrugsRules, kind: FieldKind.choice, options: drugSchedules,
         optionLabels: scheduleLabels, initial: p?.str('schedule') ?? ''),
-    FieldSpec('unitsPerPack', 'Tablets per strip (1 if not sold loose)', initial: '${p?.integer('unitsPerPack', 1) ?? 1}'),
-    FieldSpec('allowLoose', 'Allow loose tablet sale', kind: FieldKind.choice, options: const ['Yes', 'No'],
-        initial: (p == null || p.flag('allowLoose')) ? 'Yes' : 'No'),
+    FieldSpec('unitsPerPack', context.l.tabletsPerStrip1IfNot, initial: '${p?.integer('unitsPerPack', 1) ?? 1}'),
+    FieldSpec('allowLoose', context.l.allowLooseTabletSale, kind: FieldKind.choice, options: const ['Yes', 'No'],
+        optionLabels: shownAll(context, const ['Yes', 'No']), initial: (p == null || p.flag('allowLoose')) ? 'Yes' : 'No'),
     if (p != null && p.str('centralId').isNotEmpty)
-      FieldSpec('localPrice', 'Own price at this branch', kind: FieldKind.choice, options: const ['No', 'Yes'],
-          initial: p.flag('localPrice') ? 'Yes' : 'No'),
-    FieldSpec('price', 'Selling price per strip/pack (₹) *', initial: p == null ? '' : typedRupees(p.money('price'))),
-    FieldSpec('mrp', 'MRP per strip/pack (₹) *', initial: p == null ? '' : typedRupees(p.money('mrp'))),
-    FieldSpec('gst', 'GST % *', kind: FieldKind.choice, options: [for (final g in rules.gstRates) '$g'],
+      FieldSpec('localPrice', context.l.ownPriceAtThisBranch, kind: FieldKind.choice, options: const ['No', 'Yes'],
+          optionLabels: shownAll(context, const ['Yes', 'No']), initial: p.flag('localPrice') ? 'Yes' : 'No'),
+    FieldSpec('price', context.l.sellingPricePerStripPackRequired, initial: p == null ? '' : typedRupees(p.money('price'))),
+    FieldSpec('mrp', context.l.mrpPerStripPackRequired, initial: p == null ? '' : typedRupees(p.money('mrp'))),
+    FieldSpec('gst', context.l.gstRequired, kind: FieldKind.choice, options: [for (final g in rules.gstRates) '$g'],
         initial: '${p?.integer('gst', 12) ?? 12}'),
-    FieldSpec('reorder', 'Reorder level (packs)', initial: '${p?.integer('reorder', 10) ?? 10}'),
-    FieldSpec('refillDays', 'Refill reminder after (days per pack, 0 for none)',
+    FieldSpec('reorder', context.l.reorderLevelPacks, initial: '${p?.integer('reorder', 10) ?? 10}'),
+    FieldSpec('refillDays', context.l.refillReminderAfterDaysPerPack,
         initial: '${p?.integer('refillDays') ?? 0}'),
   ];
 }
@@ -142,7 +144,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
   Json? _needSelection() {
     final product = _selectedProduct;
-    if (product == null) toast(context, 'Select a product row first.');
+    if (product == null) toast(context, context.l.selectAProductRowFirst);
     return product;
   }
 
@@ -196,7 +198,7 @@ class _InventoryPageState extends State<InventoryPage> {
     if (found is Map) {
       final product = found.cast<String, Object?>();
       setState(() => _selected = product.str('id'));
-      toast(context, 'Found ${product.str('name')}.');
+      toast(context, context.l.found(product.str('name')));
       await _receive(product, scan);
     } else {
       await _unknownBarcode(scan);
@@ -213,7 +215,7 @@ class _InventoryPageState extends State<InventoryPage> {
           () => _app.api.record('inventory.linkBarcode', {'productId': choice.str('id'), 'barcode': scan.str('code')}));
       if (updated == null || !mounted) return;
       _app.dataChanged();
-      toast(context, 'Barcode ${scan.str('code')} linked to ${updated.str('name')}.');
+      toast(context, context.l.barcodeLinkedTo(scan.str('code'), updated.str('name')));
       await _receive(updated, scan);
     }
   }
@@ -223,44 +225,43 @@ class _InventoryPageState extends State<InventoryPage> {
   Future<void> _add([Json scan = const {}]) async {
     Json? added;
     await showForm(context,
-        title: 'Add product',
-        submitText: 'Add product',
-        note: scan.isEmpty ? null : 'New barcode — enter the product details. Batch and expiry were read from the '
-            'barcode where available; change anything that is not right.',
+        title: context.l.addProduct,
+        submitText: context.l.addProduct,
+        note: scan.isEmpty ? null : context.l.newBarcodeEnterTheProductDetails,
         fields: [
-          ...productFields(null, scan),
-          const FieldSpec('stock', 'Opening stock (strips)', initial: '0'),
-          FieldSpec('batch', 'Batch no. (if stock)', initial: scan.str('batch')),
-          FieldSpec('expiry', 'Expiry date (if stock)', kind: FieldKind.date, futureOnly: true, initial: scan.str('expiry')),
+          ...productFields(context, null, scan),
+          FieldSpec('stock', context.l.openingStockStrips, initial: '0'),
+          FieldSpec('batch', context.l.batchNoIfStock, initial: scan.str('batch')),
+          FieldSpec('expiry', context.l.expiryDateIfStock, kind: FieldKind.date, futureOnly: true,
+              initial: scan.str('expiry')),
         ],
         onSubmit: (v) async => added = await _app.api.record('inventory.addProduct', {'data': v}));
     final product = added;
     if (product == null || !mounted) return;
     setState(() => _selected = product.str('id'));
     _app.dataChanged();
-    toast(context, '${product.str('name')} added.');
+    toast(context, context.l.added2(product.str('name')));
   }
 
   Future<void> _edit() async {
     if (!_app.isAdmin) {
-      toast(context, 'Only an administrator can edit products.');
+      toast(context, context.l.onlyAnAdministratorCanEditProducts);
       return;
     }
     final product = _needSelection();
     if (product == null) return;
     Json? updated;
     await showForm(context,
-        title: 'Edit ${product.str('name')}',
-        submitText: 'Save changes',
-        note: 'Changing tablets per strip converts the stock on hand (e.g. 5 strips → 50 tablets). Administrators only.'
-            '${product.str('centralId').isEmpty ? '' : ' This product comes from the head office: its details, and its '
-                'price unless this branch keeps its own, change when the head office changes them.'}',
-        fields: productFields(product, const {}),
+        title: context.l.edit(product.str('name')),
+        submitText: context.l.saveChanges,
+        note: context.l.changingTabletsPerStripConvertsThe(product.str('centralId').isEmpty ? '' : ' This product comes from the head office: its details, and its '
+                'price unless this branch keeps its own, change when the head office changes them.'),
+        fields: productFields(context, product, const {}),
         onSubmit: (v) async =>
             updated = await _app.api.record('inventory.updateProduct', {'productId': product.str('id'), 'data': v}));
     if (updated == null || !mounted) return;
     _app.dataChanged();
-    toast(context, '${updated!.str('name')} updated.');
+    toast(context, context.l.updated(updated!.str('name')));
   }
 
   Future<void> _receive(Json product, [Json scan = const {}]) async {
@@ -268,25 +269,27 @@ class _InventoryPageState extends State<InventoryPage> {
     final admin = _app.isAdmin;
     final priceKind = admin ? FieldKind.text : FieldKind.readonly;
     var note = scan.str('batch').isNotEmpty || scan.str('expiry').isNotEmpty
-        ? 'Batch and expiry were read from the barcode — check them against the pack and change if needed.'
+        ? context.l.batchAndExpiryWereReadFrom
         : scan.isNotEmpty
-            ? 'This barcode has no batch/expiry; enter them from the pack.'
+            ? context.l.thisBarcodeHasNoBatchExpiry
             : null;
-    if (admin) note = '${note == null ? '' : '$note '}Update price/MRP if this stock is priced differently.';
+    if (admin) note = context.l.updatePriceMrpIfThisStock(note == null ? '' : '$note ');
     final done = await showForm(context,
-        title: 'Receive stock',
-        submitText: 'Receive',
+        title: context.l.receiveStock,
+        submitText: context.l.receive,
         note: note,
         fields: [
-          FieldSpec('product', 'Product', kind: FieldKind.readonly, initial: product.str('name')),
-          FieldSpec('barcode', 'Barcode', kind: FieldKind.readonly,
+          FieldSpec('product', context.l.product, kind: FieldKind.readonly, initial: product.str('name')),
+          FieldSpec('barcode', context.l.barcode, kind: FieldKind.readonly,
               initial: product.str('barcode').isEmpty ? '—' : displayBarcode(product.str('barcode'))),
-          FieldSpec('batch', 'Batch no. *', initial: scan.str('batch')),
-          FieldSpec('expiry', 'Expiry date *', kind: FieldKind.date, futureOnly: true, initial: scan.str('expiry')),
-          FieldSpec('quantity', perPack > 1 ? 'Quantity (strips of $perPack) *' : 'Quantity *'),
-          if (perPack > 1) const FieldSpec('loose', 'Extra loose tablets', initial: '0'),
-          FieldSpec('price', 'Selling price per strip/pack (₹)', kind: priceKind, initial: typedRupees(product.money('price'))),
-          FieldSpec('mrp', 'MRP per strip/pack (₹)', kind: priceKind, initial: typedRupees(product.money('mrp'))),
+          FieldSpec('batch', context.l.batchNoRequired, initial: scan.str('batch')),
+          FieldSpec('expiry', context.l.expiryDateRequired, kind: FieldKind.date, futureOnly: true,
+              initial: scan.str('expiry')),
+          FieldSpec('quantity', perPack > 1 ? context.l.quantityStripsOfRequired(perPack) : context.l.quantityRequired),
+          if (perPack > 1) FieldSpec('loose', context.l.extraLooseTablets, initial: '0'),
+          FieldSpec('price', context.l.sellingPricePerStripPack, kind: priceKind,
+              initial: typedRupees(product.money('price'))),
+          FieldSpec('mrp', context.l.mrpPerStripPack, kind: priceKind, initial: typedRupees(product.money('mrp'))),
         ],
         onSubmit: (v) => _app.api.call('inventory.receiveStock', {
               'productId': product.str('id'), 'batch': v['batch'], 'expiry': v['expiry'], 'quantity': v['quantity'],
@@ -294,7 +297,7 @@ class _InventoryPageState extends State<InventoryPage> {
             }));
     if (done == null || !mounted) return;
     _app.dataChanged();
-    toast(context, 'Stock received for ${product.str('name')}.');
+    toast(context, context.l.stockReceivedFor(product.str('name')));
   }
 
   Future<void> _export() async {
@@ -308,13 +311,13 @@ class _InventoryPageState extends State<InventoryPage> {
     final packs = product.integer('stock') ~/ product.integer('unitsPerPack', 1);
     List<Json>? labels;
     await showForm(context,
-        title: 'Labels for ${product.str('name')}',
-        note: product.str('barcode').isEmpty ? 'This product has no barcode yet: an in-store one is given to it.' : null,
-        submitText: 'Print',
-        fields: [FieldSpec('copies', 'Labels to print', initial: '${packs.clamp(1, 500)}')],
+        title: context.l.labelsFor(product.str('name')),
+        note: product.str('barcode').isEmpty ? context.l.thisProductHasNoBarcodeYet : null,
+        submitText: context.l.print,
+        fields: [FieldSpec('copies', context.l.labelsToPrint, initial: '${packs.clamp(1, 500)}')],
         onSubmit: (values) async {
           final copies = int.tryParse(values['copies']!.trim());
-          if (copies == null || copies < 1 || copies > 500) throw const ApiError('Enter how many labels to print (1 to 500).');
+          if (copies == null || copies < 1 || copies > 500) throw ApiError(context.l.enterHowManyLabelsToPrint);
           labels = await _app.api.records('purchases.labelsForProducts', {'productIds': [product.str('id')], 'copies': copies});
         });
     final ready = labels;
@@ -332,14 +335,14 @@ class _InventoryPageState extends State<InventoryPage> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(title: Text(product.str('name'), style: TextStyles.h2),
               subtitle: Text(rules.formatStock(product.integer('stock'), product.integer('unitsPerPack', 1)))),
-          ListTile(leading: const Icon(Icons.info_outline), title: const Text('Medicine info'),
+          ListTile(leading: const Icon(Icons.info_outline), title: Text(context.l.medicineInfo),
               onTap: () => Navigator.pop(context, 'info')),
-          ListTile(leading: const Icon(Icons.add_box_outlined), title: const Text('Receive stock'),
+          ListTile(leading: const Icon(Icons.add_box_outlined), title: Text(context.l.receiveStock),
               onTap: () => Navigator.pop(context, 'receive')),
-          ListTile(leading: const Icon(Icons.qr_code_2), title: const Text('Print labels'),
+          ListTile(leading: const Icon(Icons.qr_code_2), title: Text(context.l.printLabels),
               onTap: () => Navigator.pop(context, 'labels')),
           if (_app.isAdmin)
-            ListTile(leading: const Icon(Icons.edit_outlined), title: const Text('Edit product'),
+            ListTile(leading: const Icon(Icons.edit_outlined), title: Text(context.l.editProduct),
                 onTap: () => Navigator.pop(context, 'edit')),
         ]),
       ),
@@ -365,18 +368,19 @@ class _InventoryPageState extends State<InventoryPage> {
     final (rows, low, near) = _rows();
     final selected = _selectedProduct;
     return PageFrame(
-      title: 'Inventory',
-      subtitle: 'Batches, expiry and reorder levels',
+      title: context.l.inventory,
+      subtitle: context.l.batchesExpiryAndReorderLevels,
       actions: [
-        PageAction('Export CSV', _export, icon: Icons.download_outlined),
+        PageAction(context.l.exportCsv, _export, icon: Icons.download_outlined),
         if (wide) ...[
-          PageAction('Medicine info', selected == null ? null : () => showMedicineInfo(context, selected.str('id')),
+          PageAction(context.l.medicineInfo, selected == null ? null : () => showMedicineInfo(context, selected.str('id')),
               icon: Icons.info_outline),
-          if (_app.isAdmin) PageAction('Edit product', selected == null ? null : _edit, icon: Icons.edit_outlined),
-          PageAction('Receive stock', selected == null ? null : () => _receive(selected), icon: Icons.add_box_outlined),
-          PageAction('Print labels', selected == null ? null : () => _printLabels(selected), icon: Icons.qr_code_2),
+          if (_app.isAdmin) PageAction(context.l.editProduct, selected == null ? null : _edit, icon: Icons.edit_outlined),
+          PageAction(context.l.receiveStock, selected == null ? null : () => _receive(selected),
+              icon: Icons.add_box_outlined),
+          PageAction(context.l.printLabels, selected == null ? null : () => _printLabels(selected), icon: Icons.qr_code_2),
         ],
-        PageAction('Add product', _add, primary: true),
+        PageAction(context.l.addProduct, _add, primary: true),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Card(
@@ -389,11 +393,12 @@ class _InventoryPageState extends State<InventoryPage> {
                   controller: _scan,
                   focusNode: _scanFocus,
                   autofocus: wide,
-                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), labelText: 'Scan barcode',
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner),
+                      labelText: context.l.scanBarcode,
                       // No room for the tip on a phone on its side: the list below needs the height.
                       helperText: MediaQuery.sizeOf(context).height < 480 ? null
-                          : cameraScanning ? 'Tap the camera to scan a pack, or type its code'
-                          : 'Scan a pack, or type its code + Enter',
+                          : cameraScanning ? context.l.tapTheCameraToScanA
+                          : context.l.scanAPackOrTypeIts,
                       suffixIcon: cameraButton(context, (code) {
                         _scan.text = code;
                         _onScan();
@@ -402,7 +407,7 @@ class _InventoryPageState extends State<InventoryPage> {
                 ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton(onPressed: _onScan, child: const Text('Find')),
+              OutlinedButton(onPressed: _onScan, child: Text(context.l.find)),
             ]),
           ),
         ),
@@ -412,8 +417,8 @@ class _InventoryPageState extends State<InventoryPage> {
             width: wide ? 320 : double.infinity,
             child: TextField(
               controller: _search,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search products',
-                  hintText: 'Name, salt, maker, HSN, barcode'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), labelText: context.l.searchProducts,
+                  hintText: context.l.nameSaltMakerHsnBarcode),
               onChanged: (_) => setState(() {}),
             ),
           ),
@@ -421,10 +426,10 @@ class _InventoryPageState extends State<InventoryPage> {
             value: _filter,
             isDense: isCompact(context),
             underline: const SizedBox(),
-            items: [for (final f in filters) DropdownMenuItem(value: f, child: Text(f))],
+            items: [for (final f in filters) DropdownMenuItem(value: f, child: Text(shown(context, f)))],
             onChanged: (f) => setState(() => _filter = f ?? 'All'),
           ),
-          Text('${counted(_products.length, 'product')} · $low low stock · ${counted(near, 'batch', 'batches')} near expiry', style: TextStyles.muted),
+          Text(context.l.stockSummary(_products.length, low, near), style: TextStyles.muted),
         ]),
         gap(context),
         Expanded(
@@ -433,7 +438,7 @@ class _InventoryPageState extends State<InventoryPage> {
             child: !_loaded
                 ? const Center(child: CircularProgressIndicator())
                 : rows.isEmpty
-                    ? EmptyNote(_products.isEmpty ? 'No products yet — add one, or receive a purchase bill.' : 'Nothing matches.')
+                    ? EmptyNote(_products.isEmpty ? context.l.noProductsYetAddOneOr : context.l.nothingMatches)
                     : wide
                         ? _table(rows)
                         : ListView.separated(
@@ -444,20 +449,20 @@ class _InventoryPageState extends State<InventoryPage> {
           ),
         ),
         if (wide)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('Each batch is listed on its own row; the earliest-expiry batch is billed first. '
-                'Double-click a row for medicine info.', style: TextStyles.small),
+            child: Text(context.l.eachBatchIsListedOnIts, style: TextStyles.small),
           ),
       ]),
     );
   }
 
-  static const _columns = [
-    ('Product', 0, TextAlign.left), ('Category', 110, TextAlign.left), ('HSN', 80, TextAlign.left),
-    ('GST', 50, TextAlign.right), ('Batch', 100, TextAlign.left), ('Expiry', 96, TextAlign.left),
-    ('Per strip', 80, TextAlign.right), ('Stock', 130, TextAlign.right), ('Reorder', 70, TextAlign.right),
-    ('Price', 86, TextAlign.right), ('MRP', 86, TextAlign.right),
+  List<(String, int, TextAlign)> get _columns => [
+    (context.l.product, 0, TextAlign.left), (context.l.category, 110, TextAlign.left), (context.l.hsn, 80, TextAlign.left),
+    (context.l.gst2, 50, TextAlign.right), (context.l.batch, 100, TextAlign.left), (context.l.expiry, 96, TextAlign.left),
+    (context.l.perStrip2, 80, TextAlign.right), (context.l.stock, 130, TextAlign.right), (context.l.reorder, 70,
+        TextAlign.right),
+    (context.l.price, 86, TextAlign.right), (context.l.mrp, 86, TextAlign.right),
   ];
 
   List<String> _cells(_Row row) {
@@ -539,8 +544,8 @@ class _InventoryPageState extends State<InventoryPage> {
         // The reason in words, not only the colour of the name.
         if (row.warn) TextSpan(text: '${row.alert} · ', style: const TextStyle(color: Palette.coral, fontWeight: FontWeight.w600)),
         TextSpan(text: b == null
-            ? 'No stock · ${inr(p.money('price'))}'
-            : 'Batch ${b.str('batch')} · exp ${b.str('expiry')} · ${inr(p.money('price'))}'),
+            ? context.l.noStock(inr(p.money('price')))
+            : context.l.batchExp2(b.str('batch'), b.str('expiry'), inr(p.money('price')))),
       ])),
       trailing: Text(rules.formatStock(b?.integer('stock') ?? 0, perPack)),
       onTap: () => _productActions(p),
@@ -572,14 +577,14 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
         return byCode != 0 ? byCode : a.str('name').toLowerCase().compareTo(b.str('name').toLowerCase());
       });
     final details = [
-      'Code ${scan.str('code')}',
-      if (scan.str('batch').isNotEmpty) 'batch ${scan.str('batch')}',
-      if (scan.str('expiry').isNotEmpty) 'expiry ${scan.str('expiry')}',
+      context.l.code(scan.str('code')),
+      if (scan.str('batch').isNotEmpty) context.l.batch2(scan.str('batch')),
+      if (scan.str('expiry').isNotEmpty) context.l.expiry2(scan.str('expiry')),
     ].join(' · ');
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.pop(context)},
       child: AlertDialog(
-        title: const Text('Barcode not found'),
+        title: Text(context.l.barcodeNotFound),
         // Scrolls on a phone on its side. Not `scrollable: true`: that measures intrinsic sizes, which the
         // product picker (sized with a LayoutBuilder) cannot give.
         content: SingleChildScrollView(child: SizedBox(
@@ -587,12 +592,12 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(details, style: TextStyles.muted),
             const SizedBox(height: 14),
-            FilledButton(onPressed: () => Navigator.pop(context, 'new'), child: const Text('Add as a new product…')),
+            FilledButton(onPressed: () => Navigator.pop(context, 'new'), child: Text(context.l.addAsANewProduct)),
             const SizedBox(height: 16),
-            const Text('…or this pack is a product already in the list:'),
+            Text(context.l.orThisPackIsAProduct),
             const SizedBox(height: 8),
             PickerField<Json>(
-              label: 'Product',
+              label: context.l.product,
               entries: [
                 for (final p in products)
                   DropdownMenuEntry(value: p, label: '${p.str('name')} · ${p.str('brand')}'
@@ -603,9 +608,9 @@ class _UnknownBarcodeDialogState extends State<_UnknownBarcodeDialog> {
           ]),
         )),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
           OutlinedButton(onPressed: _choice == null ? null : () => Navigator.pop(context, _choice),
-              child: const Text('Link barcode')),
+              child: Text(context.l.linkBarcode)),
         ],
       ),
     );

@@ -1415,4 +1415,636 @@ class LTe extends L {
 
   @override
   String get saveReturn => 'రిటర్న్ సేవ్ చేయండి';
+
+  @override
+  String get tabletsCategory => 'టాబ్లెట్లు';
+
+  @override
+  String get capsules => 'క్యాప్సూల్స్';
+
+  @override
+  String get syrups => 'సిరప్‌లు';
+
+  @override
+  String get injections => 'ఇంజెక్షన్లు';
+
+  @override
+  String get ointments => 'ఆయింట్‌మెంట్లు';
+
+  @override
+  String get devices => 'పరికరాలు';
+
+  @override
+  String get personalCare => 'వ్యక్తిగత సంరక్షణ';
+
+  @override
+  String get wellness => 'వెల్‌నెస్';
+
+  @override
+  String get others => 'ఇతరాలు';
+
+  @override
+  String get all => 'అన్నీ';
+
+  @override
+  String get lowStock => 'తక్కువ స్టాక్';
+
+  @override
+  String get nearExpiry => 'గడువు దగ్గర';
+
+  @override
+  String get expired => 'గడువు తీరినవి';
+
+  @override
+  String get off => 'ఆఫ్';
+
+  @override
+  String get active => 'యాక్టివ్';
+
+  @override
+  String get disabled => 'నిలిపివేయబడింది';
+
+  @override
+  String earningRule(Object earnPer, int points, Object percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points పాయింట్లు',
+      one: '1 పాయింట్',
+    );
+    return 'ప్రతి ₹$earnPer ఖర్చుకు $_temp0; బిల్‌లో $percent% వరకు పాయింట్లతో చెల్లించవచ్చు. వాడేటప్పుడు 1 పాయింట్ = ₹1.';
+  }
+
+  @override
+  String stockSummary(int products, Object low, int batches) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products ప్రోడక్ట్‌లు',
+      one: '1 ప్రోడక్ట్',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      batches,
+      locale: localeName,
+      other: '$batches బ్యాచ్‌లు',
+      one: '1 బ్యాచ్',
+    );
+    return '$_temp0 · $low తక్కువ స్టాక్ · $_temp1 గడువు దగ్గర';
+  }
+
+  @override
+  String get productNameRequired => 'ప్రోడక్ట్ పేరు *';
+
+  @override
+  String get compositionSaltStrength => 'కాంపోజిషన్ (సాల్ట్ + బలం)';
+
+  @override
+  String get hsnCode => 'HSN కోడ్';
+
+  @override
+  String get scheduleDrugsRules => 'షెడ్యూల్ (డ్రగ్స్ రూల్స్)';
+
+  @override
+  String get tabletsPerStrip1IfNot =>
+      'స్ట్రిప్‌కు టాబ్లెట్లు (విడిగా అమ్మకపోతే 1)';
+
+  @override
+  String get allowLooseTabletSale => 'విడి టాబ్లెట్ అమ్మకం అనుమతించండి';
+
+  @override
+  String get ownPriceAtThisBranch => 'ఈ బ్రాంచ్‌లో సొంత ధర';
+
+  @override
+  String get sellingPricePerStripPackRequired =>
+      'స్ట్రిప్/ప్యాక్ అమ్మకపు ధర (₹) *';
+
+  @override
+  String get mrpPerStripPackRequired => 'స్ట్రిప్/ప్యాక్ MRP (₹) *';
+
+  @override
+  String get gstRequired => 'GST % *';
+
+  @override
+  String get reorderLevelPacks => 'రీఆర్డర్ స్థాయి (ప్యాక్‌లు)';
+
+  @override
+  String get refillReminderAfterDaysPerPack =>
+      'రీఫిల్ రిమైండర్ ఎన్ని రోజులకు (ప్యాక్‌కు రోజులు, వద్దంటే 0)';
+
+  @override
+  String get selectAProductRowFirst => 'ముందుగా ఒక ప్రోడక్ట్ వరుస ఎంచుకోండి.';
+
+  @override
+  String found(Object name) {
+    return '$name దొరికింది.';
+  }
+
+  @override
+  String barcodeLinkedTo(Object code, Object name) {
+    return 'బార్‌కోడ్ $code $name కు జత చేయబడింది.';
+  }
+
+  @override
+  String get addProduct => 'ప్రోడక్ట్ జోడించండి';
+
+  @override
+  String get newBarcodeEnterTheProductDetails =>
+      'కొత్త బార్‌కోడ్ — ప్రోడక్ట్ వివరాలు నమోదు చేయండి. బార్‌కోడ్‌లో ఉన్నచోట బ్యాచ్, గడువు చదవబడ్డాయి; సరిగా లేనిది మార్చండి.';
+
+  @override
+  String get openingStockStrips => 'ప్రారంభ స్టాక్ (స్ట్రిప్‌లు)';
+
+  @override
+  String get batchNoIfStock => 'బ్యాచ్ నం. (స్టాక్ ఉంటే)';
+
+  @override
+  String get expiryDateIfStock => 'గడువు తేదీ (స్టాక్ ఉంటే)';
+
+  @override
+  String added2(Object name) {
+    return '$name జోడించబడింది.';
+  }
+
+  @override
+  String get onlyAnAdministratorCanEditProducts =>
+      'అడ్మినిస్ట్రేటర్ మాత్రమే ప్రోడక్ట్‌లను మార్చగలరు.';
+
+  @override
+  String edit(Object name) {
+    return '$name మార్చండి';
+  }
+
+  @override
+  String changingTabletsPerStripConvertsThe(Object centralId) {
+    return 'స్ట్రిప్‌కు టాబ్లెట్లు మారిస్తే ఉన్న స్టాక్ మారుతుంది (ఉదా. 5 స్ట్రిప్‌లు → 50 టాబ్లెట్లు). అడ్మినిస్ట్రేటర్లకు మాత్రమే.$centralId';
+  }
+
+  @override
+  String updated(Object name) {
+    return '$name నవీకరించబడింది.';
+  }
+
+  @override
+  String get batchAndExpiryWereReadFrom =>
+      'బ్యాచ్, గడువు బార్‌కోడ్ నుండి చదవబడ్డాయి — ప్యాక్‌తో సరిచూసి అవసరమైతే మార్చండి.';
+
+  @override
+  String get thisBarcodeHasNoBatchExpiry =>
+      'ఈ బార్‌కోడ్‌లో బ్యాచ్/గడువు లేదు; ప్యాక్ నుండి నమోదు చేయండి.';
+
+  @override
+  String updatePriceMrpIfThisStock(Object note) {
+    return '$noteఈ స్టాక్ ధర వేరైతే ధర/MRP మార్చండి.';
+  }
+
+  @override
+  String get receiveStock => 'స్టాక్ స్వీకరించండి';
+
+  @override
+  String get receive => 'స్వీకరించండి';
+
+  @override
+  String get product => 'ప్రోడక్ట్';
+
+  @override
+  String get batchNoRequired => 'బ్యాచ్ నం. *';
+
+  @override
+  String get expiryDateRequired => 'గడువు తేదీ *';
+
+  @override
+  String quantityStripsOfRequired(Object perPack) {
+    return 'పరిమాణం ($perPack చొప్పున స్ట్రిప్‌లు) *';
+  }
+
+  @override
+  String get quantityRequired => 'పరిమాణం *';
+
+  @override
+  String get extraLooseTablets => 'అదనపు విడి టాబ్లెట్లు';
+
+  @override
+  String get sellingPricePerStripPack => 'స్ట్రిప్/ప్యాక్ అమ్మకపు ధర (₹)';
+
+  @override
+  String get mrpPerStripPack => 'స్ట్రిప్/ప్యాక్ MRP (₹)';
+
+  @override
+  String stockReceivedFor(Object name) {
+    return '$name స్టాక్ స్వీకరించబడింది.';
+  }
+
+  @override
+  String labelsFor(Object name) {
+    return '$name లేబుల్స్';
+  }
+
+  @override
+  String get thisProductHasNoBarcodeYet =>
+      'ఈ ప్రోడక్ట్‌కు ఇంకా బార్‌కోడ్ లేదు: షాప్ బార్‌కోడ్ ఇవ్వబడుతుంది.';
+
+  @override
+  String get print => 'ప్రింట్ చేయండి';
+
+  @override
+  String get labelsToPrint => 'ప్రింట్ చేయాల్సిన లేబుల్స్';
+
+  @override
+  String get enterHowManyLabelsToPrint =>
+      'ఎన్ని లేబుల్స్ ప్రింట్ చేయాలో నమోదు చేయండి (1 నుండి 500).';
+
+  @override
+  String get printLabels => 'లేబుల్స్ ప్రింట్ చేయండి';
+
+  @override
+  String get editProduct => 'ప్రోడక్ట్ మార్చండి';
+
+  @override
+  String get batchesExpiryAndReorderLevels =>
+      'బ్యాచ్‌లు, గడువు, రీఆర్డర్ స్థాయిలు';
+
+  @override
+  String get scanBarcode => 'బార్‌కోడ్ స్కాన్';
+
+  @override
+  String get tapTheCameraToScanA =>
+      'ప్యాక్ స్కాన్ చేయడానికి కెమెరా నొక్కండి, లేదా కోడ్ టైప్ చేయండి';
+
+  @override
+  String get scanAPackOrTypeIts =>
+      'ప్యాక్ స్కాన్ చేయండి, లేదా కోడ్ టైప్ చేసి Enter నొక్కండి';
+
+  @override
+  String get find => 'కనుగొనండి';
+
+  @override
+  String get searchProducts => 'ప్రోడక్ట్‌లు వెతకండి';
+
+  @override
+  String get nameSaltMakerHsnBarcode =>
+      'పేరు, సాల్ట్, తయారీదారు, HSN, బార్‌కోడ్';
+
+  @override
+  String get noProductsYetAddOneOr =>
+      'ఇంకా ప్రోడక్ట్‌లు లేవు — ఒకటి జోడించండి, లేదా కొనుగోలు బిల్ స్వీకరించండి.';
+
+  @override
+  String get nothingMatches => 'ఏదీ సరిపోలలేదు.';
+
+  @override
+  String get eachBatchIsListedOnIts =>
+      'ప్రతి బ్యాచ్ వేరే వరుసలో ఉంటుంది; ముందుగా గడువు తీరే బ్యాచ్ మొదట బిల్ అవుతుంది. మందు వివరాలకు వరుసపై డబుల్-క్లిక్ చేయండి.';
+
+  @override
+  String get hsn => 'HSN';
+
+  @override
+  String get gst2 => 'GST';
+
+  @override
+  String get perStrip2 => 'స్ట్రిప్‌కు';
+
+  @override
+  String get reorder => 'రీఆర్డర్';
+
+  @override
+  String get price => 'ధర';
+
+  @override
+  String get mrp => 'MRP';
+
+  @override
+  String noStock(Object price) {
+    return 'స్టాక్ లేదు · $price';
+  }
+
+  @override
+  String batchExp2(Object batch, Object expiry, Object price) {
+    return 'బ్యాచ్ $batch · గడువు $expiry · $price';
+  }
+
+  @override
+  String code(Object code) {
+    return 'కోడ్ $code';
+  }
+
+  @override
+  String batch2(Object batch) {
+    return 'బ్యాచ్ $batch';
+  }
+
+  @override
+  String expiry2(Object expiry) {
+    return 'గడువు $expiry';
+  }
+
+  @override
+  String get barcodeNotFound => 'బార్‌కోడ్ దొరకలేదు';
+
+  @override
+  String get addAsANewProduct => 'కొత్త ప్రోడక్ట్‌గా జోడించండి…';
+
+  @override
+  String get orThisPackIsAProduct =>
+      '…లేదా ఈ ప్యాక్ జాబితాలో ఇప్పటికే ఉన్న ప్రోడక్ట్:';
+
+  @override
+  String get linkBarcode => 'బార్‌కోడ్ జత చేయండి';
+
+  @override
+  String get rewardRulesSaved => 'రివార్డ్ నియమాలు సేవ్ అయ్యాయి.';
+
+  @override
+  String get newOffer => 'కొత్త ఆఫర్';
+
+  @override
+  String get createOffer => 'ఆఫర్ సృష్టించండి';
+
+  @override
+  String get aPercentageOrARupeeAmount =>
+      'మొత్తం బిల్‌పై శాతం లేదా రూపాయల తగ్గింపు; ముగింపు తేదీ వరకు చెక్అవుట్‌లో ఎంచుకోవచ్చు.';
+
+  @override
+  String get offerNameRequired => 'ఆఫర్ పేరు *';
+
+  @override
+  String get discountRequired => 'డిస్కౌంట్ *';
+
+  @override
+  String get typeWord => 'రకం';
+
+  @override
+  String get percentageOff => 'శాతం తగ్గింపు';
+
+  @override
+  String get fixedAmountOff => 'నిర్ణీత మొత్తం తగ్గింపు (₹)';
+
+  @override
+  String get validUntilRequired => 'చెల్లుబాటు తేదీ *';
+
+  @override
+  String offerCreated(Object name) {
+    return 'ఆఫర్ $name సృష్టించబడింది.';
+  }
+
+  @override
+  String get deleteOffer => 'ఆఫర్ తొలగించండి';
+
+  @override
+  String deleteBillsAlreadyMadeKeepTheir(Object name) {
+    return '\"$name\" తొలగించాలా? ఇప్పటికే చేసిన బిల్లుల డిస్కౌంట్ అలాగే ఉంటుంది.';
+  }
+
+  @override
+  String get delete => 'తొలగించండి';
+
+  @override
+  String get pointsRedemptionLimitsAndDiscountOffers =>
+      'పాయింట్లు, వాడకం పరిమితులు, డిస్కౌంట్ ఆఫర్లు';
+
+  @override
+  String get pointsEarnedThisMonth => 'ఈ నెల సంపాదించిన పాయింట్లు';
+
+  @override
+  String get pointsRedeemedThisMonth => 'ఈ నెల వాడిన పాయింట్లు';
+
+  @override
+  String get customersWithAPurchase => 'కొనుగోలు చేసిన కస్టమర్లు';
+
+  @override
+  String get earningRedemption => 'సంపాదన & వాడకం';
+
+  @override
+  String get spendPerStep => 'ప్రతి దశకు ఖర్చు (₹)';
+
+  @override
+  String get pointsEarnedPerStep => 'ప్రతి దశకు పాయింట్లు';
+
+  @override
+  String get maxOfBillPayableWithPoints =>
+      'పాయింట్లతో చెల్లించగల గరిష్ఠ బిల్ %';
+
+  @override
+  String get saveRules => 'నియమాలు సేవ్ చేయండి';
+
+  @override
+  String get birthdayBonusPoints => 'పుట్టినరోజు బోనస్ పాయింట్లు';
+
+  @override
+  String get wellnessProgrammePoints => 'వెల్‌నెస్ ప్రోగ్రామ్ పాయింట్లు';
+
+  @override
+  String get refillReminderBonus => 'రీఫిల్ రిమైండర్ బోనస్';
+
+  @override
+  String extraPointsWhenACustomerBuys(Object refillBonusPoints) {
+    return 'WhatsApp రిమైండర్ తర్వాత కస్టమర్ మళ్ళీ కొంటే $refillBonusPoints అదనపు పాయింట్లు.';
+  }
+
+  @override
+  String get offers => 'ఆఫర్లు';
+
+  @override
+  String get validUntil => 'చెల్లుబాటు తేదీ';
+
+  @override
+  String get status => 'స్థితి';
+
+  @override
+  String get noOffersYet => 'ఇంకా ఆఫర్లు లేవు.';
+
+  @override
+  String until(Object cells, Object cells2) {
+    return '$cells వరకు · $cells2';
+  }
+
+  @override
+  String get turnOff => 'ఆపివేయండి';
+
+  @override
+  String get turnOn => 'ఆన్ చేయండి';
+
+  @override
+  String get staff => 'సిబ్బంది';
+
+  @override
+  String get administrator => 'అడ్మినిస్ట్రేటర్';
+
+  @override
+  String get name => 'పేరు';
+
+  @override
+  String get role => 'పాత్ర';
+
+  @override
+  String get newUser => 'కొత్త యూజర్';
+
+  @override
+  String get createUser => 'యూజర్‌ను సృష్టించండి';
+
+  @override
+  String get theUserMustChooseTheirOwn =>
+      'మొదటి సైన్-ఇన్‌లో యూజర్ తన సొంత పాస్‌వర్డ్ ఎంచుకోవాలి.';
+
+  @override
+  String get loginIdRequired => 'లాగిన్ ID *';
+
+  @override
+  String get lettersDigitsDotDashOrUnderscore =>
+      'అక్షరాలు, అంకెలు, చుక్క, డాష్ లేదా అండర్‌స్కోర్';
+
+  @override
+  String get fullNameRequired => 'పూర్తి పేరు *';
+
+  @override
+  String get temporaryPasswordRequired => 'తాత్కాలిక పాస్‌వర్డ్ *';
+
+  @override
+  String canNowSignInWithThe(Object username) {
+    return '$username ఇప్పుడు తాత్కాలిక పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయవచ్చు.';
+  }
+
+  @override
+  String get selectAUserFirst => 'ముందుగా ఒక యూజర్‌ను ఎంచుకోండి.';
+
+  @override
+  String edit2(Object username) {
+    return '$username మార్చండి';
+  }
+
+  @override
+  String get aResetPasswordIsTemporaryThe =>
+      'రీసెట్ చేసిన పాస్‌వర్డ్ తాత్కాలికం: తదుపరి సైన్-ఇన్‌లో యూజర్ తన సొంతది ఎంచుకుంటారు.';
+
+  @override
+  String get fullName => 'పూర్తి పేరు';
+
+  @override
+  String get resetPasswordOptional => 'పాస్‌వర్డ్ రీసెట్ (ఐచ్ఛికం)';
+
+  @override
+  String saved3(Object username) {
+    return '$username సేవ్ అయింది.';
+  }
+
+  @override
+  String get mustChangeAtNextSignIn => 'తదుపరి సైన్-ఇన్‌లో మార్చాలి';
+
+  @override
+  String get setWord => 'సెట్ అయింది';
+
+  @override
+  String get loginIdsForStaffEverySale =>
+      'సిబ్బందికి లాగిన్ IDలు — ప్రతి అమ్మకంపై సైన్ ఇన్ అయిన యూజర్ పేరు ఉంటుంది';
+
+  @override
+  String get editResetPassword => 'మార్చండి / పాస్‌వర్డ్ రీసెట్';
+
+  @override
+  String userTile(Object cells, Object cells2, Object toLowerCase) {
+    return '$cells · $cells2 · పాస్‌వర్డ్ $toLowerCase';
+  }
+
+  @override
+  String get toDispatch => 'పంపాల్సినవి';
+
+  @override
+  String get requested => 'అభ్యర్థించినవి';
+
+  @override
+  String get inTransit => 'దారిలో ఉన్నవి';
+
+  @override
+  String get toReceive => 'స్వీకరించాల్సినవి';
+
+  @override
+  String get received => 'స్వీకరించినవి';
+
+  @override
+  String get cancelled => 'రద్దయినవి';
+
+  @override
+  String dispatchedTo(Object id, Object toName) {
+    return '$id $toName కు పంపబడింది.';
+  }
+
+  @override
+  String receivedIntoStock(Object id) {
+    return '$id స్టాక్‌లోకి స్వీకరించబడింది.';
+  }
+
+  @override
+  String get stockMovedBetweenBranchesAsThe =>
+      'యజమాని కోరినట్లు బ్రాంచ్‌ల మధ్య తరలించిన స్టాక్';
+
+  @override
+  String get incoming => 'వస్తున్నవి';
+
+  @override
+  String get outgoing => 'వెళ్తున్నవి';
+
+  @override
+  String get transfer => 'బదిలీ';
+
+  @override
+  String get from => 'నుండి';
+
+  @override
+  String get to => 'కు';
+
+  @override
+  String get items => 'ఐటమ్‌లు';
+
+  @override
+  String get noStockHasBeenSentTo => 'ఈ బ్రాంచ్‌కు ఏ స్టాక్ పంపబడలేదు.';
+
+  @override
+  String get theOwnerHasNotAskedThis =>
+      'యజమాని ఈ బ్రాంచ్‌ను స్టాక్ పంపమని అడగలేదు.';
+
+  @override
+  String items2(Object cells, Object cells2) {
+    return '$cells ఐటమ్‌లు$cells2';
+  }
+
+  @override
+  String get quantitiesMustBeWholeNumbers =>
+      'పరిమాణాలు పూర్ణ సంఖ్యలుగా ఉండాలి.';
+
+  @override
+  String received2(Object text) {
+    return 'స్వీకరించినది $text';
+  }
+
+  @override
+  String to2(Object toName) {
+    return '$toName కు';
+  }
+
+  @override
+  String from2(Object fromName) {
+    return '$fromName నుండి';
+  }
+
+  @override
+  String get dispatch => 'పంపండి';
+
+  @override
+  String get enterWhatYouArePackingThe =>
+      'మీరు ప్యాక్ చేస్తున్నది నమోదు చేయండి. ముందుగా గడువు తీరేది మొదట ఈ బ్రాంచ్ నుండి వెళ్తుంది.';
+
+  @override
+  String get enterWhatArrivedItIsAdded =>
+      'వచ్చినది నమోదు చేయండి. అదే బ్యాచ్‌లుగా ఈ బ్రాంచ్ స్టాక్‌లో చేరుతుంది.';
+
+  @override
+  String batchExp3(Object batch, Object expiry) {
+    return 'బ్యాచ్ $batch · గడువు $expiry';
+  }
+
+  @override
+  String get packs => 'ప్యాక్‌లు';
+
+  @override
+  String get loose => 'విడిగా';
 }

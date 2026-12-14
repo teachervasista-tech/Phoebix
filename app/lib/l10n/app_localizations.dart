@@ -2456,6 +2456,1050 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Save return'**
   String get saveReturn;
+
+  /// No description provided for @tabletsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets'**
+  String get tabletsCategory;
+
+  /// No description provided for @capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Capsules'**
+  String get capsules;
+
+  /// No description provided for @syrups.
+  ///
+  /// In en, this message translates to:
+  /// **'Syrups'**
+  String get syrups;
+
+  /// No description provided for @injections.
+  ///
+  /// In en, this message translates to:
+  /// **'Injections'**
+  String get injections;
+
+  /// No description provided for @ointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Ointments'**
+  String get ointments;
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devices;
+
+  /// No description provided for @personalCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal care'**
+  String get personalCare;
+
+  /// No description provided for @wellness.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness'**
+  String get wellness;
+
+  /// No description provided for @others.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get others;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStock;
+
+  /// No description provided for @nearExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Near expiry'**
+  String get nearExpiry;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get disabled;
+
+  /// No description provided for @earningRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Each ₹{earnPer} spent earns {points, plural, =1{1 point} other{{points} points}}; points can pay up to {percent}% of a bill. 1 point = ₹1 when redeemed.'**
+  String earningRule(Object earnPer, int points, Object percent);
+
+  /// No description provided for @stockSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{products, plural, =1{1 product} other{{products} products}} · {low} low stock · {batches, plural, =1{1 batch} other{{batches} batches}} near expiry'**
+  String stockSummary(int products, Object low, int batches);
+
+  /// No description provided for @productNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name *'**
+  String get productNameRequired;
+
+  /// No description provided for @compositionSaltStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Composition (salt + strength)'**
+  String get compositionSaltStrength;
+
+  /// No description provided for @hsnCode.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN code'**
+  String get hsnCode;
+
+  /// No description provided for @scheduleDrugsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule (Drugs Rules)'**
+  String get scheduleDrugsRules;
+
+  /// No description provided for @tabletsPerStrip1IfNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablets per strip (1 if not sold loose)'**
+  String get tabletsPerStrip1IfNot;
+
+  /// No description provided for @allowLooseTabletSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow loose tablet sale'**
+  String get allowLooseTabletSale;
+
+  /// No description provided for @ownPriceAtThisBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Own price at this branch'**
+  String get ownPriceAtThisBranch;
+
+  /// No description provided for @sellingPricePerStripPackRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price per strip/pack (₹) *'**
+  String get sellingPricePerStripPackRequired;
+
+  /// No description provided for @mrpPerStripPackRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP per strip/pack (₹) *'**
+  String get mrpPerStripPackRequired;
+
+  /// No description provided for @gstRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'GST % *'**
+  String get gstRequired;
+
+  /// No description provided for @reorderLevelPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder level (packs)'**
+  String get reorderLevelPacks;
+
+  /// No description provided for @refillReminderAfterDaysPerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill reminder after (days per pack, 0 for none)'**
+  String get refillReminderAfterDaysPerPack;
+
+  /// No description provided for @selectAProductRowFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a product row first.'**
+  String get selectAProductRowFirst;
+
+  /// No description provided for @found.
+  ///
+  /// In en, this message translates to:
+  /// **'Found {name}.'**
+  String found(Object name);
+
+  /// No description provided for @barcodeLinkedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode {code} linked to {name}.'**
+  String barcodeLinkedTo(Object code, Object name);
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @newBarcodeEnterTheProductDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'New barcode — enter the product details. Batch and expiry were read from the barcode where available; change anything that is not right.'**
+  String get newBarcodeEnterTheProductDetails;
+
+  /// No description provided for @openingStockStrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock (strips)'**
+  String get openingStockStrips;
+
+  /// No description provided for @batchNoIfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch no. (if stock)'**
+  String get batchNoIfStock;
+
+  /// No description provided for @expiryDateIfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date (if stock)'**
+  String get expiryDateIfStock;
+
+  /// No description provided for @added2.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added.'**
+  String added2(Object name);
+
+  /// No description provided for @onlyAnAdministratorCanEditProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an administrator can edit products.'**
+  String get onlyAnAdministratorCanEditProducts;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String edit(Object name);
+
+  /// No description provided for @changingTabletsPerStripConvertsThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing tablets per strip converts the stock on hand (e.g. 5 strips → 50 tablets). Administrators only.{centralId}'**
+  String changingTabletsPerStripConvertsThe(Object centralId);
+
+  /// No description provided for @updated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated.'**
+  String updated(Object name);
+
+  /// No description provided for @batchAndExpiryWereReadFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch and expiry were read from the barcode — check them against the pack and change if needed.'**
+  String get batchAndExpiryWereReadFrom;
+
+  /// No description provided for @thisBarcodeHasNoBatchExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'This barcode has no batch/expiry; enter them from the pack.'**
+  String get thisBarcodeHasNoBatchExpiry;
+
+  /// No description provided for @updatePriceMrpIfThisStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{note}Update price/MRP if this stock is priced differently.'**
+  String updatePriceMrpIfThisStock(Object note);
+
+  /// No description provided for @receiveStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive stock'**
+  String get receiveStock;
+
+  /// No description provided for @receive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive'**
+  String get receive;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get product;
+
+  /// No description provided for @batchNoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch no. *'**
+  String get batchNoRequired;
+
+  /// No description provided for @expiryDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date *'**
+  String get expiryDateRequired;
+
+  /// No description provided for @quantityStripsOfRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity (strips of {perPack}) *'**
+  String quantityStripsOfRequired(Object perPack);
+
+  /// No description provided for @quantityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity *'**
+  String get quantityRequired;
+
+  /// No description provided for @extraLooseTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra loose tablets'**
+  String get extraLooseTablets;
+
+  /// No description provided for @sellingPricePerStripPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price per strip/pack (₹)'**
+  String get sellingPricePerStripPack;
+
+  /// No description provided for @mrpPerStripPack.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP per strip/pack (₹)'**
+  String get mrpPerStripPack;
+
+  /// No description provided for @stockReceivedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock received for {name}.'**
+  String stockReceivedFor(Object name);
+
+  /// No description provided for @labelsFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels for {name}'**
+  String labelsFor(Object name);
+
+  /// No description provided for @thisProductHasNoBarcodeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has no barcode yet: an in-store one is given to it.'**
+  String get thisProductHasNoBarcodeYet;
+
+  /// No description provided for @print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get print;
+
+  /// No description provided for @labelsToPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels to print'**
+  String get labelsToPrint;
+
+  /// No description provided for @enterHowManyLabelsToPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many labels to print (1 to 500).'**
+  String get enterHowManyLabelsToPrint;
+
+  /// No description provided for @printLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Print labels'**
+  String get printLabels;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @batchesExpiryAndReorderLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches, expiry and reorder levels'**
+  String get batchesExpiryAndReorderLevels;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @tapTheCameraToScanA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the camera to scan a pack, or type its code'**
+  String get tapTheCameraToScanA;
+
+  /// No description provided for @scanAPackOrTypeIts.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a pack, or type its code + Enter'**
+  String get scanAPackOrTypeIts;
+
+  /// No description provided for @find.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get find;
+
+  /// No description provided for @searchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get searchProducts;
+
+  /// No description provided for @nameSaltMakerHsnBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, salt, maker, HSN, barcode'**
+  String get nameSaltMakerHsnBarcode;
+
+  /// No description provided for @noProductsYetAddOneOr.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet — add one, or receive a purchase bill.'**
+  String get noProductsYetAddOneOr;
+
+  /// No description provided for @nothingMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get nothingMatches;
+
+  /// No description provided for @eachBatchIsListedOnIts.
+  ///
+  /// In en, this message translates to:
+  /// **'Each batch is listed on its own row; the earliest-expiry batch is billed first. Double-click a row for medicine info.'**
+  String get eachBatchIsListedOnIts;
+
+  /// No description provided for @hsn.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN'**
+  String get hsn;
+
+  /// No description provided for @gst2.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get gst2;
+
+  /// No description provided for @perStrip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Per strip'**
+  String get perStrip2;
+
+  /// No description provided for @reorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get reorder;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @mrp.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP'**
+  String get mrp;
+
+  /// No description provided for @noStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock · {price}'**
+  String noStock(Object price);
+
+  /// No description provided for @batchExp2.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · exp {expiry} · {price}'**
+  String batchExp2(Object batch, Object expiry, Object price);
+
+  /// No description provided for @code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String code(Object code);
+
+  /// No description provided for @batch2.
+  ///
+  /// In en, this message translates to:
+  /// **'batch {batch}'**
+  String batch2(Object batch);
+
+  /// No description provided for @expiry2.
+  ///
+  /// In en, this message translates to:
+  /// **'expiry {expiry}'**
+  String expiry2(Object expiry);
+
+  /// No description provided for @barcodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode not found'**
+  String get barcodeNotFound;
+
+  /// No description provided for @addAsANewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as a new product…'**
+  String get addAsANewProduct;
+
+  /// No description provided for @orThisPackIsAProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'…or this pack is a product already in the list:'**
+  String get orThisPackIsAProduct;
+
+  /// No description provided for @linkBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Link barcode'**
+  String get linkBarcode;
+
+  /// No description provided for @rewardRulesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward rules saved.'**
+  String get rewardRulesSaved;
+
+  /// No description provided for @newOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'New offer'**
+  String get newOffer;
+
+  /// No description provided for @createOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Create offer'**
+  String get createOffer;
+
+  /// No description provided for @aPercentageOrARupeeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'A percentage or a rupee amount off the whole bill, chosen at checkout until the date it ends.'**
+  String get aPercentageOrARupeeAmount;
+
+  /// No description provided for @offerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer name *'**
+  String get offerNameRequired;
+
+  /// No description provided for @discountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount *'**
+  String get discountRequired;
+
+  /// No description provided for @typeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get typeWord;
+
+  /// No description provided for @percentageOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage off'**
+  String get percentageOff;
+
+  /// No description provided for @fixedAmountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount off (₹)'**
+  String get fixedAmountOff;
+
+  /// No description provided for @validUntilRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until *'**
+  String get validUntilRequired;
+
+  /// No description provided for @offerCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer {name} created.'**
+  String offerCreated(Object name);
+
+  /// No description provided for @deleteOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete offer'**
+  String get deleteOffer;
+
+  /// No description provided for @deleteBillsAlreadyMadeKeepTheir.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? Bills already made keep their discount.'**
+  String deleteBillsAlreadyMadeKeepTheir(Object name);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @pointsRedemptionLimitsAndDiscountOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Points, redemption limits and discount offers'**
+  String get pointsRedemptionLimitsAndDiscountOffers;
+
+  /// No description provided for @pointsEarnedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned this month'**
+  String get pointsEarnedThisMonth;
+
+  /// No description provided for @pointsRedeemedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Points redeemed this month'**
+  String get pointsRedeemedThisMonth;
+
+  /// No description provided for @customersWithAPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers with a purchase'**
+  String get customersWithAPurchase;
+
+  /// No description provided for @earningRedemption.
+  ///
+  /// In en, this message translates to:
+  /// **'Earning & redemption'**
+  String get earningRedemption;
+
+  /// No description provided for @spendPerStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend (₹) per step'**
+  String get spendPerStep;
+
+  /// No description provided for @pointsEarnedPerStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Points earned per step'**
+  String get pointsEarnedPerStep;
+
+  /// No description provided for @maxOfBillPayableWithPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Max % of bill payable with points'**
+  String get maxOfBillPayableWithPoints;
+
+  /// No description provided for @saveRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Save rules'**
+  String get saveRules;
+
+  /// No description provided for @birthdayBonusPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday bonus points'**
+  String get birthdayBonusPoints;
+
+  /// No description provided for @wellnessProgrammePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness programme points'**
+  String get wellnessProgrammePoints;
+
+  /// No description provided for @refillReminderBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill reminder bonus'**
+  String get refillReminderBonus;
+
+  /// No description provided for @extraPointsWhenACustomerBuys.
+  ///
+  /// In en, this message translates to:
+  /// **'{refillBonusPoints} extra points when a customer buys again after a WhatsApp reminder.'**
+  String extraPointsWhenACustomerBuys(Object refillBonusPoints);
+
+  /// No description provided for @offers.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers'**
+  String get offers;
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get validUntil;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @noOffersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No offers yet.'**
+  String get noOffersYet;
+
+  /// No description provided for @until.
+  ///
+  /// In en, this message translates to:
+  /// **'until {cells} · {cells2}'**
+  String until(Object cells, Object cells2);
+
+  /// No description provided for @turnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// No description provided for @turnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOn;
+
+  /// No description provided for @staff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get staff;
+
+  /// No description provided for @administrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get administrator;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @role.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get role;
+
+  /// No description provided for @newUser.
+  ///
+  /// In en, this message translates to:
+  /// **'New user'**
+  String get newUser;
+
+  /// No description provided for @createUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Create user'**
+  String get createUser;
+
+  /// No description provided for @theUserMustChooseTheirOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'The user must choose their own password at first sign-in.'**
+  String get theUserMustChooseTheirOwn;
+
+  /// No description provided for @loginIdRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Login ID *'**
+  String get loginIdRequired;
+
+  /// No description provided for @lettersDigitsDotDashOrUnderscore.
+  ///
+  /// In en, this message translates to:
+  /// **'letters, digits, dot, dash or underscore'**
+  String get lettersDigitsDotDashOrUnderscore;
+
+  /// No description provided for @fullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name *'**
+  String get fullNameRequired;
+
+  /// No description provided for @temporaryPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password *'**
+  String get temporaryPasswordRequired;
+
+  /// No description provided for @canNowSignInWithThe.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} can now sign in with the temporary password.'**
+  String canNowSignInWithThe(Object username);
+
+  /// No description provided for @selectAUserFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a user first.'**
+  String get selectAUserFirst;
+
+  /// No description provided for @edit2.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {username}'**
+  String edit2(Object username);
+
+  /// No description provided for @aResetPasswordIsTemporaryThe.
+  ///
+  /// In en, this message translates to:
+  /// **'A reset password is temporary: the user chooses their own at the next sign-in.'**
+  String get aResetPasswordIsTemporaryThe;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @resetPasswordOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password (optional)'**
+  String get resetPasswordOptional;
+
+  /// No description provided for @saved3.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} saved.'**
+  String saved3(Object username);
+
+  /// No description provided for @mustChangeAtNextSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Must change at next sign-in'**
+  String get mustChangeAtNextSignIn;
+
+  /// No description provided for @setWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get setWord;
+
+  /// No description provided for @loginIdsForStaffEverySale.
+  ///
+  /// In en, this message translates to:
+  /// **'Login IDs for staff — every sale is stamped with the signed-in user'**
+  String get loginIdsForStaffEverySale;
+
+  /// No description provided for @editResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit / reset password'**
+  String get editResetPassword;
+
+  /// No description provided for @userTile.
+  ///
+  /// In en, this message translates to:
+  /// **'{cells} · {cells2} · password {toLowerCase}'**
+  String userTile(Object cells, Object cells2, Object toLowerCase);
+
+  /// No description provided for @toDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'To dispatch'**
+  String get toDispatch;
+
+  /// No description provided for @requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get requested;
+
+  /// No description provided for @inTransit.
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get inTransit;
+
+  /// No description provided for @toReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'To receive'**
+  String get toReceive;
+
+  /// No description provided for @received.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get received;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @dispatchedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} dispatched to {toName}.'**
+  String dispatchedTo(Object id, Object toName);
+
+  /// No description provided for @receivedIntoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} received into stock.'**
+  String receivedIntoStock(Object id);
+
+  /// No description provided for @stockMovedBetweenBranchesAsThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock moved between branches, as the owner asked'**
+  String get stockMovedBetweenBranchesAsThe;
+
+  /// No description provided for @incoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get incoming;
+
+  /// No description provided for @outgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing'**
+  String get outgoing;
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transfer;
+
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get to;
+
+  /// No description provided for @items.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get items;
+
+  /// No description provided for @noStockHasBeenSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock has been sent to this branch.'**
+  String get noStockHasBeenSentTo;
+
+  /// No description provided for @theOwnerHasNotAskedThis.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has not asked this branch to send stock.'**
+  String get theOwnerHasNotAskedThis;
+
+  /// No description provided for @items2.
+  ///
+  /// In en, this message translates to:
+  /// **'{cells} items{cells2}'**
+  String items2(Object cells, Object cells2);
+
+  /// No description provided for @quantitiesMustBeWholeNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantities must be whole numbers.'**
+  String get quantitiesMustBeWholeNumbers;
+
+  /// No description provided for @received2.
+  ///
+  /// In en, this message translates to:
+  /// **'received {text}'**
+  String received2(Object text);
+
+  /// No description provided for @to2.
+  ///
+  /// In en, this message translates to:
+  /// **'To {toName}'**
+  String to2(Object toName);
+
+  /// No description provided for @from2.
+  ///
+  /// In en, this message translates to:
+  /// **'From {fromName}'**
+  String from2(Object fromName);
+
+  /// No description provided for @dispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get dispatch;
+
+  /// No description provided for @enterWhatYouArePackingThe.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you are packing. The stock leaves this branch, soonest expiry first.'**
+  String get enterWhatYouArePackingThe;
+
+  /// No description provided for @enterWhatArrivedItIsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what arrived. It is added to this branch\'s stock as the same batches.'**
+  String get enterWhatArrivedItIsAdded;
+
+  /// No description provided for @batchExp3.
+  ///
+  /// In en, this message translates to:
+  /// **'batch {batch} · exp {expiry}'**
+  String batchExp3(Object batch, Object expiry);
+
+  /// No description provided for @packs.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs'**
+  String get packs;
+
+  /// No description provided for @loose.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose'**
+  String get loose;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

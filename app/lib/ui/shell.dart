@@ -213,7 +213,7 @@ class _Menu extends StatelessWidget {
             const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text('${user['name'] ?? ''}\n@${user['username'] ?? ''} · ${roleLabels[user['role']] ?? user['role'] ?? ''}',
+              child: Text('${user['name'] ?? ''}\n@${user['username'] ?? ''} · ${roleLabels(context)[user['role']] ?? user['role'] ?? ''}',
                   style: TextStyles.small),
             ),
             const SizedBox(height: 8),

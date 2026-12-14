@@ -14,15 +14,16 @@ import 'package:phoebix_ui_kit/theme.dart';
 import '../state.dart';
 import '../tables.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 /// Where [t] stands, as this branch reads it.
-String transferStatus(Json t) {
+String transferStatus(BuildContext context, Json t) {
   final out = t.str('direction') == 'out';
   return switch (t.str('status')) {
-    TransferStatus.requested => out ? 'To dispatch' : 'Requested',
-    TransferStatus.inTransit => out ? 'In transit' : 'To receive',
-    TransferStatus.received => 'Received',
-    TransferStatus.cancelled => 'Cancelled',
+    TransferStatus.requested => out ? context.l.toDispatch : context.l.requested,
+    TransferStatus.inTransit => out ? context.l.inTransit : context.l.toReceive,
+    TransferStatus.received => context.l.received,
+    TransferStatus.cancelled => context.l.cancelled,
     _ => t.str('status'),
   };
 }
@@ -50,7 +51,7 @@ class _TransfersPageState extends State<TransfersPage> {
     final done = await guard<Json>(context, () => state.api.record(out ? 'transfer.dispatch' : 'transfer.receive',
         {'transferId': t.str('id'), 'units': units}));
     if (done == null || !mounted) return;
-    toast(context, out ? '${t.str('id')} dispatched to ${t.str('toName')}.' : '${t.str('id')} received into stock.');
+    toast(context, out ? context.l.dispatchedTo(t.str('id'), t.str('toName')) : context.l.receivedIntoStock(t.str('id')));
     await state.reloadTransfers();
     state.dataChanged();
     reload();
@@ -66,14 +67,14 @@ class _TransfersPageState extends State<TransfersPage> {
         int waiting(bool incoming) => all.where((t) => (t.str('direction') == 'in') == incoming && waitsHere(t)).length;
         String label(String text, int n) => n == 0 ? text : '$text ($n)';
         return PageFrame(
-          title: 'Transfers',
-          subtitle: 'Stock moved between branches, as the owner asked',
-          actions: [PageAction('Refresh', reload, icon: Icons.refresh)],
+          title: context.l.transfers,
+          subtitle: context.l.stockMovedBetweenBranchesAsThe,
+          actions: [PageAction(context.l.refresh, reload, icon: Icons.refresh)],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Wrap(spacing: 8, children: [
-              ChoiceChip(label: Text(label('Incoming', waiting(true))), selected: _incoming,
+              ChoiceChip(label: Text(label(context.l.incoming, waiting(true))), selected: _incoming,
                   onSelected: (_) => setState(() => _incoming = true)),
-              ChoiceChip(label: Text(label('Outgoing', waiting(false))), selected: !_incoming,
+              ChoiceChip(label: Text(label(context.l.outgoing, waiting(false))), selected: !_incoming,
                   onSelected: (_) => setState(() => _incoming = false)),
             ]),
             gap(context, 12),
@@ -81,19 +82,20 @@ class _TransfersPageState extends State<TransfersPage> {
               child: Panel(
                 padding: EdgeInsets.zero,
                 child: SimpleTable(
-                  columns: [const Col('Transfer', 100), Col(_incoming ? 'From' : 'To', 160), const Col.right('Items', 60),
-                      const Col('Status', 120), const Col('Note')],
+                  columns: [Col(context.l.transfer, 100), Col(_incoming ? context.l.from : context.l.to, 160),
+                      Col.right(context.l.items, 60),
+                      Col(context.l.status, 120), Col(context.l.note)],
                   rows: [
                     for (final t in shown)
                       Cells(t.str('id'), [t.str('id'), _incoming ? t.str('fromName') : t.str('toName'),
-                          '${t.objects('lines').length}', transferStatus(t), t.str('note')],
+                          '${t.objects('lines').length}', transferStatus(context, t), t.str('note')],
                           warn: waitsHere(t), muted: t.str('status') == TransferStatus.cancelled),
                   ],
-                  empty: _incoming ? 'No stock has been sent to this branch.' : 'The owner has not asked this branch to send stock.',
+                  empty: _incoming ? context.l.noStockHasBeenSentTo : context.l.theOwnerHasNotAskedThis,
                   onSelect: (id) => _open(shown.firstWhere((t) => t.str('id') == id), reload),
                   compact: (row) => ListTile(
                     title: Text('${row.cells[0]} · ${row.cells[1]}'),
-                    subtitle: Text('${row.cells[2]} items${row.cells[4].isEmpty ? '' : ' · ${row.cells[4]}'}'),
+                    subtitle: Text(context.l.items2(row.cells[2], row.cells[4].isEmpty ? '' : ' · ${row.cells[4]}')),
                     trailing: Text(row.cells[3], style: row.warn ? const TextStyle(color: Palette.coral) : null),
                     onTap: () => _open(shown.firstWhere((t) => t.str('id') == row.id), reload),
                   ),
@@ -164,7 +166,7 @@ class _TransferDialogState extends State<_TransferDialog> {
   void _confirm() {
     final units = [for (final q in _quantities) q.units];
     if (units.contains(null)) {
-      setState(() => _error = 'Quantities must be whole numbers.');
+      setState(() => _error = context.l.quantitiesMustBeWholeNumbers);
       return;
     }
     Navigator.of(context).pop(units.cast<int>());
@@ -176,15 +178,15 @@ class _TransferDialogState extends State<_TransferDialog> {
     final sent = _lines[i].integer('units');
     final units = got.integer('units');
     final text = rules.formatStock(units, _lines[i].integer('unitsPerPack', 1));
-    return units == sent ? 'received' : 'received $text';
+    return units == sent ? 'received' : context.l.received2(text);
   }
 
   @override
   Widget build(BuildContext context) {
-    final who = _out ? 'To ${_t.str('toName')}' : 'From ${_t.str('fromName')}';
-    final action = _out ? 'Dispatch' : 'Receive';
+    final who = _out ? context.l.to2(_t.str('toName')) : context.l.from2(_t.str('fromName'));
+    final action = _out ? context.l.dispatch : context.l.receive;
     return AlertDialog(
-      title: Text('${_t.str('id')} · ${transferStatus(_t)}'),
+      title: Text('${_t.str('id')} · ${transferStatus(context, _t)}'),
       content: SizedBox(
         width: 560,
         child: SingleChildScrollView(
@@ -194,8 +196,8 @@ class _TransferDialogState extends State<_TransferDialog> {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(_out
-                    ? 'Enter what you are packing. The stock leaves this branch, soonest expiry first.'
-                    : 'Enter what arrived. It is added to this branch\'s stock as the same batches.',
+                    ? context.l.enterWhatYouArePackingThe
+                    : context.l.enterWhatArrivedItIsAdded,
                     style: TextStyles.small),
               ),
             gap(context, 12),
@@ -206,18 +208,18 @@ class _TransferDialogState extends State<_TransferDialog> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(line.str('name')),
                     Text([
-                      if (line.str('batch').isNotEmpty) 'batch ${line.str('batch')} · exp ${line.str('expiry')}',
+                      if (line.str('batch').isNotEmpty) context.l.batchExp3(line.str('batch'), line.str('expiry')),
                       '${_out && _acting ? 'asked' : 'sent'} ${rules.formatStock(line.integer('units'), line.integer('unitsPerPack', 1))}',
                       if (!_acting && _received(i).isNotEmpty) _received(i),
                     ].join(' · '), style: TextStyles.small),
                   ])),
                   if (_acting) ...[
                     SizedBox(width: 80, child: TextField(controller: _quantities[i].packs,
-                        decoration: const InputDecoration(labelText: 'Packs'), keyboardType: TextInputType.number)),
+                        decoration: InputDecoration(labelText: context.l.packs), keyboardType: TextInputType.number)),
                     if (_quantities[i].perPack > 1) ...[
                       const SizedBox(width: 8),
                       SizedBox(width: 80, child: TextField(controller: _quantities[i].loose,
-                          decoration: const InputDecoration(labelText: 'Loose'), keyboardType: TextInputType.number)),
+                          decoration: InputDecoration(labelText: context.l.loose), keyboardType: TextInputType.number)),
                     ],
                   ],
                 ]),
@@ -227,7 +229,7 @@ class _TransferDialogState extends State<_TransferDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(_acting ? 'Cancel' : 'Close')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(_acting ? context.l.cancel : context.l.close)),
         if (_acting) FilledButton(onPressed: _confirm, child: Text(action)),
       ],
     );
