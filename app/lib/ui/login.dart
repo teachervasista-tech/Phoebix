@@ -7,6 +7,7 @@ import '../api/api.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 class _CenteredCard extends StatelessWidget {
   const _CenteredCard({required this.children});
@@ -81,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) => _CenteredCard(children: [
         _brand,
-        const Text('Pharmacy billing, inventory & rewards', style: TextStyles.muted),
+        Text(context.l.pharmacyBillingInventoryRewards, style: TextStyles.muted),
         const SizedBox(height: 24),
         TextField(
           key: const Key('login-username'),
@@ -89,7 +90,7 @@ class _LoginPageState extends State<LoginPage> {
           autofocus: true,
           autofillHints: const [AutofillHints.username],
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Login ID'),
+          decoration: InputDecoration(labelText: context.l.loginId),
           onSubmitted: (_) => _passwordFocus.requestFocus(),
         ),
         const SizedBox(height: 12),
@@ -99,16 +100,17 @@ class _LoginPageState extends State<LoginPage> {
           focusNode: _passwordFocus,
           obscureText: true,
           autofillHints: const [AutofillHints.password],
-          decoration: const InputDecoration(labelText: 'Password'),
+          decoration: InputDecoration(labelText: context.l.password),
           onSubmitted: (_) => _submit(),
         ),
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: ErrorNote(_error!)),
         const SizedBox(height: 18),
         FilledButton(
+          key: const Key('login-submit'),
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Text('Sign in'),
+              : Text(context.l.signIn),
         ),
       ]);
 }
@@ -138,7 +140,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   Future<void> _submit() async {
     if (_busy) return;
     if (_next.text != _confirm.text) {
-      setState(() => _error = 'The new passwords do not match.');
+      setState(() => _error = context.l.theNewPasswordsDoNotMatch);
       return;
     }
     setState(() {
@@ -160,24 +162,24 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     return _CenteredCard(children: [
       _brand,
       const SizedBox(height: 8),
-      const Text('Choose a new password', style: TextStyles.h2),
+      Text(context.l.chooseANewPassword, style: TextStyles.h2),
       const SizedBox(height: 4),
-      const Text('This account uses a temporary password. Set your own (8 or more characters) to continue.',
+      Text(context.l.thisAccountUsesATemporaryPassword,
           style: TextStyles.muted),
       const SizedBox(height: 18),
       TextField(controller: _current, obscureText: true, autofocus: true,
-          decoration: const InputDecoration(labelText: 'Current password')),
+          decoration: InputDecoration(labelText: context.l.currentPassword)),
       const SizedBox(height: 12),
       TextField(controller: _next, obscureText: true, autofillHints: const [AutofillHints.newPassword],
-          decoration: const InputDecoration(labelText: 'New password')),
+          decoration: InputDecoration(labelText: context.l.newPassword)),
       const SizedBox(height: 12),
-      TextField(controller: _confirm, obscureText: true, decoration: const InputDecoration(labelText: 'Confirm new password'),
+      TextField(controller: _confirm, obscureText: true, decoration: InputDecoration(labelText: context.l.confirmNewPassword),
           onSubmitted: (_) => _submit()),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: ErrorNote(_error!)),
       const SizedBox(height: 18),
-      FilledButton(onPressed: _busy ? null : _submit, child: const Text('Change password')),
+      FilledButton(onPressed: _busy ? null : _submit, child: Text(context.l.changePassword)),
       const SizedBox(height: 8),
-      TextButton(onPressed: state.signOut, child: const Text('Sign out')),
+      TextButton(onPressed: state.signOut, child: Text(context.l.signOut)),
     ]);
   }
 }

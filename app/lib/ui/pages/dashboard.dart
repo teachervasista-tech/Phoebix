@@ -12,6 +12,7 @@ import '../state.dart';
 import 'package:phoebix_ui_kit/charts.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -22,11 +23,11 @@ class DashboardPage extends StatelessWidget {
     return Loader<Json>(
       load: () => state.api.record('reports.dashboard'),
       builder: (context, data, reload) => PageFrame(
-        title: 'Dashboard',
+        title: context.l.dashboard,
         scroll: true,
         actions: [
-          PageAction('Refresh', reload, icon: Icons.refresh),
-          PageAction('New sale', () => state.open('pos'), primary: true),
+          PageAction(context.l.refresh, reload, icon: Icons.refresh),
+          PageAction(context.l.newSale, () => state.open('pos'), primary: true),
         ],
         child: _Body(data),
       ),
@@ -43,20 +44,20 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = isWide(context);
     final tiles = [
-      ('Today\'s sales', inr0(data.money('todayTotal'))),
-      ('Bills today', '${data.integer('todayCount')}'),
-      ('Customers', '${data.integer('customerCount')}'),
-      ('Customers owe you', inr0(data.money('creditDue'))),
-      ('You owe distributors', inr0(data.money('payable'))),
+      (context.l.todaySSales, inr0(data.money('todayTotal'))),
+      (context.l.billsToday, '${data.integer('todayCount')}'),
+      (context.l.customers, '${data.integer('customerCount')}'),
+      (context.l.customersOweYou, inr0(data.money('creditDue'))),
+      (context.l.youOweDistributors, inr0(data.money('payable'))),
     ];
     final notes = data.obj('alertNotes');
     final alerts = <(String, String, String)>[
-      if (data.str('backupWarning').isNotEmpty) ('Data backup', '—', data.str('backupWarning')),
-      for (final note in data['licenceWarnings'] as List? ?? const []) ('Drug licence', '—', '$note'),
+      if (data.str('backupWarning').isNotEmpty) (context.l.dataBackup, '—', data.str('backupWarning')),
+      for (final note in data['licenceWarnings'] as List? ?? const []) (context.l.drugLicence, '—', '$note'),
       if (data.integer('refillsDue') > 0)
-        ('Refill reminders', '${data.integer('refillsDue')}', 'To send on WhatsApp: Customers → Reminders'),
+        (context.l.refillReminders, '${data.integer('refillsDue')}', context.l.toSendOnWhatsappCustomersReminders),
       for (final due in data.objects('paymentAlerts'))
-        (due.str('name'), inr0(due.money('balance')), 'Payment due to distributor'),
+        (due.str('name'), inr0(due.money('balance')), context.l.paymentDueToDistributor),
       for (final p in data.objects('alerts'))
         (p.str('name'), formatStock(p.integer('stock'), p.integer('unitsPerPack', 1)), notes.str(p.str('id'))),
     ];
@@ -64,9 +65,9 @@ class _Body extends StatelessWidget {
     final week = [for (final d in (data['week'] as List? ?? const [])) (('${(d as List)[0]}'), d[1] as int)];
 
     final alertPanel = Panel(
-      title: 'Alerts — stock, expiry and payments',
+      title: context.l.alertsStockExpiryAndPayments,
       child: alerts.isEmpty
-          ? const EmptyNote('Nothing needs attention.')
+          ? EmptyNote(context.l.nothingNeedsAttention)
           : Column(children: [
               for (final (name, stock, note) in alerts)
                 ListTile(
@@ -80,9 +81,9 @@ class _Body extends StatelessWidget {
             ]),
     );
     final recentPanel = Panel(
-      title: 'Recent transactions',
+      title: context.l.recentTransactions,
       child: recent.isEmpty
-          ? const EmptyNote('No bills yet.')
+          ? EmptyNote(context.l.noBillsYet)
           : Column(children: [
               for (final s in recent)
                 ListTile(
@@ -95,7 +96,7 @@ class _Body extends StatelessWidget {
                 ),
             ]),
     );
-    final chartPanel = Panel(title: 'Sales — last 7 days', child: SizedBox(height: 220, child: WeekChart(week)));
+    final chartPanel = Panel(title: context.l.salesLast7Days, child: SizedBox(height: 220, child: WeekChart(week)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       LayoutBuilder(builder: (context, box) {
         final perRow = box.maxWidth >= 1000 ? 5 : (box.maxWidth >= 560 ? 3 : 2);

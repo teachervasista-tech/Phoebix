@@ -6,12 +6,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'words.dart';
 
 /// Phones and tablets have a camera to scan with; the PC uses a barcode scanner.
 bool get cameraScanning => Platform.isAndroid || Platform.isIOS;
 
 /// Opens the camera until a code that [accept] takes is seen; gives its text, or null if the user went back.
-Future<String?> scanWithCamera(BuildContext context, {String title = 'Scan a barcode', bool Function(String)? accept}) =>
+Future<String?> scanWithCamera(BuildContext context, {String? title, bool Function(String)? accept}) =>
     Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => ScanPage(title: title, accept: accept)));
 
 /// A camera button for a search field's end, shown only where there is a camera to scan with.
@@ -19,7 +20,7 @@ Widget? cameraButton(BuildContext context, void Function(String code) onScanned)
     ? null
     : IconButton(
         key: const Key('camera-scan'),
-        tooltip: 'Scan with the camera',
+        tooltip: context.l.scanWithTheCamera,
         icon: const Icon(Icons.photo_camera_outlined),
         onPressed: () async {
           final code = await scanWithCamera(context);
@@ -28,9 +29,10 @@ Widget? cameraButton(BuildContext context, void Function(String code) onScanned)
       );
 
 class ScanPage extends StatefulWidget {
-  const ScanPage({this.title = 'Scan a barcode', this.accept, super.key});
+  const ScanPage({this.title, this.accept, super.key});
 
-  final String title;
+  /// Null: 'Scan a barcode'.
+  final String? title;
   final bool Function(String)? accept;
 
   @override
@@ -61,12 +63,13 @@ class _ScanPageState extends State<ScanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title), actions: [
-          IconButton(tooltip: 'Torch', icon: const Icon(Icons.flashlight_on_outlined), onPressed: _controller.toggleTorch),
+        appBar: AppBar(title: Text(widget.title ?? context.l.scanABarcode), actions: [
+          IconButton(tooltip: context.l.torch, icon: const Icon(Icons.flashlight_on_outlined),
+              onPressed: _controller.toggleTorch),
         ]),
         body: Stack(fit: StackFit.expand, children: [
           MobileScanner(controller: _controller, onDetect: _found),
-          const Align(
+          Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
               padding: EdgeInsets.all(24),
@@ -74,7 +77,7 @@ class _ScanPageState extends State<ScanPage> {
                 decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.all(Radius.circular(8))),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Text('Hold the code inside the frame', style: TextStyle(color: Colors.white)),
+                  child: Text(context.l.holdTheCodeInsideTheFrame, style: TextStyle(color: Colors.white)),
                 ),
               ),
             ),

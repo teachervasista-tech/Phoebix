@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:phoebix_core/money.dart';
-import '../l10n/app_localizations.dart';
 import 'dialogs.dart';
 import 'pages/customers.dart';
 import 'pages/dashboard.dart';
@@ -21,6 +20,7 @@ import 'pages/users.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 /// Key -> action. Global actions are handled here; the rest go to the visible page.
 final shortcutActions = <SingleActivator, String>{
@@ -114,8 +114,8 @@ class _ShellState extends State<Shell> {
           appBar: wide
               ? null
               : AppBar(
-                  title: Text(current.label),
-                  actions: [IconButton(icon: const Icon(Icons.search), tooltip: 'Search',
+                  title: Text(current.title(context)),
+                  actions: [IconButton(icon: const Icon(Icons.search), tooltip: context.l.search,
                       onPressed: () => showGlobalSearch(context))],
                 ),
           drawer: wide ? null : Drawer(child: _Menu(onChosen: () => _scaffold.currentState?.closeDrawer())),
@@ -133,9 +133,9 @@ class _ShellState extends State<Shell> {
 }
 
 /// How many transfers wait for this branch, for the menu ('2 waiting'), or null.
-String? _waiting(Map<String, Object?> summary) {
+String? _waiting(BuildContext context, Map<String, Object?> summary) {
   final n = [summary['toDispatch'], summary['toReceive']].fold(0, (sum, v) => sum + (v is int ? v : 0));
-  return n == 0 ? null : '$n waiting';
+  return n == 0 ? null : context.l.waiting(n);
 }
 
 class _Menu extends StatelessWidget {
@@ -185,10 +185,10 @@ class _Menu extends StatelessWidget {
               ),
               for (final p in pages)
                 if (state.shows(p))
-                  item(p.icon, p.label, () => state.open(p.key), selected: state.page == p.key,
-                      hint: p.key == 'transfers' ? _waiting(state.transfers) : p.hint),
+                  item(p.icon, p.title(context), () => state.open(p.key), selected: state.page == p.key,
+                      hint: p.key == 'transfers' ? _waiting(context, state.transfers) : p.hint),
               const SizedBox(height: 8),
-              item(Icons.search, 'Search', () => showGlobalSearch(context), hint: 'Ctrl+Space'),
+              item(Icons.search, context.l.search, () => showGlobalSearch(context), hint: 'Ctrl+Space'),
             ]),
           ),
           SliverFillRemaining(
@@ -226,9 +226,9 @@ class _Menu extends StatelessWidget {
             if (state.onDisconnect != null && state.isAdmin)
               TextButton(
                 onPressed: () async {
-                  if (await confirm(context, 'Disconnect from PC',
-                      'Stop using this device with the Phoebix PC? To use it again, pair it from Settings on the PC.',
-                      action: 'Disconnect')) {
+                  if (await confirm(context, context.l.disconnectFromPc,
+                      context.l.stopUsingThisDeviceWithThe,
+                      action: context.l.disconnect)) {
                     await state.signOut();
                     state.onDisconnect!(null);
                   }

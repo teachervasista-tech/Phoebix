@@ -9,6 +9,7 @@ import 'package:phoebix_ui_kit/widgets.dart';
 
 import '../api/api.dart';
 import 'state.dart';
+import 'words.dart';
 
 export 'package:phoebix_ui_kit/widgets.dart';
 
@@ -58,8 +59,9 @@ class FieldSpec {
 /// A modal form. [onSubmit] runs the call; an [ApiError] from it is shown inside the dialog, which stays open
 /// so the user can correct the input. Returns the submitted values, or null when cancelled.
 Future<Map<String, String>?> showForm(BuildContext context, {required String title, required List<FieldSpec> fields,
-    required Future<void> Function(Map<String, String> values) onSubmit, String submitText = 'Save', String? note}) =>
-    showDialog<Map<String, String>>(context: context, builder: (_) => _FormDialog(title, fields, onSubmit, submitText, note));
+    required Future<void> Function(Map<String, String> values) onSubmit, String? submitText, String? note}) =>
+    showDialog<Map<String, String>>(context: context,
+        builder: (_) => _FormDialog(title, fields, onSubmit, submitText ?? context.l.save, note));
 
 class _FormDialog extends StatefulWidget {
   const _FormDialog(this.title, this.fields, this.onSubmit, this.submitText, this.note);
@@ -154,7 +156,7 @@ class _FormDialogState extends State<_FormDialog> {
                   ? null
                   : IconButton(
                       icon: Icon(_revealed.contains(f.key) ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                      tooltip: _revealed.contains(f.key) ? 'Hide password' : 'Show password',
+                      tooltip: _revealed.contains(f.key) ? context.l.hidePassword : context.l.showPassword,
                       onPressed: () => setState(() =>
                           _revealed.contains(f.key) ? _revealed.remove(f.key) : _revealed.add(f.key)),
                     )),
@@ -195,7 +197,7 @@ class _FormDialogState extends State<_FormDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
           FilledButton(onPressed: _busy ? null : _submit, child: Text(widget.submitText)),
         ],
       ),
@@ -290,7 +292,7 @@ class _LoaderState<T> extends State<Loader<T>> {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text('$_error', style: TextStyles.error),
         const SizedBox(height: 8),
-        OutlinedButton(onPressed: _reload, child: const Text('Try again')),
+        OutlinedButton(onPressed: _reload, child: Text(context.l.tryAgain)),
       ]));
     }
     return const Center(child: CircularProgressIndicator());

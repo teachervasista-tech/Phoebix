@@ -50,14 +50,14 @@ Future<void> settle(WidgetTester tester) async {
 Future<void> signIn(WidgetTester tester, String username, String password) async {
   await tester.enterText(find.byKey(const Key('login-username')), username);
   await tester.enterText(find.byKey(const Key('login-password')), password);
-  await tester.tap(find.text('Sign in'));
+  await tester.tap(find.byKey(const Key('login-submit')));
   await settle(tester);
 }
 
 /// The demo shop, signed in as the administrator, on [page] (a menu label).
-Future<LocalApi> openAsAdmin(WidgetTester tester, String page) async {
+Future<LocalApi> openAsAdmin(WidgetTester tester, String page, {String language = 'en'}) async {
   final api = (await tester.runAsync(readyShop))!;
-  await tester.pumpWidget(PhoebixApp(api: api, compact: phoneScreen));
+  await tester.pumpWidget(PhoebixApp(api: api, compact: phoneScreen, language: language));
   await signIn(tester, 'admin', 'counter-2026');
   await openPage(tester, page);
   return api;
@@ -66,8 +66,8 @@ Future<LocalApi> openAsAdmin(WidgetTester tester, String page) async {
 /// Opens [page] from the menu: the sidebar, or on a phone the drawer.
 Future<void> openPage(WidgetTester tester, String page) async {
   var menu = find.text(page).first;
-  if (find.byTooltip('Open navigation menu').evaluate().isNotEmpty) {
-    await tester.tap(find.byTooltip('Open navigation menu'));
+  if (find.byType(DrawerButton).evaluate().isNotEmpty) {
+    await tester.tap(find.byType(DrawerButton));
     await settle(tester);
     menu = await scrollToInMenu(tester, page);
   }

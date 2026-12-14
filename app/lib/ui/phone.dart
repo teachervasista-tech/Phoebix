@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../api/api.dart';
 import '../api/protocol.dart';
@@ -18,6 +19,7 @@ import 'app.dart';
 import 'scan.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 /// Loads and saves the pairing; [pair] is injectable for tests.
 class PhoneRoot extends StatefulWidget {
@@ -95,6 +97,9 @@ class _PhoneRootState extends State<PhoneRoot> {
         title: 'Phoebix',
         debugShowCheckedModeBanner: false,
         theme: phoebixTheme(compact: true),
+        locale: Locale(_language),
+        supportedLocales: L.supportedLocales,
+        localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],
         home: PairPage(onPaired: _paired, reason: _reason),
       );
     }
@@ -145,7 +150,7 @@ class _PairPageState extends State<PairPage> {
   }
 
   Future<void> _scan() async {
-    final scanned = await scanWithCamera(context, title: "Scan the PC's code", accept: (v) => v.startsWith(pairScheme));
+    final scanned = await scanWithCamera(context, title: context.l.scanThePcSCode, accept: (v) => v.startsWith(pairScheme));
     if (scanned == null || !mounted) return;
     _text.text = scanned;
     await _connect();
@@ -178,22 +183,20 @@ class _PairPageState extends State<PairPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const Text('Phoebix', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Palette.green)),
                   const SizedBox(height: 4),
-                  const Text('Connect to your shop PC', style: TextStyles.h2),
+                  Text(context.l.connectToYourShopPc, style: TextStyles.h2),
                   const SizedBox(height: 12),
                   if (widget.reason != null)
                     Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrorNote(widget.reason!)),
-                  const Text('1. Connect this device to the shop Wi-Fi.\n'
-                      '2. On the PC, open Settings → Phones & tablets and tap “Pair a phone or tablet”.\n'
-                      '3. Scan the code it shows.', style: TextStyles.muted),
+                  Text(context.l.n1ConnectThisDeviceToThe, style: TextStyles.muted),
                   const SizedBox(height: 18),
-                  TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name for this device',
-                      helperText: 'Shown on the PC, e.g. “Counter phone”')),
+                  TextField(controller: _name, decoration: InputDecoration(labelText: context.l.nameForThisDevice,
+                      helperText: context.l.shownOnThePcEG)),
                   const SizedBox(height: 16),
                   if (canScan) ...[
                     FilledButton.icon(onPressed: _busy ? null : _scan, icon: const Icon(Icons.qr_code_scanner),
-                        label: const Text("Scan the PC's code")),
+                        label: Text(context.l.scanThePcSCode)),
                     const SizedBox(height: 16),
-                    const Text('No camera? Paste the text shown under the code:', style: TextStyles.small),
+                    Text(context.l.noCameraPasteTheTextShown, style: TextStyles.small),
                     const SizedBox(height: 6),
                   ],
                   TextField(
@@ -204,7 +207,7 @@ class _PairPageState extends State<PairPage> {
                     // A long link wraps, but it is one line: Enter connects instead of starting a new line.
                     keyboardType: TextInputType.url,
                     textInputAction: TextInputAction.go,
-                    decoration: const InputDecoration(labelText: 'Pairing text (phoebix://pair?…)'),
+                    decoration: InputDecoration(labelText: context.l.pairingTextPhoebixPair),
                     onSubmitted: (_) => _connect(),
                   ),
                   if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNote(_error!)),
@@ -214,7 +217,7 @@ class _PairPageState extends State<PairPage> {
                     onPressed: _busy ? null : _connect,
                     child: _busy
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('Connect'),
+                        : Text(context.l.connect),
                   ),
                 ]),
               ),

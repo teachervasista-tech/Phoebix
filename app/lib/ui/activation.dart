@@ -10,6 +10,7 @@ import 'registration.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 class ActivationPage extends StatefulWidget {
   const ActivationPage({super.key});
@@ -63,17 +64,17 @@ class _ActivationPageState extends State<ActivationPage> {
     final registration = app.registration;
     if (registration == null || !registration.flag('registered')) return null;
     if (registration.flag('sent')) {
-      return Text('Your registration was sent to ${registration.str('to')}. Your licence key will be emailed to you.',
+      return Text(context.l.yourRegistrationWasSentToYour(registration.str('to')),
           key: const Key('registration-sent'), style: TextStyles.small);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const ErrorNote('Your registration email has not been sent yet. Phoebix will try again when it next starts.'),
+      ErrorNote(context.l.yourRegistrationEmailHasNotBeen),
       Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
-        TextButton(onPressed: () => copyRegistration(context, registration), child: const Text('Copy details')),
+        TextButton(onPressed: () => copyRegistration(context, registration), child: Text(context.l.copyDetails)),
         TextButton(
           key: const Key('registration-send-again'),
           onPressed: _sending ? null : _sendRegistration,
-          child: Text(_sending ? 'Sending…' : 'Send again'),
+          child: Text(_sending ? context.l.sending : context.l.sendAgain),
         ),
       ]),
     ]);
@@ -96,9 +97,9 @@ class _ActivationPageState extends State<ActivationPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   const Text('Phoebix', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Palette.green)),
                   const SizedBox(height: 4),
-                  const Text('Activate this computer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  Text(context.l.activateThisComputer, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
-                  Text(licence.str('message', 'Enter your licence key to activate Phoebix on this computer.'),
+                  Text(licence.str('message', context.l.enterYourLicenceKeyToActivate),
                       key: const Key('licence-message')),
                   if (registered != null) ...[const SizedBox(height: 12), registered],
                   const SizedBox(height: 20),
@@ -107,11 +108,11 @@ class _ActivationPageState extends State<ActivationPage> {
                     controller: _key,
                     autofocus: true,
                     enabled: !_busy,
-                    decoration: const InputDecoration(labelText: 'Licence key'),
+                    decoration: InputDecoration(labelText: context.l.licenceKey),
                     onSubmitted: (_) => _activate(),
                   ),
                   const SizedBox(height: 6),
-                  Text('Computer ID: ${licence.str('fingerprint', '—')} · an internet connection is needed to activate.',
+                  Text(context.l.computerIdAnInternetConnectionIs(licence.str('fingerprint', '—')),
                       style: TextStyles.small),
                   if (_error != null)
                     Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNote(_error!)),
@@ -121,7 +122,7 @@ class _ActivationPageState extends State<ActivationPage> {
                     child: FilledButton(
                       key: const Key('licence-activate'),
                       onPressed: _busy ? null : _activate,
-                      child: Text(_busy ? 'Activating…' : 'Activate'),
+                      child: Text(_busy ? context.l.activating : context.l.activate),
                     ),
                   ),
                 ]),

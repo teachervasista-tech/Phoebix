@@ -12,31 +12,34 @@ import 'invoice.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
-const shortcutGroups = [
-  ('Anywhere', [
-    ('F1', 'New sale (opens another bill tab if already on New Sale)'), ('F2', 'New purchase bill'),
-    ('Ctrl+F1', 'Sales report'), ('Ctrl+F2', 'Purchase report'), ('Ctrl+Space', 'Global search · calculator'),
-    ('Ctrl+L', 'This list of shortcuts'),
-  ]),
-  ('New Sale', [
-    ('Ctrl+S', 'Save bill'), ('Ctrl+P', 'Save and print bill'), ('Ctrl+T', 'New bill tab'), ('Ctrl+W', 'Close bill tab'),
-    ('Ctrl+Tab', 'Next bill tab'), ('Alt+S', 'Substitutes of selected medicine'), ('Ctrl+I', 'Medicine info'),
-    ('Alt+E', 'Attach prescription'), ('Alt+F', 'Hide / show bill summary'), ('Alt+C', 'Focus customer'),
-    ('Alt+D', 'Focus doctor'), ('F3', 'Focus search / scan box'),
-  ]),
-  ('Purchases', [('Ctrl+S', 'Save purchase bill'), ('Ctrl+O', 'Import distributor bill (Excel or CSV)'), ('Ctrl+Enter', 'Add line')]),
-];
+List<(String, List<(String, String)>)> shortcutGroups(BuildContext context) {
+  final l = context.l;
+  return [
+    (l.anywhere, [
+      ('F1', l.newSaleOpensAnotherBillTab), ('F2', l.newPurchaseBill), ('Ctrl+F1', l.salesReport),
+      ('Ctrl+F2', l.purchaseReport), ('Ctrl+Space', l.globalSearchCalculator), ('Ctrl+L', l.thisListOfShortcuts),
+    ]),
+    (l.newSaleTitle, [
+      ('Ctrl+S', l.saveBill), ('Ctrl+P', l.saveAndPrintBill), ('Ctrl+T', l.newBillTab), ('Ctrl+W', l.closeBillTab),
+      ('Ctrl+Tab', l.nextBillTab), ('Alt+S', l.substitutesOfSelectedMedicine), ('Ctrl+I', l.medicineInfo),
+      ('Alt+E', l.attachPrescription), ('Alt+F', l.hideShowBillSummary), ('Alt+C', l.focusCustomer),
+      ('Alt+D', l.focusDoctor), ('F3', l.focusSearchScanBox),
+    ]),
+    (l.purchases, [('Ctrl+S', l.savePurchaseBill), ('Ctrl+O', l.importDistributorBillExcelOrCsv), ('Ctrl+Enter', l.addLine)]),
+  ];
+}
 
 Future<void> showShortcuts(BuildContext context) => showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Keyboard shortcuts'),
+        title: Text(context.l.keyboardShortcuts),
         scrollable: true,
         content: SizedBox(
           width: 460,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final (group, keys) in shortcutGroups) ...[
+            for (final (group, keys) in shortcutGroups(context)) ...[
               Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Text(group, style: TextStyles.h2)),
               for (final (key, text) in keys)
                 Padding(
@@ -49,7 +52,7 @@ Future<void> showShortcuts(BuildContext context) => showDialog<void>(
             ],
           ]),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close))],
       ),
     );
 
@@ -69,7 +72,7 @@ Future<void> openSearchResult(BuildContext context, Json result) async {
       state.open(id);
     case 'calc':
       await Clipboard.setData(ClipboardData(text: id));
-      if (context.mounted) toast(context, '${result.str('title')} — copied to the clipboard.');
+      if (context.mounted) toast(context, context.l.copiedToTheClipboard(result.str('title')));
     case 'product':
       state.open(state.page == 'pos' ? 'pos' : 'inventory', action: 'product', value: id);
     case 'customer':
@@ -112,8 +115,10 @@ class _SearchDialogState extends State<_SearchDialog> {
     final query = text.trim().toLowerCase();
     final menus = [
       for (final p in pages)
-        if (query.isNotEmpty && p.label.toLowerCase().contains(query) && (!p.adminOnly || state.isAdmin))
-          <String, Object?>{'kind': 'menu', 'id': p.key, 'title': p.label, 'detail': 'Menu'},
+        // Found by its English name too, as staff may type either.
+        if (query.isNotEmpty && (!p.adminOnly || state.isAdmin) &&
+            (p.label.toLowerCase().contains(query) || p.title(context).toLowerCase().contains(query)))
+          <String, Object?>{'kind': 'menu', 'id': p.key, 'title': p.title(context), 'detail': context.l.menu},
     ];
     List<Json> found;
     try {
@@ -155,15 +160,14 @@ class _SearchDialogState extends State<_SearchDialog> {
                   controller: _query,
                   autofocus: true,
                   style: const TextStyle(fontSize: 16),
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search Phoebix'),
+                  decoration: InputDecoration(prefixIcon: Icon(Icons.search), labelText: context.l.searchPhoebix),
                   onChanged: _update,
                   onSubmitted: (_) => _open(),
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 6),
-                child: Text('Medicines, compositions, customers, doctors, distributors, manufacturers, bills, menus '
-                    '— or type a sum like 120*3+45', style: TextStyles.small),
+                child: Text(context.l.medicinesCompositionsCustomersDoctorsDistributorsManufacturers, style: TextStyles.small),
               ),
               Flexible(
                 child: ListView.builder(
@@ -194,14 +198,14 @@ class _SearchDialogState extends State<_SearchDialog> {
 Future<void> startShift(BuildContext context) async {
   final state = AppScope.of(context, listen: false);
   final done = await showForm(context,
-      title: 'Start shift',
-      note: 'Count the cash in the drawer before you start billing.',
-      fields: const [FieldSpec('amount', 'Cash in drawer now (₹)', initial: '0')],
-      submitText: 'Start',
+      title: context.l.startShift,
+      note: context.l.countTheCashInTheDrawer,
+      fields: [FieldSpec('amount', context.l.cashInDrawerNow, initial: '0')],
+      submitText: context.l.start,
       onSubmit: (v) => state.api.call('shifts.open', {'openingCash': v['amount']}));
   if (done == null || !context.mounted) return;
   await state.reloadShift();
-  if (context.mounted) toast(context, 'Shift started. Bills you make are tracked against it.');
+  if (context.mounted) toast(context, context.l.shiftStartedBillsYouMakeAre);
 }
 
 Future<void> endShift(BuildContext context) async {
@@ -209,24 +213,25 @@ Future<void> endShift(BuildContext context) async {
   final figures = await guard(context, () => state.api.record('shifts.summary'));
   if (figures == null || !context.mounted) return;
   final byMode = figures.obj('byMode').entries.toList()..sort((a, b) => a.key.compareTo(b.key));
-  final modes = byMode.isEmpty ? 'no sales' : byMode.map((e) => '${e.key} ${inr(e.value! as int)}').join(', ');
+  final modes = byMode.isEmpty ? context.l.noSales : byMode.map((e) => '${e.key} ${inr(e.value! as int)}').join(', ');
   Json? closed;
   await showForm(context,
-      title: 'End shift',
-      note: '${counted(figures.integer('bills'), 'bill')} ($modes). Opening cash ${inr(figures.obj('shift').money('openingCash'))}, '
-          'cash refunds ${inr(figures.money('cashRefunds'))}, dues collected in cash ${inr(figures.money('collected'))}, '
-          'cash paid to distributors ${inr(figures.money('paidOut'))}.\n'
-          'Expected in drawer: ${inr(figures.money('expectedCash'))}',
-      fields: const [FieldSpec('amount', 'Cash counted in drawer (₹)'), FieldSpec('note', 'Note')],
-      submitText: 'End shift',
+      title: context.l.endShift,
+      note: context.l.openingCashCashRefundsDuesCollected(counted(figures.integer('bills'), 'bill'), modes,
+          inr(figures.obj('shift').money('openingCash')), inr(figures.money('cashRefunds')), inr(figures.money('collected')),
+          inr(figures.money('paidOut')), inr(figures.money('expectedCash'))),
+      fields: [FieldSpec('amount', context.l.cashCountedInDrawer), FieldSpec('note', context.l.note)],
+      submitText: context.l.endShift,
       onSubmit: (v) async => closed = await state.api.record('shifts.close', {'countedCash': v['amount'], 'note': v['note']}));
   final result = closed;
   if (result == null || !context.mounted) return;
   await state.reloadShift();
-  final diff = result.money('difference');
-  final verdict = diff == 0 ? 'Cash matches.' : 'Cash is ${diff > 0 ? 'over' : 'short'} by ${inr(diff.abs())}.';
   if (!context.mounted) return;
-  await showMessage(context, 'Shift closed',
-      '${counted(result.integer('bills'), 'bill')} · ${inr(result.money('sales'))}\n'
-      'Expected cash ${inr(result.money('expectedCash'))} · counted ${inr(result.obj('shift').money('closingCash'))}\n\n$verdict');
+  final diff = result.money('difference');
+  final verdict = diff == 0
+      ? context.l.cashMatches
+      : diff > 0 ? context.l.cashIsOverBy(inr(diff.abs())) : context.l.cashIsShortBy(inr(diff.abs()));
+  await showMessage(context, context.l.shiftClosed,
+      context.l.expectedCashCounted(counted(result.integer('bills'), 'bill'), inr(result.money('sales')),
+          inr(result.money('expectedCash')), inr(result.obj('shift').money('closingCash')), verdict));
 }

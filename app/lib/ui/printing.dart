@@ -13,6 +13,7 @@ import 'package:phoebix_core/json.dart';
 import '../print/documents.dart';
 import 'state.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 PrintFonts? _fonts;
 
@@ -27,7 +28,7 @@ Future<void> printPdf(BuildContext context, String name, Uint8List bytes, {PdfPa
   try {
     await Printing.layoutPdf(name: name, format: format ?? PdfPageFormat.a4, onLayout: (_) async => bytes);
   } on Exception catch (error) {
-    if (context.mounted) await showMessage(context, 'Could not print', '$error');
+    if (context.mounted) await showMessage(context, context.l.couldNotPrint, '$error');
   }
 }
 
@@ -37,7 +38,7 @@ Future<void> shareOrSavePdf(BuildContext context, String fileName, Uint8List byt
     try {
       await Printing.sharePdf(bytes: bytes, filename: fileName);
     } on Exception catch (error) {
-      if (context.mounted) await showMessage(context, 'Could not share', '$error');
+      if (context.mounted) await showMessage(context, context.l.couldNotShare, '$error');
     }
     return;
   }
@@ -63,11 +64,11 @@ Future<void> shareInvoice(BuildContext context, Json invoice) async {
 /// Prints a sheet of barcode labels (purchases.labelsForPurchase / labelsForProducts).
 Future<void> printLabels(BuildContext context, List<Json> labels) async {
   if (labels.isEmpty) {
-    await showMessage(context, 'Barcode labels', 'There is nothing to print a label for.');
+    await showMessage(context, context.l.barcodeLabels, context.l.thereIsNothingToPrintA);
     return;
   }
   final store = AppScope.of(context, listen: false).store.str('name');
   final bytes = await labelsPdf(store, labels, await printFonts());
   if (!context.mounted) return;
-  await printPdf(context, 'Barcode labels', bytes);
+  await printPdf(context, context.l.barcodeLabels, bytes);
 }
