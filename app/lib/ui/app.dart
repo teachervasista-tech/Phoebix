@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:phoebix_ui_kit/words.dart';
 
 import '../api/api.dart';
 import '../l10n/app_localizations.dart';
@@ -86,7 +87,7 @@ class _PhoebixAppState extends State<PhoebixApp> {
             theme: phoebixTheme(compact: widget.compact),
             locale: Locale(_state.language),
             supportedLocales: L.supportedLocales,
-            localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],
+            localizationsDelegates: const [L.delegate, KitL.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const _Gate(),
           ),
         ),

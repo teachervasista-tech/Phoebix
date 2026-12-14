@@ -6,6 +6,7 @@ import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/text.dart';
 
 import 'theme.dart';
+import 'words.dart';
 import 'widgets.dart';
 
 class WeekChart extends StatelessWidget {
@@ -14,11 +15,10 @@ class WeekChart extends StatelessWidget {
   /// (YYYY-MM-DD, paise), oldest first.
   final List<(String, int)> week;
 
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   @override
   Widget build(BuildContext context) {
-    if (week.isEmpty) return const EmptyNote('No sales yet.');
+    if (week.isEmpty) return EmptyNote(context.kit.noSalesYet);
+    final days = context.kit.weekdays.split(',');
     final top = week.map((d) => d.$2).fold(1, (a, b) => a > b ? a : b);
     return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
       for (final (day, value) in week)
@@ -33,7 +33,7 @@ class WeekChart extends StatelessWidget {
                 decoration: const BoxDecoration(color: Palette.green, borderRadius: BorderRadius.vertical(top: Radius.circular(4))),
               )),
               const SizedBox(height: 6),
-              Text(_days[(parseIsoDate(day)?.weekday ?? 1) - 1], style: TextStyles.small),
+              Text(days[(parseIsoDate(day)?.weekday ?? 1) - 1], style: TextStyles.small),
             ]),
           ),
         ),

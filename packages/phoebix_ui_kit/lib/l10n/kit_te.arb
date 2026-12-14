@@ -1,0 +1,20 @@
+{
+  "@@locale": "te",
+  "weekdays": "సోమ,మంగళ,బుధ,గురు,శుక్ర,శని,ఆది",
+  "noSalesYet": "ఇంకా అమ్మకాలు లేవు.",
+  "nothingToShow": "చూపించడానికి ఏమీ లేదు.",
+  "from": "నుండి",
+  "to": "వరకు",
+  "today": "ఈరోజు",
+  "sevenDays": "7 రోజులు",
+  "thirtyDays": "30 రోజులు",
+  "thisYear": "ఈ సంవత్సరం",
+  "all": "అన్నీ",
+  "yes": "అవును",
+  "saveFile": "{fileName} సేవ్ చేయండి",
+  "couldNotSaveTheFile": "ఫైల్ సేవ్ చేయలేకపోయాం: {error}",
+  "savedFile": "{file} సేవ్ అయింది",
+  "pickADate": "తేదీ ఎంచుకోండి",
+  "showList": "{name} జాబితా చూపించండి",
+  "hideList": "జాబితా దాచండి"
+}

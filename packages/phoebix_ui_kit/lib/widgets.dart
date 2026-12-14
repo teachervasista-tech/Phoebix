@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:phoebix_core/text.dart';
 
 import 'theme.dart';
+import 'words.dart';
 
 /// A short message at the bottom of the window. On wide screens it sits at the bottom left, like the desktop
 /// app's status bar, so it never covers the bill's checkout buttons on the right.
@@ -33,11 +34,12 @@ Future<void> showMessage(BuildContext context, String title, String message) => 
         scrollable: true,
         content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Text(message)),
         // Focused, so Enter or Space closes it straight away.
-        actions: [FilledButton(autofocus: true, onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+        actions: [FilledButton(autofocus: true, onPressed: () => Navigator.pop(context),
+            child: Text(MaterialLocalizations.of(context).okButtonLabel))],
       ),
     );
 
-Future<bool> confirm(BuildContext context, String title, String message, {String action = 'Yes'}) async =>
+Future<bool> confirm(BuildContext context, String title, String message, {String? action}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -46,8 +48,9 @@ Future<bool> confirm(BuildContext context, String title, String message, {String
         content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Text(message)),
         actions: [
           // The safe choice has the focus: Enter alone never confirms by accident.
-          TextButton(autofocus: true, onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+          TextButton(autofocus: true, onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action ?? context.kit.yes)),
         ],
       ),
     ) ??
@@ -64,13 +67,13 @@ Future<void> saveBytes(BuildContext context, String fileName, List<int> bytes,
   final Uri? saved;
   try {
     saved = await FilePicker.saveFile(fileName: fileName, bytes: Uint8List.fromList(bytes), mimeType: mimeType,
-        dialogTitle: 'Save $fileName');
+        dialogTitle: context.kit.saveFile(fileName));
   } on Exception catch (error) {
-    if (context.mounted) await showMessage(context, 'Phoebix', 'Could not save the file: $error');
+    if (context.mounted) await showMessage(context, 'Phoebix', context.kit.couldNotSaveTheFile(error));
     return;
   }
   if (saved != null && context.mounted) {
-    toast(context, 'Saved ${saved.scheme == 'file' ? saved.toFilePath() : fileName}');
+    toast(context, context.kit.savedFile(saved.scheme == 'file' ? saved.toFilePath() : fileName));
   }
 }
 
@@ -110,7 +113,7 @@ class DateField extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         decoration: InputDecoration(labelText: label, hintText: 'YYYY-MM-DD', errorText: errorText, errorMaxLines: 3,
-            suffixIcon: IconButton(icon: const Icon(Icons.calendar_today_outlined, size: 18), tooltip: 'Pick a date',
+            suffixIcon: IconButton(icon: const Icon(Icons.calendar_today_outlined, size: 18), tooltip: context.kit.pickADate,
                 onPressed: () => _pick(context))),
         onChanged: (_) => onChanged?.call(),
         onSubmitted: (_) => onSubmitted?.call(),
@@ -284,8 +287,8 @@ class _PickerFieldState<T> extends State<PickerField<T>> {
           // 'next', not the default 'done': choosing with Enter would otherwise leave nothing focused.
           textInputAction: TextInputAction.next,
           trailingIconFocusNode: _arrow,
-          trailingIcon: Icon(Icons.arrow_drop_down, semanticLabel: 'Show ${widget.label.replaceAll(' *', '')} list'),
-          selectedTrailingIcon: const Icon(Icons.arrow_drop_up, semanticLabel: 'Hide list'),
+          trailingIcon: Icon(Icons.arrow_drop_down, semanticLabel: context.kit.showList(widget.label.replaceAll(' *', ''))),
+          selectedTrailingIcon: Icon(Icons.arrow_drop_up, semanticLabel: context.kit.hideList),
           dropdownMenuEntries: widget.entries,
           onSelected: widget.onSelected,
         ),

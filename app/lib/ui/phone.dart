@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:phoebix_ui_kit/words.dart';
 
 import '../api/api.dart';
 import '../api/protocol.dart';
@@ -99,7 +100,7 @@ class _PhoneRootState extends State<PhoneRoot> {
         theme: phoebixTheme(compact: true),
         locale: Locale(_language),
         supportedLocales: L.supportedLocales,
-        localizationsDelegates: const [L.delegate, ...GlobalMaterialLocalizations.delegates],
+        localizationsDelegates: const [L.delegate, KitL.delegate, ...GlobalMaterialLocalizations.delegates],
         home: PairPage(onPaired: _paired, reason: _reason),
       );
     }

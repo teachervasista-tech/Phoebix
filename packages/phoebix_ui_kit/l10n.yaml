@@ -1,0 +1,5 @@
+# The kit's own words (charts, tables, dialogs): English and Telugu. Each app adds KitL.delegate.
+arb-dir: lib/l10n
+template-arb-file: kit_en.arb
+output-localization-file: kit_localizations.dart
+output-class: KitL

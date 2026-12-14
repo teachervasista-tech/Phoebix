@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:phoebix_core/text.dart';
 
 import 'theme.dart';
+import 'words.dart';
 import 'widgets.dart';
 
 /// A column: heading, fixed width (0 takes the remaining room), and alignment.
@@ -32,14 +33,15 @@ class Cells {
 /// Rows built only as they scroll into view. On a phone (or when [compact] builds a tile) each row is a tile.
 class SimpleTable extends StatelessWidget {
   const SimpleTable({required this.columns, required this.rows, this.selected, this.onSelect, this.onOpen,
-      this.empty = 'Nothing to show.', this.compact, this.shrinkWrap = false, super.key});
+      this.empty, this.compact, this.shrinkWrap = false, super.key});
 
   final List<Col> columns;
   final List<Cells> rows;
   final String? selected;
   final ValueChanged<String>? onSelect;
   final ValueChanged<String>? onOpen;
-  final String empty;
+  /// Null: "Nothing to show."
+  final String? empty;
 
   /// How a row looks on a phone; without it phones get the table too (scrolling sideways).
   final Widget Function(Cells row)? compact;
@@ -66,7 +68,7 @@ class SimpleTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) return EmptyNote(empty);
+    if (rows.isEmpty) return EmptyNote(empty ?? context.kit.nothingToShow);
     if (!isWide(context) && compact != null) {
       return ListView.separated(
         shrinkWrap: shrinkWrap,
@@ -175,12 +177,13 @@ class _DateRangeBarState extends State<DateRangeBar> {
 
   @override
   Widget build(BuildContext context) {
-    final from = DateField(controller: _start, label: 'From', onSubmitted: _apply, onPicked: _apply);
-    final to = DateField(controller: _end, label: 'To', onSubmitted: _apply, onPicked: _apply);
+    final from = DateField(controller: _start, label: context.kit.from, onSubmitted: _apply, onPicked: _apply);
+    final to = DateField(controller: _end, label: context.kit.to, onSubmitted: _apply, onPicked: _apply);
     final choices = [
       for (final (text, range) in [
-        ('Today', DateRange.lastDays(0)), ('7 days', DateRange.lastDays(7)), ('30 days', DateRange.lastDays(30)),
-        ('This year', DateRange.lastDays(365)), ('All', const DateRange.all()),
+        (context.kit.today, DateRange.lastDays(0)), (context.kit.sevenDays, DateRange.lastDays(7)),
+        (context.kit.thirtyDays, DateRange.lastDays(30)), (context.kit.thisYear, DateRange.lastDays(365)),
+        (context.kit.all, const DateRange.all()),
       ])
         ActionChip(label: Text(text), onPressed: () => _quick(range)),
       ?widget.trailing,
