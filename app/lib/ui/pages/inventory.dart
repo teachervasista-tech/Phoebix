@@ -459,7 +459,7 @@ class _InventoryPageState extends State<InventoryPage> {
 
   List<(String, int, TextAlign)> get _columns => [
     (context.l.product, 0, TextAlign.left), (context.l.category, 110, TextAlign.left), (context.l.hsn, 80, TextAlign.left),
-    (context.l.gst2, 50, TextAlign.right), (context.l.batch, 100, TextAlign.left), (context.l.expiry, 96, TextAlign.left),
+    (context.l.gst, 50, TextAlign.right), (context.l.batch, 100, TextAlign.left), (context.l.expiry, 96, TextAlign.left),
     (context.l.perStrip2, 80, TextAlign.right), (context.l.stock, 130, TextAlign.right), (context.l.reorder, 70,
         TextAlign.right),
     (context.l.price, 86, TextAlign.right), (context.l.mrp, 86, TextAlign.right),

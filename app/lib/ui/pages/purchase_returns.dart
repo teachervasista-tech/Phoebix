@@ -13,6 +13,7 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 import 'purchase_entry.dart' show productLabel;
 
 class _Item {
@@ -91,19 +92,19 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
     final p = _product;
     final b = p?.objects('batches').where((b) => b.str('id') == _batchId).firstOrNull;
     if (p == null || b == null) {
-      setState(() => _error = 'Choose a product and batch.');
+      setState(() => _error = context.l.chooseAProductAndBatch);
       return;
     }
     final packs = int.tryParse(_packs.text.trim().isEmpty ? '0' : _packs.text.trim());
     final loose = int.tryParse(_loose.text.trim().isEmpty ? '0' : _loose.text.trim());
     if (packs == null || loose == null) {
-      setState(() => _error = 'Quantities must be whole numbers.');
+      setState(() => _error = context.l.quantitiesMustBeWholeNumbers);
       return;
     }
     final perPack = p.integer('unitsPerPack', 1);
     final units = packs * perPack + loose;
     if (units < 1) {
-      setState(() => _error = 'Enter how many to return.');
+      setState(() => _error = context.l.enterHowManyToReturn);
       return;
     }
     _add(b.str('id'), p.str('name'), b.str('batch'), units, perPack, _rate.text.trim());
@@ -114,7 +115,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
   Future<void> _save(VoidCallback reload) async {
     final id = _distributorId;
     if (id == null) {
-      setState(() => _error = 'Choose the distributor the goods go back to.');
+      setState(() => _error = context.l.chooseTheDistributorTheGoodsGo);
       return;
     }
     try {
@@ -126,8 +127,8 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
       if (!mounted) return;
       setState(_items.clear);
       _app.dataChanged();
-      toast(context, '${record.str('id')} saved · credit note ${inr(record.money('total'))} from '
-          '${record.str('distributorName')} — use it on their next bill.');
+      toast(context, context.l.savedCreditNoteFromUseIt(record.str('id'), inr(record.money('total')),
+          record.str('distributorName')));
     } on ApiError catch (error) {
       setState(() => _error = error.message);
     }
@@ -146,12 +147,12 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
     final perPack = product?.integer('unitsPerPack', 1) ?? 1;
 
     final left = Panel(
-      title: 'Expired and expiring within 90 days',
+      title: context.l.expiredAndExpiringWithin90Days,
       // Shorter on a phone, so the return form below is in reach; no fixed height when there is nothing to list.
       child: SizedBox(
         height: candidates.isEmpty ? null : (wide ? 320 : 200),
         child: candidates.isEmpty
-            ? const EmptyNote('Nothing is expired or close to expiry.')
+            ? EmptyNote(context.l.nothingIsExpiredOrCloseTo)
             : ListView.separated(
                 itemCount: candidates.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
@@ -160,11 +161,11 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
                   return ListTile(
                     dense: true,
                     title: Text(r.str('name'), style: TextStyle(color: r.flag('expired') ? Palette.coral : Palette.ink)),
-                    subtitle: Text('${r.flag('expired') ? 'Expired · ' : ''}'
-                        'Batch ${r.str('batch')} · exp ${r.str('expiry')} · ${r.str('stockText')}'
+                    subtitle: Text('${r.flag('expired') ? '${shown(context, 'Expired')} · ' : ''}'
+                        '${context.l.batchExp(r.str('batch'), r.str('expiry'))} · ${r.str('stockText')}'
                         '${r.str('distributor').isEmpty ? '' : ' · ${r.str('distributor')}'}'),
                     trailing: IconButton(icon: const Icon(Icons.add_circle_outline, color: Palette.green),
-                        tooltip: 'Add ${r.str('name')} to the return', onPressed: () => _addCandidate(r)),
+                        tooltip: context.l.addToTheReturn(r.str('name')), onPressed: () => _addCandidate(r)),
                     onTap: () => _addCandidate(r),
                   );
                 },
@@ -173,7 +174,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
     );
 
     final right = Panel(
-      title: 'Return to distributor',
+      title: context.l.returnToDistributor,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 10, runSpacing: 10, children: [
           SizedBox(
@@ -183,7 +184,7 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
               focusNode: _distributorFocus,
               initialValue: _distributorId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Distributor *'),
+              decoration: InputDecoration(labelText: context.l.distributorRequired),
               items: [for (final d in widget.distributors) DropdownMenuItem(value: d.str('id'), child: Text(d.str('name')))],
               onChanged: (id) => setState(() => _distributorId = id),
             ),
@@ -195,20 +196,20 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
               focusNode: _reasonFocus,
               initialValue: _reason,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Reason'),
-              items: [for (final r in trade.returnReasons) DropdownMenuItem(value: r, child: Text(r))],
+              decoration: InputDecoration(labelText: context.l.reason),
+              items: [for (final r in trade.returnReasons) DropdownMenuItem(value: r, child: Text(shown(context, r)))],
               onChanged: (r) => setState(() => _reason = r ?? 'Expiry'),
             ),
           ),
         ]),
         gap(context, 12),
-        const Text('Any batch:', style: TextStyles.muted),
+        Text(context.l.anyBatch, style: TextStyles.muted),
         gap(context, 6),
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: 260,
             child: PickerField<String>(
-              label: 'Product',
+              label: context.l.product,
               entries: [
                 for (final p in widget.products) DropdownMenuEntry(value: p.str('id'), label: productLabel(p)),
               ],
@@ -226,32 +227,32 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
               key: ValueKey('ret-batch-$_productId'),
               initialValue: _batchId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Batch'),
+              decoration: InputDecoration(labelText: context.l.batch),
               items: [
                 for (final b in batches)
-                  DropdownMenuItem(value: b.str('id'), child: Text('${b.str('batch')} · exp ${b.str('expiry')} · '
-                      '${rules.formatStock(b.integer('stock'), perPack)}')),
+                  DropdownMenuItem(value: b.str('id'), child: Text(context.l.exp(b.str('batch'), b.str('expiry'),
+                      rules.formatStock(b.integer('stock'), perPack)))),
               ],
               onChanged: (id) => setState(() => _batchId = id),
             ),
           ),
           SizedBox(width: 90, child: TextField(controller: _packs, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Packs'))),
+              decoration: InputDecoration(labelText: context.l.packs))),
           SizedBox(width: 110, child: TextField(controller: _loose, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: '+ loose units'))),
+              decoration: InputDecoration(labelText: context.l.looseUnits))),
           SizedBox(width: 170, child: TextField(controller: _rate, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Rate/pack ₹', helperText: 'Blank: the cost'))),
-          OutlinedButton(onPressed: _addManual, child: const Text('Add')),
+              decoration: InputDecoration(labelText: context.l.ratePack, helperText: context.l.blankTheCost))),
+          OutlinedButton(onPressed: _addManual, child: Text(context.l.add)),
         ]),
         const Divider(height: 24),
-        if (_items.isEmpty) const EmptyNote('Nothing in this return yet.'),
+        if (_items.isEmpty) EmptyNote(context.l.nothingInThisReturnYet),
         for (final i in _items)
           ListTile(
             dense: true,
             title: Text(i.name),
-            subtitle: Text('Batch ${i.batch} · ${rules.formatStock(i.units, i.perPack)} · '
-                '${i.rate.isEmpty ? 'at cost' : '₹${i.rate} per pack'}'),
-            trailing: IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove',
+            subtitle: Text('${context.l.batch} ${i.batch} · ${rules.formatStock(i.units, i.perPack)} · '
+                '${i.rate.isEmpty ? context.l.atCost : context.l.ratePerPack(i.rate)}'),
+            trailing: IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: context.l.remove,
                 onPressed: () => setState(() => _items.remove(i))),
           ),
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 6), child: ErrorNote(_error!)),
@@ -259,19 +260,20 @@ class _PurchaseReturnsState extends State<PurchaseReturns> {
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton(onPressed: _items.isEmpty ? null : () => _save(reload),
-              child: const Text('Save return / credit note')),
+              child: Text(context.l.saveReturnCreditNote)),
         ),
       ]),
     );
 
-    const columns = [Col('Date', 100), Col('Return', 80), Col('Distributor'), Col('Reason', 110), Col.right('Items', 60),
-      Col.right('Credit note', 110), Col('By', 90)];
+    final columns = [Col(context.l.date, 100), Col(context.l.returnWord, 80), Col(context.l.distributor),
+        Col(context.l.reason, 110), Col.right(context.l.items, 60),
+      Col.right(context.l.creditNote2, 110), Col(context.l.by, 90)];
     final past = Panel(
-      title: 'Past returns',
+      title: context.l.pastReturns,
       child: SimpleTable(
         shrinkWrap: true,
         columns: columns,
-        empty: 'No returns yet.',
+        empty: context.l.noReturnsYet,
         rows: [
           for (final r in history)
             Cells(r.str('id'), [r.str('date'), r.str('id'), r.str('distributorName'), r.str('reason'),

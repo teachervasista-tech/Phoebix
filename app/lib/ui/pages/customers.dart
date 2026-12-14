@@ -219,7 +219,7 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
               title: Text('${s.str('id')} · ${s.str('date')}'),
               // Items are the bill's lines: 2 strips and 3 tablets of one medicine are 2 items, not 5.
               subtitle: Text('${s.str('payment')}${s.str('status') == s.str('payment') ? '' : ' · ${s.str('status')}'} · '
-                  '${counted(s.objects('lines').isEmpty ? s.integer('items') : s.objects('lines').length, 'item')}'),
+                  '${context.count(s.objects('lines').isEmpty ? s.integer('items') : s.objects('lines').length, 'item')}'),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text(inr(s.money('total'))),
                 IconButton(icon: const Icon(Icons.replay, size: 18), tooltip: context.l.billTheseItemsAgain,
@@ -517,7 +517,7 @@ class _DoctorsState extends State<_Doctors> {
                       inr0(d.money('value'))]),
                 ],
                 compact: (row) => ListTile(title: Text(context.l.dr2(row.cells[0])),
-                    subtitle: Text('${row.cells[1]} · ${counted(int.tryParse(row.cells[4]) ?? 0, 'bill')}'), trailing: Text(row.cells[5])),
+                    subtitle: Text('${row.cells[1]} · ${context.count(int.tryParse(row.cells[4]) ?? 0, 'bill')}'), trailing: Text(row.cells[5])),
               ),
             ),
           ),

@@ -11,6 +11,17 @@ export '../l10n/app_localizations.dart' show L;
 
 extension Words on BuildContext {
   L get l => L.of(this);
+
+  /// '3 bills' in the chosen language, for the nouns the screens count.
+  String count(int n, String noun) => switch (noun) {
+        'bill' => l.countBills(n),
+        'item' => l.countItems(n),
+        'line' => l.countLines(n),
+        'distributor' => l.countDistributors(n),
+        'earlier bill' => l.countEarlierBills(n),
+        'row' => l.countRows(n),
+        _ => throw ArgumentError.value(noun, 'noun', 'no words for counting it'),
+      };
 }
 
 /// A stored value (a category, a stock filter, a status, Yes/No) in the chosen language. The value itself stays
@@ -36,6 +47,12 @@ String shown(BuildContext context, String value) {
     'Off' => l.off,
     'Active' => l.active,
     'Disabled' => l.disabled,
+    'Expiry' => l.expiry,
+    'Damaged' => l.damaged,
+    'Wrong item' => l.wrongItem,
+    'Other' => l.other,
+    'Low' => l.low,
+    'Out of stock' => l.outOfStock,
     _ => value,
   };
 }

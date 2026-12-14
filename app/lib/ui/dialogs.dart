@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import '../api/api.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
-import 'package:phoebix_core/text.dart';
 import 'invoice.dart';
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
@@ -217,7 +216,7 @@ Future<void> endShift(BuildContext context) async {
   Json? closed;
   await showForm(context,
       title: context.l.endShift,
-      note: context.l.openingCashCashRefundsDuesCollected(counted(figures.integer('bills'), 'bill'), modes,
+      note: context.l.openingCashCashRefundsDuesCollected(context.count(figures.integer('bills'), 'bill'), modes,
           inr(figures.obj('shift').money('openingCash')), inr(figures.money('cashRefunds')), inr(figures.money('collected')),
           inr(figures.money('paidOut')), inr(figures.money('expectedCash'))),
       fields: [FieldSpec('amount', context.l.cashCountedInDrawer), FieldSpec('note', context.l.note)],
@@ -232,6 +231,6 @@ Future<void> endShift(BuildContext context) async {
       ? context.l.cashMatches
       : diff > 0 ? context.l.cashIsOverBy(inr(diff.abs())) : context.l.cashIsShortBy(inr(diff.abs()));
   await showMessage(context, context.l.shiftClosed,
-      context.l.expectedCashCounted(counted(result.integer('bills'), 'bill'), inr(result.money('sales')),
+      context.l.expectedCashCounted(context.count(result.integer('bills'), 'bill'), inr(result.money('sales')),
           inr(result.money('expectedCash')), inr(result.obj('shift').money('closingCash')), verdict));
 }

@@ -7,18 +7,34 @@ import 'package:flutter/material.dart';
 import '../../api/api.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
-import 'package:phoebix_core/text.dart';
 import '../invoice.dart';
 import '../sale_return.dart';
 import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
+/// The tabs: key and English title (_reportTitle gives the title on screen).
 const reportTabs = [
   ('overview', 'Overview'), ('sales', 'Sales bills'), ('returns', 'Returns'), ('stock', 'Stock'), ('gst', 'GST'),
   ('payments', 'Payments & dues'), ('shifts', 'Shifts'), ('registers', 'H1 / X registers'),
 ];
+
+String _reportTitle(BuildContext context, String key) {
+  final l = context.l;
+  return switch (key) {
+    'overview' => l.overview,
+    'sales' => l.salesBills,
+    'returns' => l.returns,
+    'stock' => l.stock,
+    'gst' => l.gst,
+    'payments' => l.paymentsDues,
+    'shifts' => l.shifts,
+    'registers' => l.h1XRegisters,
+    _ => key,
+  };
+}
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -57,12 +73,12 @@ class _ReportsPageState extends State<ReportsPage> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) => PageFrame(
-        title: 'Reports',
-        subtitle: isWide(context) ? 'Sales, returns, stock, GST, payments and shifts · Ctrl+F1 sales report' : null,
-        actions: [PageAction('Export sales CSV', _exportSales, icon: Icons.download_outlined)],
+        title: context.l.reports,
+        subtitle: isWide(context) ? context.l.salesReturnsStockGstPaymentsAnd : null,
+        actions: [PageAction(context.l.exportSalesCsv, _exportSales, icon: Icons.download_outlined)],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TabBar(controller: _tabs, isScrollable: true, tabAlignment: TabAlignment.start,
-              tabs: [for (final (_, label) in reportTabs) Tab(text: label)]),
+              tabs: [for (final (key, _) in reportTabs) Tab(text: _reportTitle(context, key))]),
           Expanded(
             child: TabBarView(controller: _tabs, children: const [
               _Overview(), _Sales(), _Returns(), _Stock(), _Gst(), _Payments(), _Shifts(), _Registers(),
@@ -81,7 +97,7 @@ Widget _tab(List<Widget> children) => Builder(
 Widget _exportButton(BuildContext context, String fileName, List<Col> columns, List<Cells> rows) => Align(
       alignment: Alignment.centerRight,
       child: OutlinedButton.icon(onPressed: () => exportRows(context, fileName, columns, rows),
-          icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
+          icon: const Icon(Icons.download_outlined, size: 18), label: Text(context.l.exportCsv)),
     );
 
 Widget _card(Widget table) => Card(clipBehavior: Clip.antiAlias, child: table);
@@ -103,24 +119,26 @@ class _Overview extends StatelessWidget {
         final total = mix.values.fold(0, (sum, v) => sum + (v as int? ?? 0));
         final categories = r.obj('byCategory').entries.toList()..sort((a, b) => a.key.compareTo(b.key));
         final wide = isWide(context);
-        final mixPanel = Panel(title: 'Payment mix', child: SimpleTable(shrinkWrap: true,
-            columns: const [Col('Method'), Col.right('Amount', 120), Col.right('Share', 80)],
+        final mixPanel = Panel(title: context.l.paymentMix, child: SimpleTable(shrinkWrap: true,
+            columns: [Col(context.l.method), Col.right(context.l.amount, 120), Col.right(context.l.share, 80)],
             rows: [
               for (final e in mix.entries)
                 Cells(e.key, [e.key, inr(e.value! as int), '${total == 0 ? 0 : (100 * (e.value! as int) / total).round()}%']),
             ]));
-        final categoryPanel = Panel(title: 'Inventory value by category', child: SimpleTable(shrinkWrap: true,
-            columns: const [Col('Category'), Col.right('Value', 120)],
-            empty: 'No stock yet.',
+        final categoryPanel = Panel(title: context.l.inventoryValueByCategory, child: SimpleTable(shrinkWrap: true,
+            columns: [Col(context.l.category), Col.right(context.l.value, 120)],
+            empty: context.l.noStockYet,
             rows: [for (final e in categories) Cells(e.key, [e.key, inr0(e.value! as int)])]));
         return _tab([
           StatTiles([
-            ('Net sales (after returns)', inr0(r.money('revenue'))), ('Invoices', '${r.integer('invoices')}'),
-            ('Average basket', inr0(r.money('average'))), ('Inventory value (sale price)', inr0(r.money('inventoryValue'))),
+            (context.l.netSalesAfterReturns, inr0(r.money('revenue'))), (context.l.invoices, '${r.integer('invoices')}'),
+            (context.l.averageBasket, inr0(r.money('average'))), (context.l.inventoryValueSalePrice,
+                inr0(r.money('inventoryValue'))),
           ]),
           StatTiles([
-            ('Gross profit (known cost)', inr0(profit.money('profit'))), ('Margin', '${profit['margin']}%'),
-            ('Customers owe you', inr0(dues.money('receivable'))), ('You owe distributors', inr0(dues.money('payable'))),
+            (context.l.grossProfitKnownCost, inr0(profit.money('profit'))), (context.l.margin, '${profit['margin']}%'),
+            (context.l.customersOweYou, inr0(dues.money('receivable'))), (context.l.youOweDistributors,
+                inr0(dues.money('payable'))),
           ]),
           if (wide)
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -130,8 +148,8 @@ class _Overview extends StatelessWidget {
             ])
           else ...[mixPanel, categoryPanel],
           if (profit.money('unknownCostSales') > 0)
-            Text('Profit counts only items whose batch has a purchase rate (entered through Purchases); '
-                '${inr0(profit.money('unknownCostSales'))} of sales had no known cost.', style: TextStyles.small),
+            Text(context.l.profitCountsOnlyItemsWhoseBatch(inr0(profit.money('unknownCostSales'))),
+                style: TextStyles.small),
         ]);
       },
     );
@@ -151,16 +169,18 @@ class _SalesState extends State<_Sales> {
   var _range = DateRange.lastDays(30);
   String? _selected;
 
-  static const columns = [
-    Col('Invoice', 90), Col('Date', 100), Col('Customer'), Col('Doctor', 130), Col.right('Items', 60), Col('Pay', 70),
-    Col('Status', 90), Col.right('Total', 100), Col.right('Returned', 90), Col('Rx', 36), Col('Sold by', 90),
+  static List<Col> columns(BuildContext context) => [
+    Col(context.l.invoice, 90), Col(context.l.date, 100), Col(context.l.customer), Col(context.l.doctor, 130),
+        Col.right(context.l.items, 60), Col(context.l.pay2, 70),
+    Col(context.l.status, 90), Col.right(context.l.total, 100), Col.right(context.l.returned, 90), Col('Rx', 36),
+        Col(context.l.soldBy, 90),
   ];
 
   Future<void> _act(String action) async {
     final id = _selected;
     final app = AppScope.of(context, listen: false);
     if (id == null) {
-      toast(context, 'Select a bill first.');
+      toast(context, context.l.selectABillFirst);
       return;
     }
     switch (action) {
@@ -176,7 +196,7 @@ class _SalesState extends State<_Sales> {
         if (sale == null || !mounted) return;
         final attachments = sale.objects('attachments');
         if (attachments.isEmpty) {
-          toast(context, 'No prescription was attached to this bill.');
+          toast(context, context.l.noPrescriptionWasAttachedToThis);
           return;
         }
         for (final a in attachments) {
@@ -184,8 +204,8 @@ class _SalesState extends State<_Sales> {
           await savePrescription(context, a.integer('id'));
         }
       case 'cancel':
-        if (!await confirm(context, 'Cancel bill',
-            'Cancel $id? The stock goes back to inventory and the customer\'s points are reversed.', action: 'Cancel bill')) {
+        if (!await confirm(context, context.l.cancelBill,
+            context.l.cancelTheStockGoesBackTo(id), action: context.l.cancelBill)) {
           return;
         }
         if (!mounted) return;
@@ -193,9 +213,9 @@ class _SalesState extends State<_Sales> {
         if (result == null || !mounted) return;
         app.dataChanged();
         if (result.str('note').isNotEmpty) {
-          await showMessage(context, 'Phoebix', '$id cancelled.\n\n${result.str('note')}');
+          await showMessage(context, 'Phoebix', context.l.cancelled3(id, result.str('note')));
         } else {
-          toast(context, '$id cancelled.');
+          toast(context, context.l.cancelled2(id));
         }
     }
   }
@@ -223,15 +243,16 @@ class _SalesState extends State<_Sales> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
             gap(context, 8),
-            Text('${counted(data.integer('count'), 'bill')} · ${inr(data.money('total'))} · returned ${inr(data.money('returned'))}',
+            Text(context.l.returned2(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
+                inr(data.money('returned'))),
                 style: TextStyles.muted),
             gap(context, 8),
             Expanded(
               child: _card(SimpleTable(
-                columns: columns,
+                columns: columns(context),
                 rows: rows,
                 selected: _selected,
-                empty: 'No bills in this period.',
+                empty: context.l.noBillsInThisPeriod,
                 onSelect: (id) => setState(() => _selected = id),
                 onOpen: (id) {
                   setState(() => _selected = id);
@@ -252,11 +273,12 @@ class _SalesState extends State<_Sales> {
             if (isWide(context)) ...[
               gap(context, 8),
               Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                for (final (action, label) in [('open', 'Open'), ('return', 'Return items'), ('repeat', 'Repeat bill'),
-                  ('rx', 'Prescription'), if (app.isAdmin) ('cancel', 'Cancel bill')])
+                for (final (action, label) in [('open', context.l.open), ('return', context.l.returnItems), ('repeat',
+                    context.l.repeatBill),
+                  ('rx', context.l.prescription), if (app.isAdmin) ('cancel', context.l.cancelBill)])
                   OutlinedButton(onPressed: selected ? () => _act(action) : null, child: Text(label)),
-                const Text('To edit a bill: cancel it, then Repeat bill and change it.', style: TextStyles.small),
-                _exportButton(context, 'phoebix-sales-report.csv', columns, rows),
+                Text(context.l.toEditABillCancelIt, style: TextStyles.small),
+                _exportButton(context, 'phoebix-sales-report.csv', columns(context), rows),
               ]),
             ],
           ]),
@@ -275,9 +297,9 @@ class _SalesState extends State<_Sales> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(title: Text(id, style: TextStyles.h2)),
           for (final (action, label, icon) in [
-            ('open', 'Open invoice', Icons.receipt_long_outlined), ('return', 'Return items', Icons.undo),
-            ('repeat', 'Repeat bill', Icons.replay), ('rx', 'Save prescription', Icons.attach_file),
-            if (admin) ('cancel', 'Cancel bill', Icons.cancel_outlined),
+            ('open', context.l.openInvoice, Icons.receipt_long_outlined), ('return', context.l.returnItems, Icons.undo),
+            ('repeat', context.l.repeatBill, Icons.replay), ('rx', context.l.savePrescription, Icons.attach_file),
+            if (admin) ('cancel', context.l.cancelBill, Icons.cancel_outlined),
           ])
             ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, action)),
         ]),
@@ -299,8 +321,9 @@ class _Returns extends StatefulWidget {
 class _ReturnsState extends State<_Returns> {
   var _range = DateRange.lastDays(30);
 
-  static const columns = [Col('Date', 100), Col('Type', 160), Col('No.', 80), Col('Customer / distributor'),
-    Col('Bill', 90), Col('Refund / reason', 130), Col.right('Value', 100), Col('By', 90)];
+  static List<Col> columns(BuildContext context) => [Col(context.l.date, 100), Col(context.l.typeWord, 160),
+      Col(context.l.no2, 80), Col(context.l.customerDistributor),
+    Col(context.l.bill3, 90), Col(context.l.refundReason, 130), Col.right(context.l.value, 100), Col(context.l.by, 90)];
 
   @override
   Widget build(BuildContext context) {
@@ -316,12 +339,12 @@ class _ReturnsState extends State<_Returns> {
         ];
         return _tab([
           DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
-          Text('From customers ${inr(data.money('toCustomers'))} · to distributors ${inr(data.money('toDistributors'))}',
+          Text(context.l.fromCustomersToDistributors(inr(data.money('toCustomers')), inr(data.money('toDistributors'))),
               style: TextStyles.muted),
-          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows, empty: 'No returns in this period.',
+          _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows, empty: context.l.noReturnsInThisPeriod,
               compact: (row) => ListTile(title: Text('${row.cells[2]} · ${row.cells[3]}'),
                   subtitle: Text('${row.cells[0]} · ${row.cells[1]} · ${row.cells[5]}'), trailing: Text(row.cells[6])))),
-          _exportButton(context, 'phoebix-returns.csv', columns, rows),
+          _exportButton(context, 'phoebix-returns.csv', columns(context), rows),
         ]);
       },
     );
@@ -333,8 +356,10 @@ class _ReturnsState extends State<_Returns> {
 class _Stock extends StatelessWidget {
   const _Stock();
 
-  static const columns = [Col('Product'), Col('Manufacturer', 140), Col('Category', 110), Col.right('Stock', 130),
-    Col.right('Value at cost', 120), Col.right('At price', 110), Col.right('At MRP', 110), Col('Status', 100)];
+  static List<Col> columns(BuildContext context) => [Col(context.l.product), Col(context.l.manufacturer, 140),
+      Col(context.l.category, 110), Col.right(context.l.stock, 130),
+    Col.right(context.l.valueAtCost, 120), Col.right(context.l.atPrice, 110), Col.right(context.l.atMrp, 110),
+        Col(context.l.status, 100)];
 
   @override
   Widget build(BuildContext context) {
@@ -347,17 +372,18 @@ class _Stock extends StatelessWidget {
           for (final r in data.objects('rows'))
             Cells(r.str('id'), [r.str('name'), r.str('manufacturer').isEmpty ? '—' : r.str('manufacturer'), r.str('category'),
               r.str('stockText'), '${inr(r.money('cost'))}${r.flag('unknownCost') ? ' *' : ''}', inr(r.money('sale')),
-              inr(r.money('mrp')), r.str('status')], warn: const {'Low', 'Out of stock'}.contains(r.str('status'))),
+              inr(r.money('mrp')), shown(context, r.str('status'))], warn: const {'Low', 'Out of stock'}.contains(r.str('status'))),
         ];
         return _tab([
-          StatTiles([('Stock at cost', inr0(totals.money('cost'))), ('At selling price', inr0(totals.money('sale'))),
-            ('At MRP', inr0(totals.money('mrp')))]),
-          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows, empty: 'No products yet.',
+          StatTiles([(context.l.stockAtCost, inr0(totals.money('cost'))), (context.l.atSellingPrice,
+              inr0(totals.money('sale'))),
+            (context.l.atMrp, inr0(totals.money('mrp')))]),
+          _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows, empty: context.l.noProductsYet,
               compact: (row) => ListTile(
                   title: Text(row.cells[0], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
                   subtitle: Text('${row.cells[3]} · ${row.cells[7]}'), trailing: Text(row.cells[4])))),
-          const Text('* some batches have no purchase rate yet, so their cost is not counted.', style: TextStyles.small),
-          _exportButton(context, 'phoebix-stock.csv', columns, rows),
+          Text(context.l.someBatchesHaveNoPurchaseRate, style: TextStyles.small),
+          _exportButton(context, 'phoebix-stock.csv', columns(context), rows),
         ]);
       },
     );
@@ -376,8 +402,9 @@ class _Gst extends StatefulWidget {
 class _GstState extends State<_Gst> {
   var _range = DateRange.lastDays(30);
 
-  static const columns = [Col('GST rate', 90), Col.right('Sales taxable', 130), Col.right('Output GST', 120),
-    Col.right('Purchases taxable', 140), Col.right('Input GST', 120), Col.right('Net', 120)];
+  static List<Col> columns(BuildContext context) => [Col(context.l.gstRate, 90), Col.right(context.l.salesTaxable, 130),
+      Col.right(context.l.outputGst, 120),
+    Col.right(context.l.purchasesTaxable, 140), Col.right(context.l.inputGst, 120), Col.right(context.l.net, 120)];
 
   @override
   Widget build(BuildContext context) {
@@ -393,14 +420,15 @@ class _GstState extends State<_Gst> {
         ];
         return _tab([
           DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
-          StatTiles([('GST on sales (output)', inr0(data.money('outputTax'))),
-            ('GST on purchases (input)', inr0(data.money('inputTax'))), ('Net GST payable', inr0(data.money('net')))]),
-          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows, empty: 'No taxable sales or purchases in this period.',
-              compact: (row) => ListTile(title: Text('GST ${row.cells[0]}'),
-                  subtitle: Text('Output ${row.cells[2]} · input ${row.cells[4]}'), trailing: Text(row.cells[5])))),
-          const Text('Sales are net of customer returns; purchases net of returns to distributors. Use this as a summary for '
-              'your GST return — your accountant files GSTR-1 / GSTR-3B.', style: TextStyles.small),
-          _exportButton(context, 'phoebix-gst.csv', columns, rows),
+          StatTiles([(context.l.gstOnSalesOutput, inr0(data.money('outputTax'))),
+            (context.l.gstOnPurchasesInput, inr0(data.money('inputTax'))), (context.l.netGstPayable,
+                inr0(data.money('net')))]),
+          _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows,
+              empty: context.l.noTaxableSalesOrPurchasesIn,
+              compact: (row) => ListTile(title: Text(context.l.gst5(row.cells[0])),
+                  subtitle: Text(context.l.outputInput(row.cells[2], row.cells[4])), trailing: Text(row.cells[5])))),
+          Text(context.l.salesAreNetOfCustomerReturns, style: TextStyles.small),
+          _exportButton(context, 'phoebix-gst.csv', columns(context), rows),
         ]);
       },
     );
@@ -427,24 +455,28 @@ class _PaymentsState extends State<_Payments> {
       load: () => api.record('reports.paymentsReport', _range.args),
       builder: (context, data, reload) {
         final mix = data.obj('salesMix').entries.toList()..sort((a, b) => a.key.compareTo(b.key));
-        final mixPanel = Panel(title: 'Sales by payment mode', child: SimpleTable(shrinkWrap: true,
-            columns: const [Col('Mode'), Col.right('Amount', 120)], empty: 'No sales in this period.',
+        final mixPanel = Panel(title: context.l.salesByPaymentMode, child: SimpleTable(shrinkWrap: true,
+            columns: [Col(context.l.mode), Col.right(context.l.amount, 120)], empty: context.l.noSalesInThisPeriod,
             rows: [for (final e in mix) Cells(e.key, [e.key, inr(e.value! as int)])]));
-        final moneyPanel = Panel(title: 'Money received and paid', child: SimpleTable(shrinkWrap: true,
-            columns: const [Col('Date', 100), Col('Type', 100), Col('From / to'), Col.right('Amount', 110), Col('Mode', 110),
-              Col('By', 90)],
-            empty: 'No money received or paid in this period.',
+        final moneyPanel = Panel(title: context.l.moneyReceivedAndPaid, child: SimpleTable(shrinkWrap: true,
+            columns: [Col(context.l.date, 100), Col(context.l.typeWord, 100), Col(context.l.fromTo),
+                Col.right(context.l.amount, 110), Col(context.l.mode, 110),
+              Col(context.l.by, 90)],
+            empty: context.l.noMoneyReceivedOrPaidIn,
             rows: [
               for (final p in data.objects('rows'))
-                Cells('${p['id']}', [p.str('date'), p.str('partyType') == 'customer' ? 'Received' : 'Paid out',
+                Cells('${p['id']}', [p.str('date'),
+                    p.str('partyType') == 'customer' ? context.l.received : context.l.paidOut,
                   p.str('partyName'), inr(p.money('amount')), p.str('mode'), p.str('createdBy')]),
             ],
             compact: (row) => ListTile(dense: true, title: Text('${row.cells[1]} · ${row.cells[2]}'),
                 subtitle: Text('${row.cells[0]} · ${row.cells[4]}'), trailing: Text(row.cells[3]))));
         return _tab([
           DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
-          StatTiles([('Received from customers', inr0(data.money('received'))), ('Paid to distributors', inr0(data.money('paid'))),
-            ('Customers owe you', inr0(data.money('receivable'))), ('You owe distributors', inr0(data.money('payable')))]),
+          StatTiles([(context.l.receivedFromCustomers, inr0(data.money('received'))), (context.l.paidToDistributors,
+              inr0(data.money('paid'))),
+            (context.l.customersOweYou, inr0(data.money('receivable'))), (context.l.youOweDistributors,
+                inr0(data.money('payable')))]),
           if (isWide(context))
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: mixPanel),
@@ -463,9 +495,11 @@ class _PaymentsState extends State<_Payments> {
 class _Shifts extends StatelessWidget {
   const _Shifts();
 
-  static const columns = [Col('Pharmacist', 130), Col('Opened', 150), Col('Closed', 150), Col.right('Bills', 60),
-    Col.right('Sales', 100), Col.right('Cash sales', 100), Col.right('Expected cash', 120), Col.right('Counted', 100),
-    Col.right('Difference', 100)];
+  static List<Col> columns(BuildContext context) => [Col(context.l.pharmacist, 130), Col(context.l.opened, 150),
+      Col(context.l.closed, 150), Col.right(context.l.bills, 60),
+    Col.right(context.l.sales, 100), Col.right(context.l.cashSales, 100), Col.right(context.l.expectedCash, 120),
+        Col.right(context.l.counted, 100),
+    Col.right(context.l.difference, 100)];
 
   @override
   Widget build(BuildContext context) {
@@ -487,14 +521,14 @@ class _Shifts extends StatelessWidget {
             }(),
         ];
         return _tab([
-          const Text('Each pharmacist opens a shift with the cash in the drawer and closes it with a count (menu → Start '
-              'shift). Administrators see every shift.', style: TextStyles.muted),
-          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows, empty: 'No shifts yet.',
+          Text(context.l.eachPharmacistOpensAShiftWith, style: TextStyles.muted),
+          _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows, empty: context.l.noShiftsYet,
               compact: (row) => ListTile(
                   title: Text('${row.cells[0]} · ${row.cells[1]}', style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                  subtitle: Text('${counted(int.tryParse(row.cells[3]) ?? 0, 'bill')} · expected ${row.cells[6]} · counted ${row.cells[7]}'),
+                  subtitle: Text(context.l.expectedCounted(context.count(int.tryParse(row.cells[3]) ?? 0, 'bill'),
+                      row.cells[6], row.cells[7])),
                   trailing: Text(row.cells[8])))),
-          _exportButton(context, 'phoebix-shifts.csv', columns, rows),
+          _exportButton(context, 'phoebix-shifts.csv', columns(context), rows),
         ]);
       },
     );
@@ -514,9 +548,11 @@ class _RegistersState extends State<_Registers> {
   var _range = DateRange.lastDays(30);
   var _schedule = 'H1';
 
-  static const columns = [Col('Date', 100), Col('Bill', 90), Col('Patient', 140), Col('Patient address', 180),
-    Col('Prescriber', 140), Col('Reg. no.', 110), Col('Prescriber address', 180), Col('Medicine', 160),
-    Col('Batch', 90), Col('Qty', 80), Col('Prescription', 120)];
+  static List<Col> columns(BuildContext context) => [Col(context.l.date, 100), Col(context.l.bill3, 90),
+      Col(context.l.patient, 140), Col(context.l.patientAddress, 180),
+    Col(context.l.prescriber, 140), Col(context.l.regNo, 110), Col(context.l.prescriberAddress, 180),
+        Col(context.l.medicine, 160),
+    Col(context.l.batch, 90), Col(context.l.qty, 80), Col(context.l.prescription, 120)];
 
   @override
   Widget build(BuildContext context) {
@@ -527,7 +563,8 @@ class _RegistersState extends State<_Registers> {
       builder: (context, data, reload) {
         final rows = [
           for (final (i, r) in data.objects('rows').indexed)
-            Cells('$i', [r.str('date'), r.str('status') == 'Cancelled' ? '${r.str('invoice')} (cancelled)' : r.str('invoice'),
+            Cells('$i', [r.str('date'),
+                r.str('status') == 'Cancelled' ? context.l.cancelled4(r.str('invoice')) : r.str('invoice'),
               r.str('patient'), r.str('patientAddress'), r.str('prescriber'), r.str('registration'),
               r.str('prescriberAddress'), r.str('medicine'), r.str('batch'), r.str('quantity'),
               r.str('prescription').isEmpty ? '—' : r.str('prescription')], muted: r.str('status') == 'Cancelled'),
@@ -535,20 +572,19 @@ class _RegistersState extends State<_Registers> {
         return _tab([
           Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             SegmentedButton<String>(
-              segments: const [ButtonSegment(value: 'H1', label: Text('Schedule H1')),
-                ButtonSegment(value: 'X', label: Text('Schedule X'))],
+              segments: [ButtonSegment(value: 'H1', label: Text(context.l.scheduleH1)),
+                ButtonSegment(value: 'X', label: Text(context.l.scheduleX))],
               selected: {_schedule},
               onSelectionChanged: (s) => setState(() => _schedule = s.first),
             ),
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
           ]),
-          const Text('Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded '
-              'them. Keep the register for three years from the last entry.', style: TextStyles.muted),
-          _card(SimpleTable(shrinkWrap: true, columns: columns, rows: rows,
-              empty: 'No Schedule $_schedule medicines sold in this period.',
+          Text(context.l.eachSaleOfAScheduleH1, style: TextStyles.muted),
+          _card(SimpleTable(shrinkWrap: true, columns: columns(context), rows: rows,
+              empty: context.l.noScheduleMedicinesSoldInThis(_schedule),
               compact: (row) => ListTile(title: Text('${row.cells[7]} · ${row.cells[9]}'),
-                  subtitle: Text('${row.cells[0]} · ${row.cells[1]} · ${row.cells[2]} · Dr ${row.cells[4]}')))),
-          _exportButton(context, 'phoebix-schedule-${_schedule.toLowerCase()}-register.csv', columns, rows),
+                  subtitle: Text(context.l.dr3(row.cells[0], row.cells[1], row.cells[2], row.cells[4]))))),
+          _exportButton(context, 'phoebix-schedule-${_schedule.toLowerCase()}-register.csv', columns(context), rows),
         ]);
       },
     );

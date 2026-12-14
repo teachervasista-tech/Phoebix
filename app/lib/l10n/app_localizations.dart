@@ -1443,11 +1443,11 @@ abstract class L {
   /// **'Bill discount  −{discount}'**
   String billDiscount2(Object discount);
 
-  /// No description provided for @gst.
+  /// No description provided for @gstLine.
   ///
   /// In en, this message translates to:
   /// **'GST  {tax}'**
-  String gst(Object tax);
+  String gstLine(Object tax);
 
   /// No description provided for @pointsLine.
   ///
@@ -1575,11 +1575,11 @@ abstract class L {
   /// **'{packSize} tablets'**
   String tablets(Object packSize);
 
-  /// No description provided for @add.
+  /// No description provided for @addName.
   ///
   /// In en, this message translates to:
   /// **'Add {name}'**
-  String add(Object name);
+  String addName(Object name);
 
   /// No description provided for @tabletsPerStripAvailable.
   ///
@@ -2907,11 +2907,11 @@ abstract class L {
   /// **'HSN'**
   String get hsn;
 
-  /// No description provided for @gst2.
+  /// No description provided for @gst.
   ///
   /// In en, this message translates to:
   /// **'GST'**
-  String get gst2;
+  String get gst;
 
   /// No description provided for @perStrip2.
   ///
@@ -3500,6 +3500,1327 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Loose'**
   String get loose;
+
+  /// No description provided for @countBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 bill} other{{n} bills}}'**
+  String countBills(int n);
+
+  /// No description provided for @countItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 item} other{{n} items}}'**
+  String countItems(int n);
+
+  /// No description provided for @countLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 line} other{{n} lines}}'**
+  String countLines(int n);
+
+  /// No description provided for @countDistributors.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 distributor} other{{n} distributors}}'**
+  String countDistributors(int n);
+
+  /// No description provided for @countEarlierBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 earlier bill} other{{n} earlier bills}}'**
+  String countEarlierBills(int n);
+
+  /// No description provided for @countRows.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 row} other{{n} rows}}'**
+  String countRows(int n);
+
+  /// No description provided for @addDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add distributor'**
+  String get addDistributor;
+
+  /// No description provided for @saveDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Save distributor'**
+  String get saveDistributor;
+
+  /// No description provided for @distributorNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributor name *'**
+  String get distributorNameRequired;
+
+  /// No description provided for @drugLicenceValidUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drug licence valid up to'**
+  String get drugLicenceValidUpTo;
+
+  /// No description provided for @openingBalanceOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance owed (₹)'**
+  String get openingBalanceOwed;
+
+  /// No description provided for @distributorBillsReturnsAndDuesF2.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributor bills, returns and dues · F2 new bill · Ctrl+F2 bill list'**
+  String get distributorBillsReturnsAndDuesF2;
+
+  /// No description provided for @purchaseBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase bills'**
+  String get purchaseBills;
+
+  /// No description provided for @returnsToDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns to distributor'**
+  String get returnsToDistributor;
+
+  /// No description provided for @distributorsDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributors & dues'**
+  String get distributorsDues;
+
+  /// No description provided for @returns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get returns;
+
+  /// No description provided for @distributors.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributors'**
+  String get distributors;
+
+  /// No description provided for @bill3.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get bill3;
+
+  /// No description provided for @invoiceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice no.'**
+  String get invoiceNo;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @enteredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered by'**
+  String get enteredBy;
+
+  /// No description provided for @selectAPurchaseBillFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a purchase bill first.'**
+  String get selectAPurchaseBillFirst;
+
+  /// No description provided for @cancelPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel purchase'**
+  String get cancelPurchase;
+
+  /// No description provided for @cancelItsStockIsTakenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {id}? Its stock is taken back out of inventory.'**
+  String cancelItsStockIsTakenBack(Object id);
+
+  /// No description provided for @cancelBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel bill'**
+  String get cancelBill;
+
+  /// No description provided for @cancelled2.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} cancelled.'**
+  String cancelled2(Object id);
+
+  /// No description provided for @gst3.
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} · {total} · GST {tax}'**
+  String gst3(Object bill, Object total, Object tax);
+
+  /// No description provided for @noPurchaseBillsInThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase bills in this period.'**
+  String get noPurchaseBillsInThisPeriod;
+
+  /// No description provided for @viewBill.
+  ///
+  /// In en, this message translates to:
+  /// **'View bill'**
+  String get viewBill;
+
+  /// No description provided for @invoice2.
+  ///
+  /// In en, this message translates to:
+  /// **'{distributorName} · invoice {invoiceNo}'**
+  String invoice2(Object distributorName, Object invoiceNo);
+
+  /// No description provided for @enteredBy2.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} · {date} · {payment} · {status} · entered by {createdBy}'**
+  String enteredBy2(
+    Object id,
+    Object date,
+    Object payment,
+    Object status,
+    Object createdBy,
+  );
+
+  /// No description provided for @taxable.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable'**
+  String get taxable;
+
+  /// No description provided for @batchExp4.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {cells} · exp {cells2} · {cells3} × {cells4}'**
+  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4);
+
+  /// No description provided for @grossLineDiscountCashDiscountTaxable.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross {gross} · line discount −{lineDiscount} · cash discount {cashDiscountPct}% −{cashDiscount} · taxable {taxable} · GST {tax}\nExtra discount −{extraDiscount} · credit note −{creditNote}'**
+  String grossLineDiscountCashDiscountTaxable(
+    Object gross,
+    Object lineDiscount,
+    Object cashDiscountPct,
+    Object cashDiscount,
+    Object taxable,
+    Object tax,
+    Object extraDiscount,
+    Object creditNote,
+  );
+
+  /// No description provided for @total2.
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total}'**
+  String total2(Object total);
+
+  /// No description provided for @purchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get purchased;
+
+  /// No description provided for @outstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get outstanding;
+
+  /// No description provided for @creditNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit notes'**
+  String get creditNotes;
+
+  /// No description provided for @lastBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Last bill'**
+  String get lastBill;
+
+  /// No description provided for @lastPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Last paid'**
+  String get lastPaid;
+
+  /// No description provided for @selectADistributorFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a distributor first.'**
+  String get selectADistributorFirst;
+
+  /// No description provided for @onlyAnAdministratorCanRecordPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an administrator can record payments to distributors.'**
+  String get onlyAnAdministratorCanRecordPayments;
+
+  /// No description provided for @pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name}'**
+  String pay(Object name);
+
+  /// No description provided for @outstanding2.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding {balance}'**
+  String outstanding2(Object balance);
+
+  /// No description provided for @amountPaidRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid (₹) *'**
+  String get amountPaidRequired;
+
+  /// No description provided for @paymentToRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment to {name} recorded.'**
+  String paymentToRecorded(Object name);
+
+  /// No description provided for @noDistributorsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No distributors yet.'**
+  String get noDistributorsYet;
+
+  /// No description provided for @recordPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment made'**
+  String get recordPaymentMade;
+
+  /// No description provided for @paymentsMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments made'**
+  String get paymentsMade;
+
+  /// No description provided for @noPaymentsRecordedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded yet.'**
+  String get noPaymentsRecordedYet;
+
+  /// No description provided for @batchRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch *'**
+  String get batchRequired;
+
+  /// No description provided for @expiryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry *'**
+  String get expiryRequired;
+
+  /// No description provided for @qtyPacksRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty (packs) *'**
+  String get qtyPacksRequired;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @ratePackRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate/pack ₹ *'**
+  String get ratePackRequired;
+
+  /// No description provided for @disc2.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc %'**
+  String get disc2;
+
+  /// No description provided for @gst4.
+  ///
+  /// In en, this message translates to:
+  /// **'GST %'**
+  String get gst4;
+
+  /// No description provided for @mrp2.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP ₹'**
+  String get mrp2;
+
+  /// No description provided for @salePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale price ₹'**
+  String get salePrice;
+
+  /// No description provided for @notMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'not matched: {name}'**
+  String notMatched(Object name);
+
+  /// No description provided for @chooseTheProductFromTheList.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the product from the list (add new products in Inventory first).'**
+  String get chooseTheProductFromTheList;
+
+  /// No description provided for @isNotOneOfTheShop.
+  ///
+  /// In en, this message translates to:
+  /// **'\'{name}\' is not one of the shop\'s products: pick the matching product above (or add it in Inventory), then Update line.'**
+  String isNotOneOfTheShop(Object name);
+
+  /// No description provided for @clearPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear purchase'**
+  String get clearPurchase;
+
+  /// No description provided for @removeAllLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all lines?'**
+  String get removeAllLines;
+
+  /// No description provided for @fixTheLinesMarkedFirstTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the lines marked ⚠ first (tap a line to change it).'**
+  String get fixTheLinesMarkedFirstTap;
+
+  /// No description provided for @savedStockUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} saved · {invoiceNo} · {total} · stock updated'**
+  String savedStockUpdated(Object id, Object invoiceNo, Object total);
+
+  /// No description provided for @distributorBillCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributor bill (CSV)'**
+  String get distributorBillCsv;
+
+  /// No description provided for @distributorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributor *'**
+  String get distributorRequired;
+
+  /// No description provided for @newDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'New distributor'**
+  String get newDistributor;
+
+  /// No description provided for @invoiceNoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice no. *'**
+  String get invoiceNoRequired;
+
+  /// No description provided for @chooseADistributorToSeePast.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a distributor to see past purchases and dues.'**
+  String get chooseADistributorToSeePast;
+
+  /// No description provided for @productRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Product *'**
+  String get productRequired;
+
+  /// No description provided for @updateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Update line'**
+  String get updateLine;
+
+  /// No description provided for @rateIsPerPackBeforeGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate is per pack before GST. Tap a line below to change it.'**
+  String get rateIsPerPackBeforeGst;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @noLinesYetAddThemAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'No lines yet — add them above, or import the bill.'**
+  String get noLinesYetAddThemAbove;
+
+  /// No description provided for @cashDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash discount %'**
+  String get cashDiscount;
+
+  /// No description provided for @extraDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra discount ₹'**
+  String get extraDiscount;
+
+  /// No description provided for @creditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note ₹'**
+  String get creditNote;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'available {creditNotes}'**
+  String available(Object creditNotes);
+
+  /// No description provided for @billTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill total {total}'**
+  String billTotal(Object total);
+
+  /// No description provided for @batchExpDiscGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · exp {expiry} · {qty}+{free} × ₹{rate} · disc {disc}% · GST {gst}%'**
+  String batchExpDiscGst(
+    Object batch,
+    Object expiry,
+    Object qty,
+    Object free,
+    Object rate,
+    Object disc,
+    Object gst,
+  );
+
+  /// No description provided for @removeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove line'**
+  String get removeLine;
+
+  /// No description provided for @column.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {i}'**
+  String column(Object i);
+
+  /// No description provided for @matchTheBillSColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Match the bill\'s columns'**
+  String get matchTheBillSColumns;
+
+  /// No description provided for @foundPhoebixGuessedTheColumnsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{row} found. Phoebix guessed the columns from their headings; change any that are wrong.'**
+  String foundPhoebixGuessedTheColumnsFrom(Object row);
+
+  /// No description provided for @notInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'(not in file)'**
+  String get notInFile;
+
+  /// No description provided for @importLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Import lines'**
+  String get importLines;
+
+  /// No description provided for @chooseAProductAndBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product and batch.'**
+  String get chooseAProductAndBatch;
+
+  /// No description provided for @enterHowManyToReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many to return.'**
+  String get enterHowManyToReturn;
+
+  /// No description provided for @chooseTheDistributorTheGoodsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the distributor the goods go back to.'**
+  String get chooseTheDistributorTheGoodsGo;
+
+  /// No description provided for @savedCreditNoteFromUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} saved · credit note {total} from {distributorName} — use it on their next bill.'**
+  String savedCreditNoteFromUseIt(
+    Object id,
+    Object total,
+    Object distributorName,
+  );
+
+  /// No description provided for @expiredAndExpiringWithin90Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired and expiring within 90 days'**
+  String get expiredAndExpiringWithin90Days;
+
+  /// No description provided for @nothingIsExpiredOrCloseTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is expired or close to expiry.'**
+  String get nothingIsExpiredOrCloseTo;
+
+  /// No description provided for @addToTheReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to the return'**
+  String addToTheReturn(Object name);
+
+  /// No description provided for @returnToDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to distributor'**
+  String get returnToDistributor;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @anyBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Any batch:'**
+  String get anyBatch;
+
+  /// No description provided for @exp.
+  ///
+  /// In en, this message translates to:
+  /// **'{batch} · exp {expiry} · {stock}'**
+  String exp(Object batch, Object expiry, Object stock);
+
+  /// No description provided for @looseUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'+ loose units'**
+  String get looseUnits;
+
+  /// No description provided for @blankTheCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank: the cost'**
+  String get blankTheCost;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @nothingInThisReturnYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this return yet.'**
+  String get nothingInThisReturnYet;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @saveReturnCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save return / credit note'**
+  String get saveReturnCreditNote;
+
+  /// No description provided for @creditNote2.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get creditNote2;
+
+  /// No description provided for @pastReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Past returns'**
+  String get pastReturns;
+
+  /// No description provided for @noReturnsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns yet.'**
+  String get noReturnsYet;
+
+  /// No description provided for @distributorsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{bills} · you owe {owed} · credit notes {credit}'**
+  String distributorsSummary(Object bills, Object owed, Object credit);
+
+  /// No description provided for @lastOn.
+  ///
+  /// In en, this message translates to:
+  /// **'last {date}'**
+  String lastOn(Object date);
+
+  /// No description provided for @creditAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'credit {amount}'**
+  String creditAmount(Object amount);
+
+  /// No description provided for @imported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {lines}'**
+  String imported(Object lines);
+
+  /// No description provided for @needAProductChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} need a product chosen'**
+  String needAProductChosen(Object n);
+
+  /// No description provided for @distributorSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{bills} ({amount}){last} · outstanding {balance} · credit notes {credit}{gstin}'**
+  String distributorSummary(
+    Object bills,
+    Object amount,
+    Object last,
+    Object balance,
+    Object credit,
+    Object gstin,
+  );
+
+  /// No description provided for @purchaseTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines}{toFix} · Gross {gross} · Discounts −{discounts} · Taxable {taxable} · GST {tax}\nExtra −{extra} · Credit note −{creditNote}'**
+  String purchaseTotals(
+    Object lines,
+    Object toFix,
+    Object gross,
+    Object discounts,
+    Object taxable,
+    Object tax,
+    Object extra,
+    Object creditNote,
+  );
+
+  /// No description provided for @toFix.
+  ///
+  /// In en, this message translates to:
+  /// **' (+{n} to fix)'**
+  String toFix(Object n);
+
+  /// No description provided for @savePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Save purchase'**
+  String get savePurchase;
+
+  /// No description provided for @ratePack.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate/pack ₹'**
+  String get ratePack;
+
+  /// No description provided for @atCost.
+  ///
+  /// In en, this message translates to:
+  /// **'at cost'**
+  String get atCost;
+
+  /// No description provided for @ratePerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'₹{rate} per pack'**
+  String ratePerPack(Object rate);
+
+  /// No description provided for @damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get damaged;
+
+  /// No description provided for @wrongItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get wrongItem;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @salesBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales bills'**
+  String get salesBills;
+
+  /// No description provided for @paymentsDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments & dues'**
+  String get paymentsDues;
+
+  /// No description provided for @shifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shifts'**
+  String get shifts;
+
+  /// No description provided for @h1XRegisters.
+  ///
+  /// In en, this message translates to:
+  /// **'H1 / X registers'**
+  String get h1XRegisters;
+
+  /// No description provided for @salesReturnsStockGstPaymentsAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, returns, stock, GST, payments and shifts · Ctrl+F1 sales report'**
+  String get salesReturnsStockGstPaymentsAnd;
+
+  /// No description provided for @exportSalesCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export sales CSV'**
+  String get exportSalesCsv;
+
+  /// No description provided for @paymentMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment mix'**
+  String get paymentMix;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @inventoryValueByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory value by category'**
+  String get inventoryValueByCategory;
+
+  /// No description provided for @noStockYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock yet.'**
+  String get noStockYet;
+
+  /// No description provided for @netSalesAfterReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Net sales (after returns)'**
+  String get netSalesAfterReturns;
+
+  /// No description provided for @invoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get invoices;
+
+  /// No description provided for @averageBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Average basket'**
+  String get averageBasket;
+
+  /// No description provided for @inventoryValueSalePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory value (sale price)'**
+  String get inventoryValueSalePrice;
+
+  /// No description provided for @grossProfitKnownCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit (known cost)'**
+  String get grossProfitKnownCost;
+
+  /// No description provided for @margin.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get margin;
+
+  /// No description provided for @profitCountsOnlyItemsWhoseBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit counts only items whose batch has a purchase rate (entered through Purchases); {unknownCostSales} of sales had no known cost.'**
+  String profitCountsOnlyItemsWhoseBatch(Object unknownCostSales);
+
+  /// No description provided for @pay2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get pay2;
+
+  /// No description provided for @returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get returned;
+
+  /// No description provided for @soldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by'**
+  String get soldBy;
+
+  /// No description provided for @selectABillFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a bill first.'**
+  String get selectABillFirst;
+
+  /// No description provided for @noPrescriptionWasAttachedToThis.
+  ///
+  /// In en, this message translates to:
+  /// **'No prescription was attached to this bill.'**
+  String get noPrescriptionWasAttachedToThis;
+
+  /// No description provided for @cancelTheStockGoesBackTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {id}? The stock goes back to inventory and the customer\'s points are reversed.'**
+  String cancelTheStockGoesBackTo(Object id);
+
+  /// No description provided for @cancelled3.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} cancelled.\n\n{note}'**
+  String cancelled3(Object id, Object note);
+
+  /// No description provided for @returned2.
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} · {total} · returned {returned}'**
+  String returned2(Object bill, Object total, Object returned);
+
+  /// No description provided for @noBillsInThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills in this period.'**
+  String get noBillsInThisPeriod;
+
+  /// No description provided for @returnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items'**
+  String get returnItems;
+
+  /// No description provided for @repeatBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat bill'**
+  String get repeatBill;
+
+  /// No description provided for @toEditABillCancelIt.
+  ///
+  /// In en, this message translates to:
+  /// **'To edit a bill: cancel it, then Repeat bill and change it.'**
+  String get toEditABillCancelIt;
+
+  /// No description provided for @openInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invoice'**
+  String get openInvoice;
+
+  /// No description provided for @savePrescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Save prescription'**
+  String get savePrescription;
+
+  /// No description provided for @no2.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get no2;
+
+  /// No description provided for @customerDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer / distributor'**
+  String get customerDistributor;
+
+  /// No description provided for @refundReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund / reason'**
+  String get refundReason;
+
+  /// No description provided for @fromCustomersToDistributors.
+  ///
+  /// In en, this message translates to:
+  /// **'From customers {toCustomers} · to distributors {toDistributors}'**
+  String fromCustomersToDistributors(Object toCustomers, Object toDistributors);
+
+  /// No description provided for @noReturnsInThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No returns in this period.'**
+  String get noReturnsInThisPeriod;
+
+  /// No description provided for @valueAtCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Value at cost'**
+  String get valueAtCost;
+
+  /// No description provided for @atPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'At price'**
+  String get atPrice;
+
+  /// No description provided for @atMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'At MRP'**
+  String get atMrp;
+
+  /// No description provided for @stockAtCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock at cost'**
+  String get stockAtCost;
+
+  /// No description provided for @atSellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'At selling price'**
+  String get atSellingPrice;
+
+  /// No description provided for @noProductsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet.'**
+  String get noProductsYet;
+
+  /// No description provided for @someBatchesHaveNoPurchaseRate.
+  ///
+  /// In en, this message translates to:
+  /// **'* some batches have no purchase rate yet, so their cost is not counted.'**
+  String get someBatchesHaveNoPurchaseRate;
+
+  /// No description provided for @gstRate.
+  ///
+  /// In en, this message translates to:
+  /// **'GST rate'**
+  String get gstRate;
+
+  /// No description provided for @salesTaxable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales taxable'**
+  String get salesTaxable;
+
+  /// No description provided for @outputGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Output GST'**
+  String get outputGst;
+
+  /// No description provided for @purchasesTaxable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases taxable'**
+  String get purchasesTaxable;
+
+  /// No description provided for @inputGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Input GST'**
+  String get inputGst;
+
+  /// No description provided for @net.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get net;
+
+  /// No description provided for @gstOnSalesOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'GST on sales (output)'**
+  String get gstOnSalesOutput;
+
+  /// No description provided for @gstOnPurchasesInput.
+  ///
+  /// In en, this message translates to:
+  /// **'GST on purchases (input)'**
+  String get gstOnPurchasesInput;
+
+  /// No description provided for @netGstPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'Net GST payable'**
+  String get netGstPayable;
+
+  /// No description provided for @noTaxableSalesOrPurchasesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No taxable sales or purchases in this period.'**
+  String get noTaxableSalesOrPurchasesIn;
+
+  /// No description provided for @gst5.
+  ///
+  /// In en, this message translates to:
+  /// **'GST {cells}'**
+  String gst5(Object cells);
+
+  /// No description provided for @outputInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output {cells} · input {cells2}'**
+  String outputInput(Object cells, Object cells2);
+
+  /// No description provided for @salesAreNetOfCustomerReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales are net of customer returns; purchases net of returns to distributors. Use this as a summary for your GST return — your accountant files GSTR-1 / GSTR-3B.'**
+  String get salesAreNetOfCustomerReturns;
+
+  /// No description provided for @salesByPaymentMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by payment mode'**
+  String get salesByPaymentMode;
+
+  /// No description provided for @noSalesInThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period.'**
+  String get noSalesInThisPeriod;
+
+  /// No description provided for @moneyReceivedAndPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received and paid'**
+  String get moneyReceivedAndPaid;
+
+  /// No description provided for @fromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'From / to'**
+  String get fromTo;
+
+  /// No description provided for @noMoneyReceivedOrPaidIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No money received or paid in this period.'**
+  String get noMoneyReceivedOrPaidIn;
+
+  /// No description provided for @paidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get paidOut;
+
+  /// No description provided for @receivedFromCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from customers'**
+  String get receivedFromCustomers;
+
+  /// No description provided for @paidToDistributors.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to distributors'**
+  String get paidToDistributors;
+
+  /// No description provided for @pharmacist.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacist'**
+  String get pharmacist;
+
+  /// No description provided for @opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get opened;
+
+  /// No description provided for @closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get closed;
+
+  /// No description provided for @sales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get sales;
+
+  /// No description provided for @cashSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash sales'**
+  String get cashSales;
+
+  /// No description provided for @expectedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected cash'**
+  String get expectedCash;
+
+  /// No description provided for @counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get counted;
+
+  /// No description provided for @difference.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get difference;
+
+  /// No description provided for @eachPharmacistOpensAShiftWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Each pharmacist opens a shift with the cash in the drawer and closes it with a count (menu → Start shift). Administrators see every shift.'**
+  String get eachPharmacistOpensAShiftWith;
+
+  /// No description provided for @noShiftsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts yet.'**
+  String get noShiftsYet;
+
+  /// No description provided for @expectedCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} · expected {cells} · counted {cells2}'**
+  String expectedCounted(Object bill, Object cells, Object cells2);
+
+  /// No description provided for @patient.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient'**
+  String get patient;
+
+  /// No description provided for @patientAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient address'**
+  String get patientAddress;
+
+  /// No description provided for @prescriber.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriber'**
+  String get prescriber;
+
+  /// No description provided for @regNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reg. no.'**
+  String get regNo;
+
+  /// No description provided for @prescriberAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriber address'**
+  String get prescriberAddress;
+
+  /// No description provided for @qty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get qty;
+
+  /// No description provided for @cancelled4.
+  ///
+  /// In en, this message translates to:
+  /// **'{invoice} (cancelled)'**
+  String cancelled4(Object invoice);
+
+  /// No description provided for @scheduleH1.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule H1'**
+  String get scheduleH1;
+
+  /// No description provided for @scheduleX.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule X'**
+  String get scheduleX;
+
+  /// No description provided for @eachSaleOfAScheduleH1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded them. Keep the register for three years from the last entry.'**
+  String get eachSaleOfAScheduleH1;
+
+  /// No description provided for @dr3.
+  ///
+  /// In en, this message translates to:
+  /// **'{cells} · {cells2} · {cells3} · Dr {cells4}'**
+  String dr3(Object cells, Object cells2, Object cells3, Object cells4);
+
+  /// No description provided for @low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get low;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @noScheduleMedicinesSoldInThis.
+  ///
+  /// In en, this message translates to:
+  /// **'No Schedule {schedule} medicines sold in this period.'**
+  String noScheduleMedicinesSoldInThis(Object schedule);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

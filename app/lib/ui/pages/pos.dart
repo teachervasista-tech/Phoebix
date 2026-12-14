@@ -1069,7 +1069,7 @@ class _PosPageState extends State<PosPage> {
           if (totals.money('lineDiscount') != 0) Text(context.l.itemDiscounts(inr(totals.money('lineDiscount')))),
           Text(context.l.subtotal(inr(totals.money('subtotal')))),
           Text(context.l.billDiscount2(inr(totals.money('discount')))),
-          Text(context.l.gst(inr(totals.money('tax')))),
+          Text(context.l.gstLine(inr(totals.money('tax')))),
           Text(context.l.pointsLine(inr(pointsToPaise(totals.integer('redeem'))))),
         ]),
       ),
@@ -1347,7 +1347,7 @@ class _QuantityDialogState extends State<_QuantityDialog> {
           ]),
         );
     return AlertDialog(
-      title: Text(context.l.add(p.name)),
+      title: Text(context.l.addName(p.name)),
       // Scrolls on a phone held sideways, where the quick choices and total do not fit.
       scrollable: true,
       content: SizedBox(

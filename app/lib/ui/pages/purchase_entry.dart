@@ -16,11 +16,17 @@ import '../state.dart';
 import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
-const lineFields = [
-  ('batch', 'Batch *', 120.0), ('expiry', 'Expiry *', 170.0), ('qty', 'Qty (packs) *', 100.0), ('free', 'Free', 80.0),
-  ('rate', 'Rate/pack ₹ *', 110.0), ('disc', 'Disc %', 80.0), ('gst', 'GST %', 80.0), ('mrp', 'MRP ₹', 100.0),
-  ('price', 'Sale price ₹', 110.0),
+const lineKeys = ['batch', 'expiry', 'qty', 'free', 'rate', 'disc', 'gst', 'mrp', 'price'];
+
+/// The line fields: key, label and width.
+List<(String, String, double)> lineFields(BuildContext context) => [
+  ('batch', context.l.batchRequired, 120.0), ('expiry', context.l.expiryRequired, 170.0), ('qty',
+      context.l.qtyPacksRequired, 100.0), ('free', context.l.free, 80.0),
+  ('rate', context.l.ratePackRequired, 110.0), ('disc', context.l.disc2, 80.0), ('gst', context.l.gst4, 80.0), ('mrp',
+      context.l.mrp2, 100.0),
+  ('price', context.l.salePrice, 110.0),
 ];
 
 String productLabel(Json p) => p.str('brand').isEmpty ? p.str('name') : '${p.str('name')} · ${p.str('brand')}';
@@ -61,7 +67,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
   final _productFocus = FocusNode();
   final _invoiceFocus = FocusNode();
   String? _productId;
-  late final _fields = {for (final (key, _, _) in lineFields) key: TextEditingController(text: _blank(key))};
+  late final _fields = {for (final key in lineKeys) key: TextEditingController(text: _blank(key))};
   int? _editing;
   String? _lineError;
 
@@ -137,7 +143,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
   /// Checks one line with the services: its amount, or what is wrong with it.
   Future<void> _check(PurchaseLineDraft line) async {
     if (line.raw['productId'] == null || line.raw.str('productId').isEmpty) {
-      line.problem = 'not matched: ${line.raw.str('name')}';
+      line.problem = context.l.notMatched(line.raw.str('name'));
       return;
     }
     if (line.raw.str('expiryError').isNotEmpty) {
@@ -157,7 +163,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
   Future<void> addLine() async {
     final raw = _formLine();
     if (raw['productId'] == null) {
-      setState(() => _lineError = 'Choose the product from the list (add new products in Inventory first).');
+      setState(() => _lineError = context.l.chooseTheProductFromTheList);
       return;
     }
     final line = PurchaseLineDraft(raw);
@@ -196,8 +202,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
         e.value.text = line.raw.str(e.key);
       }
       _lineError = p == null
-          ? "'${line.raw.str('name')}' is not one of the shop's products: pick the matching product above "
-              '(or add it in Inventory), then Update line.'
+          ? context.l.isNotOneOfTheShop(line.raw.str('name'))
           : null;
     });
     _productFocus.requestFocus();
@@ -212,7 +217,10 @@ class PurchaseEntryState extends State<PurchaseEntry> {
   }
 
   Future<void> _clear() async {
-    if (_lines.isNotEmpty && !await confirm(context, 'Clear purchase', 'Remove all lines?', action: 'Clear')) return;
+    if (_lines.isNotEmpty &&
+        !await confirm(context, context.l.clearPurchase, context.l.removeAllLines, action: context.l.clear)) {
+      return;
+    }
     _reset();
   }
 
@@ -262,7 +270,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
 
   Future<void> save() async {
     if (_lines.any((l) => l.problem != null)) {
-      await showMessage(context, 'Phoebix', 'Fix the lines marked ⚠ first (tap a line to change it).');
+      await showMessage(context, 'Phoebix', context.l.fixTheLinesMarkedFirstTap);
       return;
     }
     final purchase = await guard(context, () => _app.api.record('purchases.save', {'request': _request(_lines)}));
@@ -273,15 +281,15 @@ class PurchaseEntryState extends State<PurchaseEntry> {
     // The next bill starts at its invoice number (with a keyboard; on a touch screen nothing pops up).
     if (FocusManager.instance.highlightMode == FocusHighlightMode.traditional) _invoiceFocus.requestFocus();
     if (mounted) {
-      toast(context, '${purchase.str('id')} saved · ${purchase.str('invoiceNo')} · ${inr(purchase.money('total'))} · '
-          'stock updated');
+      toast(context, context.l.savedStockUpdated(purchase.str('id'), purchase.str('invoiceNo'),
+          inr(purchase.money('total'))));
     }
   }
 
   // ---- import --------------------------------------------------------------------------------------------------
 
   Future<void> importFile() async {
-    final file = await FilePicker.pickFile(dialogTitle: 'Distributor bill (CSV)', type: FileType.custom,
+    final file = await FilePicker.pickFile(dialogTitle: context.l.distributorBillCsv, type: FileType.custom,
         allowedExtensions: const ['csv', 'tsv', 'txt', 'xlsx', 'xlsm']);
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
@@ -307,7 +315,8 @@ class PurchaseEntryState extends State<PurchaseEntry> {
     setState(() => _lines.addAll(drafts));
     _requote();
     final unmatched = drafts.where((l) => l.raw['productId'] == null).length;
-    toast(context, 'Imported ${counted(drafts.length, 'line')}${unmatched == 0 ? '' : ' · $unmatched need a product chosen'}');
+    toast(context, '${context.l.imported(context.count(drafts.length, 'line'))}'
+        '${unmatched == 0 ? '' : ' · ${context.l.needAProductChosen(unmatched)}'}');
   }
 
   // ---- layout ---------------------------------------------------------------------------------------------------
@@ -325,17 +334,19 @@ class PurchaseEntryState extends State<PurchaseEntry> {
             child: Row(children: [
               Expanded(child: PickerField<String>(
                 key: ValueKey('distributor-$_distributorId-${widget.distributors.length}'),
-                label: 'Distributor *',
+                label: context.l.distributorRequired,
                 initialSelection: _distributorId,
                 entries: [for (final d in widget.distributors) DropdownMenuEntry(value: d.str('id'), label: d.str('name'))],
                 onSelected: _chooseDistributor,
               )),
-              IconButton(onPressed: _newDistributor, icon: const Icon(Icons.add_business_outlined), tooltip: 'New distributor'),
+              IconButton(onPressed: _newDistributor, icon: const Icon(Icons.add_business_outlined),
+                  tooltip: context.l.newDistributor),
             ]),
           ),
           SizedBox(width: wide ? 170 : double.infinity,
-              child: TextField(controller: _invoiceNo, focusNode: _invoiceFocus, decoration: const InputDecoration(labelText: 'Invoice no. *'))),
-          SizedBox(width: 180, child: DateField(controller: _date, label: 'Bill date')),
+              child: TextField(controller: _invoiceNo, focusNode: _invoiceFocus,
+                  decoration: InputDecoration(labelText: context.l.invoiceNoRequired))),
+          SizedBox(width: 180, child: DateField(controller: _date, label: context.l.billDate)),
           SegmentedButton<String>(
             segments: [for (final p in trade.purchasePayments) ButtonSegment(value: p, label: Text(p))],
             selected: {_payment},
@@ -345,11 +356,12 @@ class PurchaseEntryState extends State<PurchaseEntry> {
         const SizedBox(height: 8),
         Text(
           s == null
-              ? 'Choose a distributor to see past purchases and dues.'
-              : '${counted(s.integer('purchases'), 'earlier bill')} (${inr(s.money('purchased'))})'
-                  '${s.str('lastPurchase').isEmpty ? '' : ' · last ${s.str('lastPurchase')}'} · '
-                  'outstanding ${inr(s.money('balance'))} · credit notes ${inr(s.money('creditNotes'))}'
-                  '${distributor == null || distributor.str('gstin').isEmpty ? '' : ' · GSTIN ${distributor.str('gstin')}'}',
+              ? context.l.chooseADistributorToSeePast
+              : context.l.distributorSummary(context.count(s.integer('purchases'), 'earlier bill'),
+                  inr(s.money('purchased')),
+                  s.str('lastPurchase').isEmpty ? '' : ' · ${context.l.lastOn(s.str('lastPurchase'))}',
+                  inr(s.money('balance')), inr(s.money('creditNotes')),
+                  distributor == null || distributor.str('gstin').isEmpty ? '' : ' · GSTIN ${distributor.str('gstin')}'),
           style: TextStyles.muted,
         ),
         if (distributor != null)
@@ -370,7 +382,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
               key: ValueKey('product-$_editing-${widget.products.length}'),
               controller: _product,
               focusNode: _productFocus,
-              label: 'Product *',
+              label: context.l.productRequired,
               initialSelection: _productId,
               menuHeight: 320,
               entries: [
@@ -379,7 +391,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
               onSelected: _productChosen,
             ),
           ),
-          for (final (key, label, width) in lineFields)
+          for (final (key, label, width) in lineFields(context))
             SizedBox(
               width: wide ? width : half,
               child: key == 'expiry'
@@ -391,12 +403,12 @@ class PurchaseEntryState extends State<PurchaseEntry> {
           FilledButton.icon(
             onPressed: addLine,
             icon: Icon(_editing == null ? Icons.add : Icons.check, size: 18),
-            label: Text(_editing == null ? 'Add line${wide ? ' (Ctrl+Enter)' : ''}' : 'Update line'),
+            label: Text(_editing == null ? '${context.l.addLine}${wide ? ' (Ctrl+Enter)' : ''}' : context.l.updateLine),
           ),
           ]);
         }),
         const SizedBox(height: 6),
-        Text(_lineError ?? 'Rate is per pack before GST. Tap a line below to change it.',
+        Text(_lineError ?? context.l.rateIsPerPackBeforeGst,
             style: _lineError == null ? TextStyles.small : TextStyles.error),
       ]),
     );
@@ -406,11 +418,11 @@ class PurchaseEntryState extends State<PurchaseEntry> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton.icon(onPressed: importFile, icon: const Icon(Icons.upload_file, size: 18),
-              label: Text('Import distributor bill (Excel or CSV)${wide ? '  Ctrl+O' : ''}')),
-          OutlinedButton(onPressed: _lines.isEmpty ? null : _clear, child: const Text('Clear all')),
+              label: Text('${context.l.importDistributorBillExcelOrCsv}${wide ? '  Ctrl+O' : ''}')),
+          OutlinedButton(onPressed: _lines.isEmpty ? null : _clear, child: Text(context.l.clearAll)),
         ]),
         const SizedBox(height: 8),
-        if (_lines.isEmpty) const EmptyNote('No lines yet — add them above, or import the bill.'),
+        if (_lines.isEmpty) EmptyNote(context.l.noLinesYetAddThemAbove),
         for (var i = 0; i < _lines.length; i++) _lineRow(i, wide),
       ]),
     );
@@ -420,31 +432,35 @@ class PurchaseEntryState extends State<PurchaseEntry> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           for (final (label, controller) in [
-            ('Cash discount %', _cashDiscount), ('Extra discount ₹', _extraDiscount), ('Credit note ₹', _creditNote),
+            (context.l.cashDiscount, _cashDiscount), (context.l.extraDiscount, _extraDiscount), (context.l.creditNote,
+                _creditNote),
           ])
             SizedBox(width: 150, child: TextField(controller: controller, onChanged: (_) => _requote(),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: label,
-                    helperText: controller == _creditNote && s != null ? 'available ${inr(s.money('creditNotes'))}' : null))),
+                    helperText: controller == _creditNote && s != null ? context.l.available(inr(s.money('creditNotes'))) : null))),
         ]),
         const SizedBox(height: 10),
         Text(
           _totalsError ??
               (t == null
                   ? ''
-                  : '${counted(_lines.where((l) => l.problem == null).length, 'line')}'
-                      '${_lines.any((l) => l.problem != null) ? ' (+${_lines.where((l) => l.problem != null).length} to fix)' : ''}'
-                      ' · Gross ${inr(t.money('gross'))} · Discounts −${inr(t.money('lineDiscount') + t.money('cashDiscount'))}'
-                      ' · Taxable ${inr(t.money('taxable'))} · GST ${inr(t.money('tax'))}\n'
-                      'Extra −${inr(t.money('extraDiscount'))} · Credit note −${inr(t.money('creditNote'))}'),
+                  : context.l.purchaseTotals(context.count(_lines.where((l) => l.problem == null).length, 'line'),
+                      _lines.any((l) => l.problem != null)
+                          ? context.l.toFix(_lines.where((l) => l.problem != null).length)
+                          : '',
+                      inr(t.money('gross')), inr(t.money('lineDiscount') + t.money('cashDiscount')),
+                      inr(t.money('taxable')), inr(t.money('tax')), inr(t.money('extraDiscount')),
+                      inr(t.money('creditNote')))),
           style: _totalsError == null ? TextStyles.muted : TextStyles.error,
         ),
         const SizedBox(height: 8),
         Row(children: [
-          Expanded(child: Text(t == null ? '' : 'Bill total ${inr(t.money('total'))}', key: const Key('purchase-total'),
+          Expanded(child: Text(t == null ? '' : context.l.billTotal(inr(t.money('total'))),
+              key: const Key('purchase-total'),
               style: TextStyles.stat)),
           FilledButton(key: const Key('purchase-save'), onPressed: save,
-              child: Text('Save purchase${wide ? ' (Ctrl+S)' : ''}')),
+              child: Text('${context.l.savePurchase}${wide ? ' (Ctrl+S)' : ''}')),
         ]),
       ]),
     );
@@ -458,8 +474,8 @@ class PurchaseEntryState extends State<PurchaseEntry> {
     final line = _lines[i];
     final r = line.raw;
     final colour = line.problem != null ? Palette.coral : Palette.ink;
-    final details = 'Batch ${r.str('batch', '—')} · exp ${r.str('expiry', '—')} · ${r.str('qty')}+${r.str('free')} × '
-        '₹${r.str('rate')} · disc ${r.str('disc')}% · GST ${r.str('gst')}%';
+    final details = context.l.batchExpDiscGst(r.str('batch', '—'), r.str('expiry', '—'), r.str('qty'), r.str('free'),
+        r.str('rate'), r.str('disc'), r.str('gst'));
     return Material(
       color: i == _editing ? Palette.greenLight : Colors.transparent,
       child: ListTile(
@@ -469,7 +485,7 @@ class PurchaseEntryState extends State<PurchaseEntry> {
             style: TextStyle(color: line.problem == null ? Palette.muted : Palette.coral)),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           if (line.problem == null) Text(inr(line.amount)),
-          IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove line',
+          IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: context.l.removeLine,
               onPressed: () => _removeLine(i)),
         ]),
         onTap: () => _editLine(i),
@@ -491,7 +507,7 @@ class _MappingDialog extends StatefulWidget {
 class _MappingDialogState extends State<_MappingDialog> {
   late final List<String> _headers = [
     for (final (i, h) in (widget.table['headers'] as List? ?? const []).indexed)
-      '$h'.isEmpty ? 'Column ${i + 1}' : '$h',
+      '$h'.isEmpty ? context.l.column(i + 1) : '$h',
   ];
   late final Map<String, int?> _mapping = () {
     final guess = trade.guessMapping([for (final h in widget.table['headers'] as List? ?? const []) '$h']);
@@ -520,12 +536,12 @@ class _MappingDialogState extends State<_MappingDialog> {
     final rows = _rows;
     final shown = _headers.length > 8 ? 8 : _headers.length;
     return AlertDialog(
-      title: const Text("Match the bill's columns"),
+      title: Text(context.l.matchTheBillSColumns),
       scrollable: true,
       content: SizedBox(
         width: 720,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${counted(rows.length, 'row')} found. Phoebix guessed the columns from their headings; change any that are wrong.',
+          Text(context.l.foundPhoebixGuessedTheColumnsFrom(context.count(rows.length, 'row')),
               style: TextStyles.muted),
           const SizedBox(height: 12),
           Wrap(spacing: 12, runSpacing: 10, children: [
@@ -537,7 +553,7 @@ class _MappingDialogState extends State<_MappingDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(labelText: label),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('(not in file)')),
+                    DropdownMenuItem(value: null, child: Text(context.l.notInFile)),
                     for (var i = 0; i < _headers.length; i++) DropdownMenuItem(value: i, child: Text(_headers[i])),
                   ],
                   onChanged: (v) => setState(() => _mapping[field] = v),
@@ -556,8 +572,8 @@ class _MappingDialogState extends State<_MappingDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: const Text('Import lines')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
+        FilledButton(onPressed: _submit, child: Text(context.l.importLines)),
       ],
     );
   }

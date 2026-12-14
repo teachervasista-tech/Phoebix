@@ -808,7 +808,7 @@ class LEn extends L {
   }
 
   @override
-  String gst(Object tax) {
+  String gstLine(Object tax) {
     return 'GST  $tax';
   }
 
@@ -886,7 +886,7 @@ class LEn extends L {
   }
 
   @override
-  String add(Object name) {
+  String addName(Object name) {
     return 'Add $name';
   }
 
@@ -1692,7 +1692,7 @@ class LEn extends L {
   String get hsn => 'HSN';
 
   @override
-  String get gst2 => 'GST';
+  String get gst => 'GST';
 
   @override
   String get perStrip2 => 'Per strip';
@@ -2039,4 +2039,840 @@ class LEn extends L {
 
   @override
   String get loose => 'Loose';
+
+  @override
+  String countBills(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countItems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countLines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countDistributors(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n distributors',
+      one: '1 distributor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countEarlierBills(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n earlier bills',
+      one: '1 earlier bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countRows(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n rows',
+      one: '1 row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addDistributor => 'Add distributor';
+
+  @override
+  String get saveDistributor => 'Save distributor';
+
+  @override
+  String get distributorNameRequired => 'Distributor name *';
+
+  @override
+  String get drugLicenceValidUpTo => 'Drug licence valid up to';
+
+  @override
+  String get openingBalanceOwed => 'Opening balance owed (₹)';
+
+  @override
+  String get distributorBillsReturnsAndDuesF2 =>
+      'Distributor bills, returns and dues · F2 new bill · Ctrl+F2 bill list';
+
+  @override
+  String get purchaseBills => 'Purchase bills';
+
+  @override
+  String get returnsToDistributor => 'Returns to distributor';
+
+  @override
+  String get distributorsDues => 'Distributors & dues';
+
+  @override
+  String get returns => 'Returns';
+
+  @override
+  String get distributors => 'Distributors';
+
+  @override
+  String get bill3 => 'Bill';
+
+  @override
+  String get invoiceNo => 'Invoice no.';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get enteredBy => 'Entered by';
+
+  @override
+  String get selectAPurchaseBillFirst => 'Select a purchase bill first.';
+
+  @override
+  String get cancelPurchase => 'Cancel purchase';
+
+  @override
+  String cancelItsStockIsTakenBack(Object id) {
+    return 'Cancel $id? Its stock is taken back out of inventory.';
+  }
+
+  @override
+  String get cancelBill => 'Cancel bill';
+
+  @override
+  String cancelled2(Object id) {
+    return '$id cancelled.';
+  }
+
+  @override
+  String gst3(Object bill, Object total, Object tax) {
+    return '$bill · $total · GST $tax';
+  }
+
+  @override
+  String get noPurchaseBillsInThisPeriod => 'No purchase bills in this period.';
+
+  @override
+  String get viewBill => 'View bill';
+
+  @override
+  String invoice2(Object distributorName, Object invoiceNo) {
+    return '$distributorName · invoice $invoiceNo';
+  }
+
+  @override
+  String enteredBy2(
+    Object id,
+    Object date,
+    Object payment,
+    Object status,
+    Object createdBy,
+  ) {
+    return '$id · $date · $payment · $status · entered by $createdBy';
+  }
+
+  @override
+  String get taxable => 'Taxable';
+
+  @override
+  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4) {
+    return 'Batch $cells · exp $cells2 · $cells3 × $cells4';
+  }
+
+  @override
+  String grossLineDiscountCashDiscountTaxable(
+    Object gross,
+    Object lineDiscount,
+    Object cashDiscountPct,
+    Object cashDiscount,
+    Object taxable,
+    Object tax,
+    Object extraDiscount,
+    Object creditNote,
+  ) {
+    return 'Gross $gross · line discount −$lineDiscount · cash discount $cashDiscountPct% −$cashDiscount · taxable $taxable · GST $tax\nExtra discount −$extraDiscount · credit note −$creditNote';
+  }
+
+  @override
+  String total2(Object total) {
+    return 'Total $total';
+  }
+
+  @override
+  String get purchased => 'Purchased';
+
+  @override
+  String get outstanding => 'Outstanding';
+
+  @override
+  String get creditNotes => 'Credit notes';
+
+  @override
+  String get lastBill => 'Last bill';
+
+  @override
+  String get lastPaid => 'Last paid';
+
+  @override
+  String get selectADistributorFirst => 'Select a distributor first.';
+
+  @override
+  String get onlyAnAdministratorCanRecordPayments =>
+      'Only an administrator can record payments to distributors.';
+
+  @override
+  String pay(Object name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String outstanding2(Object balance) {
+    return 'Outstanding $balance';
+  }
+
+  @override
+  String get amountPaidRequired => 'Amount paid (₹) *';
+
+  @override
+  String paymentToRecorded(Object name) {
+    return 'Payment to $name recorded.';
+  }
+
+  @override
+  String get noDistributorsYet => 'No distributors yet.';
+
+  @override
+  String get recordPaymentMade => 'Record payment made';
+
+  @override
+  String get paymentsMade => 'Payments made';
+
+  @override
+  String get noPaymentsRecordedYet => 'No payments recorded yet.';
+
+  @override
+  String get batchRequired => 'Batch *';
+
+  @override
+  String get expiryRequired => 'Expiry *';
+
+  @override
+  String get qtyPacksRequired => 'Qty (packs) *';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get ratePackRequired => 'Rate/pack ₹ *';
+
+  @override
+  String get disc2 => 'Disc %';
+
+  @override
+  String get gst4 => 'GST %';
+
+  @override
+  String get mrp2 => 'MRP ₹';
+
+  @override
+  String get salePrice => 'Sale price ₹';
+
+  @override
+  String notMatched(Object name) {
+    return 'not matched: $name';
+  }
+
+  @override
+  String get chooseTheProductFromTheList =>
+      'Choose the product from the list (add new products in Inventory first).';
+
+  @override
+  String isNotOneOfTheShop(Object name) {
+    return '\'$name\' is not one of the shop\'s products: pick the matching product above (or add it in Inventory), then Update line.';
+  }
+
+  @override
+  String get clearPurchase => 'Clear purchase';
+
+  @override
+  String get removeAllLines => 'Remove all lines?';
+
+  @override
+  String get fixTheLinesMarkedFirstTap =>
+      'Fix the lines marked ⚠ first (tap a line to change it).';
+
+  @override
+  String savedStockUpdated(Object id, Object invoiceNo, Object total) {
+    return '$id saved · $invoiceNo · $total · stock updated';
+  }
+
+  @override
+  String get distributorBillCsv => 'Distributor bill (CSV)';
+
+  @override
+  String get distributorRequired => 'Distributor *';
+
+  @override
+  String get newDistributor => 'New distributor';
+
+  @override
+  String get invoiceNoRequired => 'Invoice no. *';
+
+  @override
+  String get chooseADistributorToSeePast =>
+      'Choose a distributor to see past purchases and dues.';
+
+  @override
+  String get productRequired => 'Product *';
+
+  @override
+  String get updateLine => 'Update line';
+
+  @override
+  String get rateIsPerPackBeforeGst =>
+      'Rate is per pack before GST. Tap a line below to change it.';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get noLinesYetAddThemAbove =>
+      'No lines yet — add them above, or import the bill.';
+
+  @override
+  String get cashDiscount => 'Cash discount %';
+
+  @override
+  String get extraDiscount => 'Extra discount ₹';
+
+  @override
+  String get creditNote => 'Credit note ₹';
+
+  @override
+  String available(Object creditNotes) {
+    return 'available $creditNotes';
+  }
+
+  @override
+  String billTotal(Object total) {
+    return 'Bill total $total';
+  }
+
+  @override
+  String batchExpDiscGst(
+    Object batch,
+    Object expiry,
+    Object qty,
+    Object free,
+    Object rate,
+    Object disc,
+    Object gst,
+  ) {
+    return 'Batch $batch · exp $expiry · $qty+$free × ₹$rate · disc $disc% · GST $gst%';
+  }
+
+  @override
+  String get removeLine => 'Remove line';
+
+  @override
+  String column(Object i) {
+    return 'Column $i';
+  }
+
+  @override
+  String get matchTheBillSColumns => 'Match the bill\'s columns';
+
+  @override
+  String foundPhoebixGuessedTheColumnsFrom(Object row) {
+    return '$row found. Phoebix guessed the columns from their headings; change any that are wrong.';
+  }
+
+  @override
+  String get notInFile => '(not in file)';
+
+  @override
+  String get importLines => 'Import lines';
+
+  @override
+  String get chooseAProductAndBatch => 'Choose a product and batch.';
+
+  @override
+  String get enterHowManyToReturn => 'Enter how many to return.';
+
+  @override
+  String get chooseTheDistributorTheGoodsGo =>
+      'Choose the distributor the goods go back to.';
+
+  @override
+  String savedCreditNoteFromUseIt(
+    Object id,
+    Object total,
+    Object distributorName,
+  ) {
+    return '$id saved · credit note $total from $distributorName — use it on their next bill.';
+  }
+
+  @override
+  String get expiredAndExpiringWithin90Days =>
+      'Expired and expiring within 90 days';
+
+  @override
+  String get nothingIsExpiredOrCloseTo =>
+      'Nothing is expired or close to expiry.';
+
+  @override
+  String addToTheReturn(Object name) {
+    return 'Add $name to the return';
+  }
+
+  @override
+  String get returnToDistributor => 'Return to distributor';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get anyBatch => 'Any batch:';
+
+  @override
+  String exp(Object batch, Object expiry, Object stock) {
+    return '$batch · exp $expiry · $stock';
+  }
+
+  @override
+  String get looseUnits => '+ loose units';
+
+  @override
+  String get blankTheCost => 'Blank: the cost';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get nothingInThisReturnYet => 'Nothing in this return yet.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get saveReturnCreditNote => 'Save return / credit note';
+
+  @override
+  String get creditNote2 => 'Credit note';
+
+  @override
+  String get pastReturns => 'Past returns';
+
+  @override
+  String get noReturnsYet => 'No returns yet.';
+
+  @override
+  String distributorsSummary(Object bills, Object owed, Object credit) {
+    return '$bills · you owe $owed · credit notes $credit';
+  }
+
+  @override
+  String lastOn(Object date) {
+    return 'last $date';
+  }
+
+  @override
+  String creditAmount(Object amount) {
+    return 'credit $amount';
+  }
+
+  @override
+  String imported(Object lines) {
+    return 'Imported $lines';
+  }
+
+  @override
+  String needAProductChosen(Object n) {
+    return '$n need a product chosen';
+  }
+
+  @override
+  String distributorSummary(
+    Object bills,
+    Object amount,
+    Object last,
+    Object balance,
+    Object credit,
+    Object gstin,
+  ) {
+    return '$bills ($amount)$last · outstanding $balance · credit notes $credit$gstin';
+  }
+
+  @override
+  String purchaseTotals(
+    Object lines,
+    Object toFix,
+    Object gross,
+    Object discounts,
+    Object taxable,
+    Object tax,
+    Object extra,
+    Object creditNote,
+  ) {
+    return '$lines$toFix · Gross $gross · Discounts −$discounts · Taxable $taxable · GST $tax\nExtra −$extra · Credit note −$creditNote';
+  }
+
+  @override
+  String toFix(Object n) {
+    return ' (+$n to fix)';
+  }
+
+  @override
+  String get savePurchase => 'Save purchase';
+
+  @override
+  String get ratePack => 'Rate/pack ₹';
+
+  @override
+  String get atCost => 'at cost';
+
+  @override
+  String ratePerPack(Object rate) {
+    return '₹$rate per pack';
+  }
+
+  @override
+  String get damaged => 'Damaged';
+
+  @override
+  String get wrongItem => 'Wrong item';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get salesBills => 'Sales bills';
+
+  @override
+  String get paymentsDues => 'Payments & dues';
+
+  @override
+  String get shifts => 'Shifts';
+
+  @override
+  String get h1XRegisters => 'H1 / X registers';
+
+  @override
+  String get salesReturnsStockGstPaymentsAnd =>
+      'Sales, returns, stock, GST, payments and shifts · Ctrl+F1 sales report';
+
+  @override
+  String get exportSalesCsv => 'Export sales CSV';
+
+  @override
+  String get paymentMix => 'Payment mix';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get inventoryValueByCategory => 'Inventory value by category';
+
+  @override
+  String get noStockYet => 'No stock yet.';
+
+  @override
+  String get netSalesAfterReturns => 'Net sales (after returns)';
+
+  @override
+  String get invoices => 'Invoices';
+
+  @override
+  String get averageBasket => 'Average basket';
+
+  @override
+  String get inventoryValueSalePrice => 'Inventory value (sale price)';
+
+  @override
+  String get grossProfitKnownCost => 'Gross profit (known cost)';
+
+  @override
+  String get margin => 'Margin';
+
+  @override
+  String profitCountsOnlyItemsWhoseBatch(Object unknownCostSales) {
+    return 'Profit counts only items whose batch has a purchase rate (entered through Purchases); $unknownCostSales of sales had no known cost.';
+  }
+
+  @override
+  String get pay2 => 'Pay';
+
+  @override
+  String get returned => 'Returned';
+
+  @override
+  String get soldBy => 'Sold by';
+
+  @override
+  String get selectABillFirst => 'Select a bill first.';
+
+  @override
+  String get noPrescriptionWasAttachedToThis =>
+      'No prescription was attached to this bill.';
+
+  @override
+  String cancelTheStockGoesBackTo(Object id) {
+    return 'Cancel $id? The stock goes back to inventory and the customer\'s points are reversed.';
+  }
+
+  @override
+  String cancelled3(Object id, Object note) {
+    return '$id cancelled.\n\n$note';
+  }
+
+  @override
+  String returned2(Object bill, Object total, Object returned) {
+    return '$bill · $total · returned $returned';
+  }
+
+  @override
+  String get noBillsInThisPeriod => 'No bills in this period.';
+
+  @override
+  String get returnItems => 'Return items';
+
+  @override
+  String get repeatBill => 'Repeat bill';
+
+  @override
+  String get toEditABillCancelIt =>
+      'To edit a bill: cancel it, then Repeat bill and change it.';
+
+  @override
+  String get openInvoice => 'Open invoice';
+
+  @override
+  String get savePrescription => 'Save prescription';
+
+  @override
+  String get no2 => 'No.';
+
+  @override
+  String get customerDistributor => 'Customer / distributor';
+
+  @override
+  String get refundReason => 'Refund / reason';
+
+  @override
+  String fromCustomersToDistributors(
+    Object toCustomers,
+    Object toDistributors,
+  ) {
+    return 'From customers $toCustomers · to distributors $toDistributors';
+  }
+
+  @override
+  String get noReturnsInThisPeriod => 'No returns in this period.';
+
+  @override
+  String get valueAtCost => 'Value at cost';
+
+  @override
+  String get atPrice => 'At price';
+
+  @override
+  String get atMrp => 'At MRP';
+
+  @override
+  String get stockAtCost => 'Stock at cost';
+
+  @override
+  String get atSellingPrice => 'At selling price';
+
+  @override
+  String get noProductsYet => 'No products yet.';
+
+  @override
+  String get someBatchesHaveNoPurchaseRate =>
+      '* some batches have no purchase rate yet, so their cost is not counted.';
+
+  @override
+  String get gstRate => 'GST rate';
+
+  @override
+  String get salesTaxable => 'Sales taxable';
+
+  @override
+  String get outputGst => 'Output GST';
+
+  @override
+  String get purchasesTaxable => 'Purchases taxable';
+
+  @override
+  String get inputGst => 'Input GST';
+
+  @override
+  String get net => 'Net';
+
+  @override
+  String get gstOnSalesOutput => 'GST on sales (output)';
+
+  @override
+  String get gstOnPurchasesInput => 'GST on purchases (input)';
+
+  @override
+  String get netGstPayable => 'Net GST payable';
+
+  @override
+  String get noTaxableSalesOrPurchasesIn =>
+      'No taxable sales or purchases in this period.';
+
+  @override
+  String gst5(Object cells) {
+    return 'GST $cells';
+  }
+
+  @override
+  String outputInput(Object cells, Object cells2) {
+    return 'Output $cells · input $cells2';
+  }
+
+  @override
+  String get salesAreNetOfCustomerReturns =>
+      'Sales are net of customer returns; purchases net of returns to distributors. Use this as a summary for your GST return — your accountant files GSTR-1 / GSTR-3B.';
+
+  @override
+  String get salesByPaymentMode => 'Sales by payment mode';
+
+  @override
+  String get noSalesInThisPeriod => 'No sales in this period.';
+
+  @override
+  String get moneyReceivedAndPaid => 'Money received and paid';
+
+  @override
+  String get fromTo => 'From / to';
+
+  @override
+  String get noMoneyReceivedOrPaidIn =>
+      'No money received or paid in this period.';
+
+  @override
+  String get paidOut => 'Paid out';
+
+  @override
+  String get receivedFromCustomers => 'Received from customers';
+
+  @override
+  String get paidToDistributors => 'Paid to distributors';
+
+  @override
+  String get pharmacist => 'Pharmacist';
+
+  @override
+  String get opened => 'Opened';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get sales => 'Sales';
+
+  @override
+  String get cashSales => 'Cash sales';
+
+  @override
+  String get expectedCash => 'Expected cash';
+
+  @override
+  String get counted => 'Counted';
+
+  @override
+  String get difference => 'Difference';
+
+  @override
+  String get eachPharmacistOpensAShiftWith =>
+      'Each pharmacist opens a shift with the cash in the drawer and closes it with a count (menu → Start shift). Administrators see every shift.';
+
+  @override
+  String get noShiftsYet => 'No shifts yet.';
+
+  @override
+  String expectedCounted(Object bill, Object cells, Object cells2) {
+    return '$bill · expected $cells · counted $cells2';
+  }
+
+  @override
+  String get patient => 'Patient';
+
+  @override
+  String get patientAddress => 'Patient address';
+
+  @override
+  String get prescriber => 'Prescriber';
+
+  @override
+  String get regNo => 'Reg. no.';
+
+  @override
+  String get prescriberAddress => 'Prescriber address';
+
+  @override
+  String get qty => 'Qty';
+
+  @override
+  String cancelled4(Object invoice) {
+    return '$invoice (cancelled)';
+  }
+
+  @override
+  String get scheduleH1 => 'Schedule H1';
+
+  @override
+  String get scheduleX => 'Schedule X';
+
+  @override
+  String get eachSaleOfAScheduleH1 =>
+      'Each sale of a Schedule H1 or X medicine, with the patient and prescriber as the bill recorded them. Keep the register for three years from the last entry.';
+
+  @override
+  String dr3(Object cells, Object cells2, Object cells3, Object cells4) {
+    return '$cells · $cells2 · $cells3 · Dr $cells4';
+  }
+
+  @override
+  String get low => 'Low';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String noScheduleMedicinesSoldInThis(Object schedule) {
+    return 'No Schedule $schedule medicines sold in this period.';
+  }
 }

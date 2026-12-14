@@ -811,7 +811,7 @@ class LTe extends L {
   }
 
   @override
-  String gst(Object tax) {
+  String gstLine(Object tax) {
     return 'GST  $tax';
   }
 
@@ -891,7 +891,7 @@ class LTe extends L {
   }
 
   @override
-  String add(Object name) {
+  String addName(Object name) {
     return '$name జోడించండి';
   }
 
@@ -1699,7 +1699,7 @@ class LTe extends L {
   String get hsn => 'HSN';
 
   @override
-  String get gst2 => 'GST';
+  String get gst => 'GST';
 
   @override
   String get perStrip2 => 'స్ట్రిప్‌కు';
@@ -2047,4 +2047,840 @@ class LTe extends L {
 
   @override
   String get loose => 'విడిగా';
+
+  @override
+  String countBills(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n బిల్లులు',
+      one: '1 బిల్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countItems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ఐటమ్‌లు',
+      one: '1 ఐటమ్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countLines(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n లైన్‌లు',
+      one: '1 లైన్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countDistributors(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n డిస్ట్రిబ్యూటర్లు',
+      one: '1 డిస్ట్రిబ్యూటర్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countEarlierBills(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n పాత బిల్లులు',
+      one: '1 పాత బిల్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countRows(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n వరుసలు',
+      one: '1 వరుస',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addDistributor => 'డిస్ట్రిబ్యూటర్‌ను జోడించండి';
+
+  @override
+  String get saveDistributor => 'డిస్ట్రిబ్యూటర్‌ను సేవ్ చేయండి';
+
+  @override
+  String get distributorNameRequired => 'డిస్ట్రిబ్యూటర్ పేరు *';
+
+  @override
+  String get drugLicenceValidUpTo => 'డ్రగ్ లైసెన్స్ చెల్లుబాటు తేదీ';
+
+  @override
+  String get openingBalanceOwed => 'ప్రారంభ బాకీ (₹)';
+
+  @override
+  String get distributorBillsReturnsAndDuesF2 =>
+      'డిస్ట్రిబ్యూటర్ బిల్లులు, రిటర్న్‌లు, బాకీలు · F2 కొత్త బిల్ · Ctrl+F2 బిల్లుల జాబితా';
+
+  @override
+  String get purchaseBills => 'కొనుగోలు బిల్లులు';
+
+  @override
+  String get returnsToDistributor => 'డిస్ట్రిబ్యూటర్‌కు రిటర్న్‌లు';
+
+  @override
+  String get distributorsDues => 'డిస్ట్రిబ్యూటర్లు & బాకీలు';
+
+  @override
+  String get returns => 'రిటర్న్‌లు';
+
+  @override
+  String get distributors => 'డిస్ట్రిబ్యూటర్లు';
+
+  @override
+  String get bill3 => 'బిల్';
+
+  @override
+  String get invoiceNo => 'ఇన్వాయిస్ నం.';
+
+  @override
+  String get payment => 'చెల్లింపు';
+
+  @override
+  String get enteredBy => 'నమోదు చేసినవారు';
+
+  @override
+  String get selectAPurchaseBillFirst => 'ముందుగా ఒక కొనుగోలు బిల్ ఎంచుకోండి.';
+
+  @override
+  String get cancelPurchase => 'కొనుగోలు రద్దు చేయండి';
+
+  @override
+  String cancelItsStockIsTakenBack(Object id) {
+    return '$id రద్దు చేయాలా? దాని స్టాక్ ఇన్వెంటరీ నుండి తీసివేయబడుతుంది.';
+  }
+
+  @override
+  String get cancelBill => 'బిల్ రద్దు చేయండి';
+
+  @override
+  String cancelled2(Object id) {
+    return '$id రద్దు అయింది.';
+  }
+
+  @override
+  String gst3(Object bill, Object total, Object tax) {
+    return '$bill · $total · GST $tax';
+  }
+
+  @override
+  String get noPurchaseBillsInThisPeriod => 'ఈ కాలంలో కొనుగోలు బిల్లులు లేవు.';
+
+  @override
+  String get viewBill => 'బిల్ చూడండి';
+
+  @override
+  String invoice2(Object distributorName, Object invoiceNo) {
+    return '$distributorName · ఇన్వాయిస్ $invoiceNo';
+  }
+
+  @override
+  String enteredBy2(
+    Object id,
+    Object date,
+    Object payment,
+    Object status,
+    Object createdBy,
+  ) {
+    return '$id · $date · $payment · $status · నమోదు చేసినవారు $createdBy';
+  }
+
+  @override
+  String get taxable => 'పన్ను విధించదగినది';
+
+  @override
+  String batchExp4(Object cells, Object cells2, Object cells3, Object cells4) {
+    return 'బ్యాచ్ $cells · గడువు $cells2 · $cells3 × $cells4';
+  }
+
+  @override
+  String grossLineDiscountCashDiscountTaxable(
+    Object gross,
+    Object lineDiscount,
+    Object cashDiscountPct,
+    Object cashDiscount,
+    Object taxable,
+    Object tax,
+    Object extraDiscount,
+    Object creditNote,
+  ) {
+    return 'స్థూల $gross · లైన్ డిస్కౌంట్ −$lineDiscount · నగదు డిస్కౌంట్ $cashDiscountPct% −$cashDiscount · పన్ను విధించదగినది $taxable · GST $tax\nఅదనపు డిస్కౌంట్ −$extraDiscount · క్రెడిట్ నోట్ −$creditNote';
+  }
+
+  @override
+  String total2(Object total) {
+    return 'మొత్తం $total';
+  }
+
+  @override
+  String get purchased => 'కొన్నది';
+
+  @override
+  String get outstanding => 'బాకీ ఉన్నది';
+
+  @override
+  String get creditNotes => 'క్రెడిట్ నోట్లు';
+
+  @override
+  String get lastBill => 'చివరి బిల్';
+
+  @override
+  String get lastPaid => 'చివరి చెల్లింపు';
+
+  @override
+  String get selectADistributorFirst =>
+      'ముందుగా ఒక డిస్ట్రిబ్యూటర్‌ను ఎంచుకోండి.';
+
+  @override
+  String get onlyAnAdministratorCanRecordPayments =>
+      'అడ్మినిస్ట్రేటర్ మాత్రమే డిస్ట్రిబ్యూటర్లకు చెల్లింపులు నమోదు చేయగలరు.';
+
+  @override
+  String pay(Object name) {
+    return '$name కు చెల్లించండి';
+  }
+
+  @override
+  String outstanding2(Object balance) {
+    return 'బాకీ $balance';
+  }
+
+  @override
+  String get amountPaidRequired => 'చెల్లించిన మొత్తం (₹) *';
+
+  @override
+  String paymentToRecorded(Object name) {
+    return '$name కు చెల్లింపు నమోదైంది.';
+  }
+
+  @override
+  String get noDistributorsYet => 'ఇంకా డిస్ట్రిబ్యూటర్లు లేరు.';
+
+  @override
+  String get recordPaymentMade => 'చేసిన చెల్లింపు నమోదు చేయండి';
+
+  @override
+  String get paymentsMade => 'చేసిన చెల్లింపులు';
+
+  @override
+  String get noPaymentsRecordedYet => 'ఇంకా చెల్లింపులు నమోదు కాలేదు.';
+
+  @override
+  String get batchRequired => 'బ్యాచ్ *';
+
+  @override
+  String get expiryRequired => 'గడువు *';
+
+  @override
+  String get qtyPacksRequired => 'పరిమాణం (ప్యాక్‌లు) *';
+
+  @override
+  String get free => 'ఉచితం';
+
+  @override
+  String get ratePackRequired => 'రేటు/ప్యాక్ ₹ *';
+
+  @override
+  String get disc2 => 'డిస్క్ %';
+
+  @override
+  String get gst4 => 'GST %';
+
+  @override
+  String get mrp2 => 'MRP ₹';
+
+  @override
+  String get salePrice => 'అమ్మకపు ధర ₹';
+
+  @override
+  String notMatched(Object name) {
+    return 'సరిపోలలేదు: $name';
+  }
+
+  @override
+  String get chooseTheProductFromTheList =>
+      'జాబితా నుండి ప్రోడక్ట్ ఎంచుకోండి (కొత్త ప్రోడక్ట్‌లను ముందుగా ఇన్వెంటరీలో జోడించండి).';
+
+  @override
+  String isNotOneOfTheShop(Object name) {
+    return '\'$name\' షాప్ ప్రోడక్ట్‌లలో లేదు: పైన సరిపోయే ప్రోడక్ట్ ఎంచుకోండి (లేదా ఇన్వెంటరీలో జోడించండి), తర్వాత లైన్ నవీకరించండి.';
+  }
+
+  @override
+  String get clearPurchase => 'కొనుగోలు ఖాళీ చేయండి';
+
+  @override
+  String get removeAllLines => 'అన్ని లైన్‌లు తీసివేయాలా?';
+
+  @override
+  String get fixTheLinesMarkedFirstTap =>
+      'ముందుగా ⚠ గుర్తు ఉన్న లైన్‌లు సరిచేయండి (మార్చడానికి లైన్‌ను నొక్కండి).';
+
+  @override
+  String savedStockUpdated(Object id, Object invoiceNo, Object total) {
+    return '$id సేవ్ అయింది · $invoiceNo · $total · స్టాక్ నవీకరించబడింది';
+  }
+
+  @override
+  String get distributorBillCsv => 'డిస్ట్రిబ్యూటర్ బిల్ (CSV)';
+
+  @override
+  String get distributorRequired => 'డిస్ట్రిబ్యూటర్ *';
+
+  @override
+  String get newDistributor => 'కొత్త డిస్ట్రిబ్యూటర్';
+
+  @override
+  String get invoiceNoRequired => 'ఇన్వాయిస్ నం. *';
+
+  @override
+  String get chooseADistributorToSeePast =>
+      'పాత కొనుగోళ్లు, బాకీలు చూడటానికి డిస్ట్రిబ్యూటర్‌ను ఎంచుకోండి.';
+
+  @override
+  String get productRequired => 'ప్రోడక్ట్ *';
+
+  @override
+  String get updateLine => 'లైన్ నవీకరించండి';
+
+  @override
+  String get rateIsPerPackBeforeGst =>
+      'రేటు GST కి ముందు ప్యాక్‌కు. మార్చడానికి కింది లైన్‌ను నొక్కండి.';
+
+  @override
+  String get clearAll => 'అన్నీ ఖాళీ చేయండి';
+
+  @override
+  String get noLinesYetAddThemAbove =>
+      'ఇంకా లైన్‌లు లేవు — పైన జోడించండి, లేదా బిల్ దిగుమతి చేయండి.';
+
+  @override
+  String get cashDiscount => 'నగదు డిస్కౌంట్ %';
+
+  @override
+  String get extraDiscount => 'అదనపు డిస్కౌంట్ ₹';
+
+  @override
+  String get creditNote => 'క్రెడిట్ నోట్ ₹';
+
+  @override
+  String available(Object creditNotes) {
+    return 'అందుబాటులో $creditNotes';
+  }
+
+  @override
+  String billTotal(Object total) {
+    return 'బిల్ మొత్తం $total';
+  }
+
+  @override
+  String batchExpDiscGst(
+    Object batch,
+    Object expiry,
+    Object qty,
+    Object free,
+    Object rate,
+    Object disc,
+    Object gst,
+  ) {
+    return 'బ్యాచ్ $batch · గడువు $expiry · $qty+$free × ₹$rate · డిస్క్ $disc% · GST $gst%';
+  }
+
+  @override
+  String get removeLine => 'లైన్ తీసివేయండి';
+
+  @override
+  String column(Object i) {
+    return 'కాలమ్ $i';
+  }
+
+  @override
+  String get matchTheBillSColumns => 'బిల్ కాలమ్‌లను సరిపోల్చండి';
+
+  @override
+  String foundPhoebixGuessedTheColumnsFrom(Object row) {
+    return '$row దొరికాయి. శీర్షికల నుండి Phoebix కాలమ్‌లను ఊహించింది; తప్పుగా ఉన్నవి మార్చండి.';
+  }
+
+  @override
+  String get notInFile => '(ఫైల్‌లో లేదు)';
+
+  @override
+  String get importLines => 'లైన్‌లు దిగుమతి చేయండి';
+
+  @override
+  String get chooseAProductAndBatch => 'ప్రోడక్ట్, బ్యాచ్ ఎంచుకోండి.';
+
+  @override
+  String get enterHowManyToReturn => 'ఎన్ని తిరిగి ఇవ్వాలో నమోదు చేయండి.';
+
+  @override
+  String get chooseTheDistributorTheGoodsGo =>
+      'సరుకు తిరిగి వెళ్ళే డిస్ట్రిబ్యూటర్‌ను ఎంచుకోండి.';
+
+  @override
+  String savedCreditNoteFromUseIt(
+    Object id,
+    Object total,
+    Object distributorName,
+  ) {
+    return '$id సేవ్ అయింది · $distributorName నుండి క్రెడిట్ నోట్ $total — వారి తదుపరి బిల్‌లో వాడండి.';
+  }
+
+  @override
+  String get expiredAndExpiringWithin90Days =>
+      'గడువు తీరినవి, 90 రోజుల్లో తీరేవి';
+
+  @override
+  String get nothingIsExpiredOrCloseTo =>
+      'గడువు తీరినవి లేదా దగ్గరపడినవి ఏమీ లేవు.';
+
+  @override
+  String addToTheReturn(Object name) {
+    return '$name ను రిటర్న్‌లో చేర్చండి';
+  }
+
+  @override
+  String get returnToDistributor => 'డిస్ట్రిబ్యూటర్‌కు రిటర్న్';
+
+  @override
+  String get reason => 'కారణం';
+
+  @override
+  String get anyBatch => 'ఏ బ్యాచ్ అయినా:';
+
+  @override
+  String exp(Object batch, Object expiry, Object stock) {
+    return '$batch · గడువు $expiry · $stock';
+  }
+
+  @override
+  String get looseUnits => '+ విడి యూనిట్లు';
+
+  @override
+  String get blankTheCost => 'ఖాళీ: ఖరీదు ధర';
+
+  @override
+  String get add => 'జోడించండి';
+
+  @override
+  String get nothingInThisReturnYet => 'ఈ రిటర్న్‌లో ఇంకా ఏమీ లేదు.';
+
+  @override
+  String get remove => 'తీసివేయండి';
+
+  @override
+  String get saveReturnCreditNote => 'రిటర్న్ / క్రెడిట్ నోట్ సేవ్ చేయండి';
+
+  @override
+  String get creditNote2 => 'క్రెడిట్ నోట్';
+
+  @override
+  String get pastReturns => 'పాత రిటర్న్‌లు';
+
+  @override
+  String get noReturnsYet => 'ఇంకా రిటర్న్‌లు లేవు.';
+
+  @override
+  String distributorsSummary(Object bills, Object owed, Object credit) {
+    return '$bills · మీ బాకీ $owed · క్రెడిట్ నోట్లు $credit';
+  }
+
+  @override
+  String lastOn(Object date) {
+    return 'చివరిది $date';
+  }
+
+  @override
+  String creditAmount(Object amount) {
+    return 'క్రెడిట్ $amount';
+  }
+
+  @override
+  String imported(Object lines) {
+    return '$lines దిగుమతి అయ్యాయి';
+  }
+
+  @override
+  String needAProductChosen(Object n) {
+    return '$n కు ప్రోడక్ట్ ఎంచుకోవాలి';
+  }
+
+  @override
+  String distributorSummary(
+    Object bills,
+    Object amount,
+    Object last,
+    Object balance,
+    Object credit,
+    Object gstin,
+  ) {
+    return '$bills ($amount)$last · బాకీ $balance · క్రెడిట్ నోట్లు $credit$gstin';
+  }
+
+  @override
+  String purchaseTotals(
+    Object lines,
+    Object toFix,
+    Object gross,
+    Object discounts,
+    Object taxable,
+    Object tax,
+    Object extra,
+    Object creditNote,
+  ) {
+    return '$lines$toFix · స్థూల $gross · డిస్కౌంట్లు −$discounts · పన్ను విధించదగినది $taxable · GST $tax\nఅదనపు −$extra · క్రెడిట్ నోట్ −$creditNote';
+  }
+
+  @override
+  String toFix(Object n) {
+    return ' (+$n సరిచేయాలి)';
+  }
+
+  @override
+  String get savePurchase => 'కొనుగోలు సేవ్ చేయండి';
+
+  @override
+  String get ratePack => 'రేటు/ప్యాక్ ₹';
+
+  @override
+  String get atCost => 'ఖరీదు ధరకు';
+
+  @override
+  String ratePerPack(Object rate) {
+    return 'ప్యాక్‌కు ₹$rate';
+  }
+
+  @override
+  String get damaged => 'దెబ్బతిన్నది';
+
+  @override
+  String get wrongItem => 'తప్పు ఐటమ్';
+
+  @override
+  String get other => 'ఇతరం';
+
+  @override
+  String get overview => 'సారాంశం';
+
+  @override
+  String get salesBills => 'అమ్మకపు బిల్లులు';
+
+  @override
+  String get paymentsDues => 'చెల్లింపులు & బాకీలు';
+
+  @override
+  String get shifts => 'షిఫ్ట్‌లు';
+
+  @override
+  String get h1XRegisters => 'H1 / X రిజిస్టర్లు';
+
+  @override
+  String get salesReturnsStockGstPaymentsAnd =>
+      'అమ్మకాలు, రిటర్న్‌లు, స్టాక్, GST, చెల్లింపులు, షిఫ్ట్‌లు · Ctrl+F1 అమ్మకాల రిపోర్ట్';
+
+  @override
+  String get exportSalesCsv => 'అమ్మకాల CSV ఎగుమతి';
+
+  @override
+  String get paymentMix => 'చెల్లింపుల విభజన';
+
+  @override
+  String get method => 'విధానం';
+
+  @override
+  String get inventoryValueByCategory => 'వర్గాల వారీగా ఇన్వెంటరీ విలువ';
+
+  @override
+  String get noStockYet => 'ఇంకా స్టాక్ లేదు.';
+
+  @override
+  String get netSalesAfterReturns => 'నికర అమ్మకాలు (రిటర్న్‌ల తర్వాత)';
+
+  @override
+  String get invoices => 'ఇన్వాయిస్‌లు';
+
+  @override
+  String get averageBasket => 'సగటు బిల్';
+
+  @override
+  String get inventoryValueSalePrice => 'ఇన్వెంటరీ విలువ (అమ్మకపు ధర)';
+
+  @override
+  String get grossProfitKnownCost => 'స్థూల లాభం (తెలిసిన ఖరీదు)';
+
+  @override
+  String get margin => 'మార్జిన్';
+
+  @override
+  String profitCountsOnlyItemsWhoseBatch(Object unknownCostSales) {
+    return 'కొనుగోలు రేటు ఉన్న బ్యాచ్‌ల ఐటమ్‌లకే లాభం లెక్కిస్తుంది (కొనుగోళ్ల ద్వారా నమోదైనవి); $unknownCostSales అమ్మకాలకు ఖరీదు తెలియదు.';
+  }
+
+  @override
+  String get pay2 => 'చెల్లింపు';
+
+  @override
+  String get returned => 'తిరిగి ఇచ్చినది';
+
+  @override
+  String get soldBy => 'అమ్మినవారు';
+
+  @override
+  String get selectABillFirst => 'ముందుగా ఒక బిల్ ఎంచుకోండి.';
+
+  @override
+  String get noPrescriptionWasAttachedToThis =>
+      'ఈ బిల్‌కు ప్రిస్క్రిప్షన్ జత చేయలేదు.';
+
+  @override
+  String cancelTheStockGoesBackTo(Object id) {
+    return '$id రద్దు చేయాలా? స్టాక్ ఇన్వెంటరీకి తిరిగి వెళ్తుంది, కస్టమర్ పాయింట్లు వెనక్కి తీసుకోబడతాయి.';
+  }
+
+  @override
+  String cancelled3(Object id, Object note) {
+    return '$id రద్దు అయింది.\n\n$note';
+  }
+
+  @override
+  String returned2(Object bill, Object total, Object returned) {
+    return '$bill · $total · తిరిగి ఇచ్చినది $returned';
+  }
+
+  @override
+  String get noBillsInThisPeriod => 'ఈ కాలంలో బిల్లులు లేవు.';
+
+  @override
+  String get returnItems => 'ఐటమ్‌లు తిరిగి తీసుకోండి';
+
+  @override
+  String get repeatBill => 'బిల్ మళ్ళీ చేయండి';
+
+  @override
+  String get toEditABillCancelIt =>
+      'బిల్ మార్చాలంటే: రద్దు చేసి, బిల్ మళ్ళీ చేయండి నొక్కి మార్చండి.';
+
+  @override
+  String get openInvoice => 'ఇన్వాయిస్ తెరవండి';
+
+  @override
+  String get savePrescription => 'ప్రిస్క్రిప్షన్ సేవ్ చేయండి';
+
+  @override
+  String get no2 => 'నం.';
+
+  @override
+  String get customerDistributor => 'కస్టమర్ / డిస్ట్రిబ్యూటర్';
+
+  @override
+  String get refundReason => 'రీఫండ్ / కారణం';
+
+  @override
+  String fromCustomersToDistributors(
+    Object toCustomers,
+    Object toDistributors,
+  ) {
+    return 'కస్టమర్ల నుండి $toCustomers · డిస్ట్రిబ్యూటర్లకు $toDistributors';
+  }
+
+  @override
+  String get noReturnsInThisPeriod => 'ఈ కాలంలో రిటర్న్‌లు లేవు.';
+
+  @override
+  String get valueAtCost => 'ఖరీదు ధరలో విలువ';
+
+  @override
+  String get atPrice => 'అమ్మకపు ధరలో';
+
+  @override
+  String get atMrp => 'MRP లో';
+
+  @override
+  String get stockAtCost => 'ఖరీదు ధరలో స్టాక్';
+
+  @override
+  String get atSellingPrice => 'అమ్మకపు ధరలో';
+
+  @override
+  String get noProductsYet => 'ఇంకా ప్రోడక్ట్‌లు లేవు.';
+
+  @override
+  String get someBatchesHaveNoPurchaseRate =>
+      '* కొన్ని బ్యాచ్‌లకు ఇంకా కొనుగోలు రేటు లేదు, కాబట్టి వాటి ఖరీదు లెక్కలోకి రాలేదు.';
+
+  @override
+  String get gstRate => 'GST రేటు';
+
+  @override
+  String get salesTaxable => 'పన్ను విధించదగిన అమ్మకాలు';
+
+  @override
+  String get outputGst => 'అవుట్‌పుట్ GST';
+
+  @override
+  String get purchasesTaxable => 'పన్ను విధించదగిన కొనుగోళ్లు';
+
+  @override
+  String get inputGst => 'ఇన్‌పుట్ GST';
+
+  @override
+  String get net => 'నికరం';
+
+  @override
+  String get gstOnSalesOutput => 'అమ్మకాలపై GST (అవుట్‌పుట్)';
+
+  @override
+  String get gstOnPurchasesInput => 'కొనుగోళ్లపై GST (ఇన్‌పుట్)';
+
+  @override
+  String get netGstPayable => 'చెల్లించాల్సిన నికర GST';
+
+  @override
+  String get noTaxableSalesOrPurchasesIn =>
+      'ఈ కాలంలో పన్ను విధించదగిన అమ్మకాలు లేదా కొనుగోళ్లు లేవు.';
+
+  @override
+  String gst5(Object cells) {
+    return 'GST $cells';
+  }
+
+  @override
+  String outputInput(Object cells, Object cells2) {
+    return 'అవుట్‌పుట్ $cells · ఇన్‌పుట్ $cells2';
+  }
+
+  @override
+  String get salesAreNetOfCustomerReturns =>
+      'అమ్మకాలు కస్టమర్ రిటర్న్‌లు తీసివేసినవి; కొనుగోళ్లు డిస్ట్రిబ్యూటర్ రిటర్న్‌లు తీసివేసినవి. దీన్ని మీ GST రిటర్న్ సారాంశంగా వాడండి — GSTR-1 / GSTR-3B మీ అకౌంటెంట్ ఫైల్ చేస్తారు.';
+
+  @override
+  String get salesByPaymentMode => 'చెల్లింపు విధానం వారీగా అమ్మకాలు';
+
+  @override
+  String get noSalesInThisPeriod => 'ఈ కాలంలో అమ్మకాలు లేవు.';
+
+  @override
+  String get moneyReceivedAndPaid => 'వచ్చిన, చెల్లించిన డబ్బు';
+
+  @override
+  String get fromTo => 'నుండి / కు';
+
+  @override
+  String get noMoneyReceivedOrPaidIn => 'ఈ కాలంలో డబ్బు రాలేదు, చెల్లించలేదు.';
+
+  @override
+  String get paidOut => 'చెల్లించినది';
+
+  @override
+  String get receivedFromCustomers => 'కస్టమర్ల నుండి వచ్చినది';
+
+  @override
+  String get paidToDistributors => 'డిస్ట్రిబ్యూటర్లకు చెల్లించినది';
+
+  @override
+  String get pharmacist => 'ఫార్మసిస్ట్';
+
+  @override
+  String get opened => 'ప్రారంభం';
+
+  @override
+  String get closed => 'ముగింపు';
+
+  @override
+  String get sales => 'అమ్మకాలు';
+
+  @override
+  String get cashSales => 'నగదు అమ్మకాలు';
+
+  @override
+  String get expectedCash => 'ఉండాల్సిన నగదు';
+
+  @override
+  String get counted => 'లెక్కించినది';
+
+  @override
+  String get difference => 'తేడా';
+
+  @override
+  String get eachPharmacistOpensAShiftWith =>
+      'ప్రతి ఫార్మసిస్ట్ డ్రాయర్‌లోని నగదుతో షిఫ్ట్ ప్రారంభించి, లెక్కించి ముగిస్తారు (మెనూ → షిఫ్ట్ ప్రారంభించండి). అడ్మినిస్ట్రేటర్లు అన్ని షిఫ్ట్‌లు చూస్తారు.';
+
+  @override
+  String get noShiftsYet => 'ఇంకా షిఫ్ట్‌లు లేవు.';
+
+  @override
+  String expectedCounted(Object bill, Object cells, Object cells2) {
+    return '$bill · ఉండాల్సింది $cells · లెక్కించినది $cells2';
+  }
+
+  @override
+  String get patient => 'పేషెంట్';
+
+  @override
+  String get patientAddress => 'పేషెంట్ చిరునామా';
+
+  @override
+  String get prescriber => 'ప్రిస్క్రైబర్';
+
+  @override
+  String get regNo => 'రిజి. నం.';
+
+  @override
+  String get prescriberAddress => 'ప్రిస్క్రైబర్ చిరునామా';
+
+  @override
+  String get qty => 'పరిమాణం';
+
+  @override
+  String cancelled4(Object invoice) {
+    return '$invoice (రద్దు)';
+  }
+
+  @override
+  String get scheduleH1 => 'షెడ్యూల్ H1';
+
+  @override
+  String get scheduleX => 'షెడ్యూల్ X';
+
+  @override
+  String get eachSaleOfAScheduleH1 =>
+      'షెడ్యూల్ H1 లేదా X మందు ప్రతి అమ్మకం, బిల్‌లో నమోదైన పేషెంట్, ప్రిస్క్రైబర్ వివరాలతో. చివరి నమోదు నుండి మూడేళ్ల పాటు రిజిస్టర్ ఉంచండి.';
+
+  @override
+  String dr3(Object cells, Object cells2, Object cells3, Object cells4) {
+    return '$cells · $cells2 · $cells3 · డా. $cells4';
+  }
+
+  @override
+  String get low => 'తక్కువ';
+
+  @override
+  String get outOfStock => 'స్టాక్ లేదు';
+
+  @override
+  String noScheduleMedicinesSoldInThis(Object schedule) {
+    return 'ఈ కాలంలో షెడ్యూల్ $schedule మందులు అమ్మలేదు.';
+  }
 }

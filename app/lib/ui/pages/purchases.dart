@@ -8,7 +8,6 @@ import '../../api/api.dart';
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/trade.dart' as trade;
-import 'package:phoebix_core/text.dart';
 import '../printing.dart';
 import '../state.dart';
 import '../tables.dart';
@@ -16,6 +15,7 @@ import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 import 'purchase_entry.dart';
 import 'purchase_returns.dart';
+import '../words.dart';
 
 const purchaseTabs = ['entry', 'list', 'returns', 'distributors'];
 
@@ -99,17 +99,18 @@ class _PurchasesPageState extends State<PurchasesPage> with SingleTickerProvider
 
   Future<Json?> _addDistributor() async {
     Json? created;
-    await showForm(context, title: 'Add distributor', submitText: 'Save distributor', fields: [
-      const FieldSpec('name', 'Distributor name *'), const FieldSpec('phone', 'Phone'), const FieldSpec('email', 'Email'),
-      const FieldSpec('gstin', 'GSTIN'), const FieldSpec('drugLicense', 'Drug licence no.'),
-      const FieldSpec('drugLicenseExpiry', 'Drug licence valid up to', kind: FieldKind.date, futureOnly: true),
-      const FieldSpec('address', 'Address'), const FieldSpec('state', 'State'),
-      if (_app.isAdmin) const FieldSpec('openingBalance', 'Opening balance owed (₹)', initial: '0'),
+    await showForm(context, title: context.l.addDistributor, submitText: context.l.saveDistributor, fields: [
+      FieldSpec('name', context.l.distributorNameRequired), FieldSpec('phone', context.l.phone), FieldSpec('email',
+          context.l.email),
+      FieldSpec('gstin', context.l.gstin), FieldSpec('drugLicense', context.l.drugLicenceNo),
+      FieldSpec('drugLicenseExpiry', context.l.drugLicenceValidUpTo, kind: FieldKind.date, futureOnly: true),
+      FieldSpec('address', context.l.address), FieldSpec('state', context.l.state),
+      if (_app.isAdmin) FieldSpec('openingBalance', context.l.openingBalanceOwed, initial: '0'),
     ], onSubmit: (v) async => created = await _app.api.record('purchases.addDistributor', {'data': v}));
     final added = created;
     if (added == null || !mounted) return null;
     _app.dataChanged();
-    toast(context, '${added.str('name')} added.');
+    toast(context, context.l.added2(added.str('name')));
     return added;
   }
 
@@ -117,18 +118,20 @@ class _PurchasesPageState extends State<PurchasesPage> with SingleTickerProvider
   Widget build(BuildContext context) {
     final wide = isWide(context);
     return PageFrame(
-      title: 'Purchases',
-      subtitle: wide ? 'Distributor bills, returns and dues · F2 new bill · Ctrl+F2 bill list' : null,
-      actions: [PageAction('Distributor', _addDistributor, icon: Icons.add_business_outlined)],
+      title: context.l.purchases,
+      subtitle: wide ? context.l.distributorBillsReturnsAndDuesF2 : null,
+      actions: [PageAction(context.l.distributor, _addDistributor, icon: Icons.add_business_outlined)],
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TabBar(
           controller: _tabs,
           isScrollable: !wide,
           tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
           tabs: wide
-              ? const [Tab(text: 'New purchase bill'), Tab(text: 'Purchase bills'), Tab(text: 'Returns to distributor'),
-                  Tab(text: 'Distributors & dues')]
-              : const [Tab(text: 'New bill'), Tab(text: 'Bills'), Tab(text: 'Returns'), Tab(text: 'Distributors')],
+              ? [Tab(text: context.l.newPurchaseBill), Tab(text: context.l.purchaseBills),
+                  Tab(text: context.l.returnsToDistributor),
+                  Tab(text: context.l.distributorsDues)]
+              : [Tab(text: context.l.newBill), Tab(text: context.l.bills), Tab(text: context.l.returns),
+                  Tab(text: context.l.distributors)],
         ),
         Expanded(
           child: TabBarView(controller: _tabs, children: [
@@ -156,9 +159,11 @@ class _PurchaseListState extends State<_PurchaseList> {
   var _range = DateRange.lastDays(30);
   String? _selected;
 
-  static const columns = [
-    Col('Date', 100), Col('Bill', 80), Col('Invoice no.', 120), Col('Distributor'), Col.right('Items', 60),
-    Col('Payment', 80), Col('Status', 90), Col.right('GST', 90), Col.right('Total', 110), Col('Entered by', 100),
+  List<Col> get columns => [
+    Col(context.l.date, 100), Col(context.l.bill3, 80), Col(context.l.invoiceNo, 120), Col(context.l.distributor),
+        Col.right(context.l.items, 60),
+    Col(context.l.payment, 80), Col(context.l.status, 90), Col.right(context.l.gst, 90), Col.right(context.l.total,
+        110), Col(context.l.enteredBy, 100),
   ];
 
   /// One label per pack received on the selected bill; products without a barcode get an in-store one.
@@ -176,18 +181,18 @@ class _PurchaseListState extends State<_PurchaseList> {
     final id = _selected;
     final app = AppScope.of(context, listen: false);
     if (id == null) {
-      toast(context, 'Select a purchase bill first.');
+      toast(context, context.l.selectAPurchaseBillFirst);
       return;
     }
-    if (!await confirm(context, 'Cancel purchase', 'Cancel $id? Its stock is taken back out of inventory.',
-        action: 'Cancel bill')) {
+    if (!await confirm(context, context.l.cancelPurchase, context.l.cancelItsStockIsTakenBack(id),
+        action: context.l.cancelBill)) {
       return;
     }
     if (!mounted) return;
     final done = await guard(context, () => app.api.call('purchases.cancel', {'purchaseId': id}));
     if (done == null || !mounted) return;
     app.dataChanged();
-    toast(context, '$id cancelled.');
+    toast(context, context.l.cancelled2(id));
   }
 
   @override
@@ -208,7 +213,8 @@ class _PurchaseListState extends State<_PurchaseList> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DateRangeBar(value: _range, onChanged: (r) => setState(() => _range = r)),
             gap(context, 8),
-            Text('${counted(data.integer('count'), 'bill')} · ${inr(data.money('total'))} · GST ${inr(data.money('tax'))}',
+            Text(context.l.gst3(context.count(data.integer('count'), 'bill'), inr(data.money('total')),
+                inr(data.money('tax'))),
                 style: TextStyles.muted),
             gap(context, 8),
             Expanded(
@@ -218,7 +224,7 @@ class _PurchaseListState extends State<_PurchaseList> {
                   columns: columns,
                   rows: rows,
                   selected: _selected,
-                  empty: 'No purchase bills in this period.',
+                  empty: context.l.noPurchaseBillsInThisPeriod,
                   onSelect: (id) => setState(() => _selected = id),
                   onOpen: (id) => showPurchase(context, id),
                   compact: (row) => ListTile(
@@ -233,12 +239,13 @@ class _PurchaseListState extends State<_PurchaseList> {
             gap(context, 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(onPressed: _selected == null ? null : () => showPurchase(context, _selected!),
-                  child: const Text('View bill')),
-              OutlinedButton(onPressed: _selected == null ? null : _labels, child: const Text('Print labels')),
+                  child: Text(context.l.viewBill)),
+              OutlinedButton(onPressed: _selected == null ? null : _labels, child: Text(context.l.printLabels)),
               if (app.isAdmin)
-                OutlinedButton(onPressed: _selected == null ? null : () => _cancel(reload), child: const Text('Cancel bill')),
+                OutlinedButton(onPressed: _selected == null ? null : () => _cancel(reload),
+                    child: Text(context.l.cancelBill)),
               OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-purchases.csv', columns, rows),
-                  icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
+                  icon: const Icon(Icons.download_outlined, size: 18), label: Text(context.l.exportCsv)),
             ]),
           ]),
         );
@@ -257,19 +264,21 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text('${p.str('distributorName')} · invoice ${p.str('invoiceNo')}'),
+      title: Text(context.l.invoice2(p.str('distributorName'), p.str('invoiceNo'))),
       scrollable: true,
       content: SizedBox(
         width: 760,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${p.str('id')} · ${p.str('date')} · ${p.str('payment')} · ${p.str('status')} · entered by ${p.str('createdBy')}',
+          Text(context.l.enteredBy2(p.str('id'), p.str('date'), p.str('payment'), p.str('status'), p.str('createdBy')),
               style: TextStyles.muted),
           gap(context, 10),
           SimpleTable(
             shrinkWrap: true,
-            columns: const [Col('Product'), Col('Batch', 90), Col('Expiry', 96), Col.right('Qty+free', 80),
-              Col.right('Rate', 80), Col.right('Disc', 60), Col.right('GST', 50), Col.right('Taxable', 90),
-              Col.right('Amount', 96)],
+            columns: [Col(context.l.product), Col(context.l.batch, 90), Col(context.l.expiry, 96),
+                Col.right(context.l.qtyFree, 80),
+              Col.right(context.l.rate, 80), Col.right(context.l.disc, 60), Col.right(context.l.gst, 50),
+                  Col.right(context.l.taxable, 90),
+              Col.right(context.l.amount, 96)],
             rows: [
               for (final (i, l) in p.objects('lines').indexed)
                 Cells('$i', [l.str('name'), l.str('batch'), l.str('expiry'), '${l.integer('qty')}+${l.integer('free')}',
@@ -277,18 +286,19 @@ Future<void> showPurchase(BuildContext context, String purchaseId) async {
                   inr(l.money('amount'))]),
             ],
             compact: (row) => ListTile(dense: true, title: Text(row.cells[0]),
-                subtitle: Text('Batch ${row.cells[1]} · exp ${row.cells[2]} · ${row.cells[3]} × ${row.cells[4]}'),
+                subtitle: Text(context.l.batchExp4(row.cells[1], row.cells[2], row.cells[3], row.cells[4])),
                 trailing: Text(row.cells[8])),
           ),
           gap(context, 10),
-          Text('Gross ${inr(t.money('gross'))} · line discount −${inr(t.money('lineDiscount'))} · cash discount '
-              '${pct(t.bp('cashDiscountPct'))}% −${inr(t.money('cashDiscount'))} · taxable ${inr(t.money('taxable'))} · '
-              'GST ${inr(t.money('tax'))}\nExtra discount −${inr(t.money('extraDiscount'))} · credit note '
-              '−${inr(t.money('creditNote'))}', textAlign: TextAlign.right, style: TextStyles.muted),
-          Align(alignment: Alignment.centerRight, child: Text('Total ${inr(t.money('total'))}', style: TextStyles.h2)),
+          Text(context.l.grossLineDiscountCashDiscountTaxable(inr(t.money('gross')), inr(t.money('lineDiscount')),
+              pct(t.bp('cashDiscountPct')), inr(t.money('cashDiscount')), inr(t.money('taxable')), inr(t.money('tax')),
+              inr(t.money('extraDiscount')), inr(t.money('creditNote'))), textAlign: TextAlign.right,
+              style: TextStyles.muted),
+          Align(alignment: Alignment.centerRight, child: Text(context.l.total2(inr(t.money('total'))),
+              style: TextStyles.h2)),
         ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.close))],
     ),
   );
 }
@@ -307,37 +317,40 @@ class _Distributors extends StatefulWidget {
 class _DistributorsState extends State<_Distributors> {
   String? _selected;
 
-  static const columns = [
-    Col('Distributor'), Col('Phone', 120), Col('GSTIN', 150), Col.right('Bills', 60), Col.right('Purchased', 110),
-    Col.right('Outstanding', 110), Col.right('Credit notes', 110), Col('Last bill', 100), Col('Last paid', 100),
+  List<Col> get columns => [
+    Col(context.l.distributor), Col(context.l.phone, 120), Col(context.l.gstin, 150), Col.right(context.l.bills, 60),
+        Col.right(context.l.purchased, 110),
+    Col.right(context.l.outstanding, 110), Col.right(context.l.creditNotes, 110), Col(context.l.lastBill, 100),
+        Col(context.l.lastPaid, 100),
   ];
 
   Future<void> _pay(List<Json> summaries) async {
     final app = AppScope.of(context, listen: false);
     final s = summaries.where((s) => s.obj('distributor').str('id') == _selected).firstOrNull;
     if (s == null) {
-      toast(context, 'Select a distributor first.');
+      toast(context, context.l.selectADistributorFirst);
       return;
     }
     if (!app.isAdmin) {
-      toast(context, 'Only an administrator can record payments to distributors.');
+      toast(context, context.l.onlyAnAdministratorCanRecordPayments);
       return;
     }
     final d = s.obj('distributor');
     final balance = s.money('balance');
     final done = await showForm(context,
-        title: 'Pay ${d.str('name')}',
-        note: 'Outstanding ${inr(balance)}',
+        title: context.l.pay(d.str('name')),
+        note: context.l.outstanding2(inr(balance)),
         fields: [
-          FieldSpec('amount', 'Amount paid (₹) *', initial: typedRupees(balance > 0 ? balance : 0)),
-          FieldSpec('mode', 'Paid by', kind: FieldKind.choice, options: trade.ledgerModes, initial: trade.ledgerModes.first),
-          const FieldSpec('note', 'Note'),
+          FieldSpec('amount', context.l.amountPaidRequired, initial: typedRupees(balance > 0 ? balance : 0)),
+          FieldSpec('mode', context.l.paidBy, kind: FieldKind.choice, options: trade.ledgerModes,
+              initial: trade.ledgerModes.first),
+          FieldSpec('note', context.l.note),
         ],
         onSubmit: (v) => app.api.call('purchases.payDistributor',
             {'distributorId': d.str('id'), 'amount': v['amount'], 'mode': v['mode'], 'note': v['note']}));
     if (done == null || !mounted) return;
     app.dataChanged();
-    toast(context, 'Payment to ${d.str('name')} recorded.');
+    toast(context, context.l.paymentToRecorded(d.str('name')));
   }
 
   @override
@@ -359,7 +372,8 @@ class _DistributorsState extends State<_Distributors> {
         final owed = summaries.fold(0, (sum, s) => sum + (s.money('balance') > 0 ? s.money('balance') : 0));
         final credit = summaries.fold(0, (sum, s) => sum + s.money('creditNotes'));
         return ListView(padding: const EdgeInsets.only(top: 12), children: [
-          Text('${counted(summaries.length, 'distributor')} · you owe ${inr(owed)} · credit notes ${inr(credit)}', style: TextStyles.muted),
+          Text(context.l.distributorsSummary(context.count(summaries.length, 'distributor'), inr(owed), inr(credit)),
+              style: TextStyles.muted),
           gap(context, 8),
           Card(
             clipBehavior: Clip.antiAlias,
@@ -368,35 +382,39 @@ class _DistributorsState extends State<_Distributors> {
               columns: columns,
               rows: rows,
               selected: _selected,
-              empty: 'No distributors yet.',
+              empty: context.l.noDistributorsYet,
               onSelect: (id) => setState(() => _selected = id),
               compact: (row) => ListTile(
                 selected: row.id == _selected,
                 title: Text(row.cells[0], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
-                subtitle: Text('${counted(int.tryParse(row.cells[3]) ?? 0, 'bill')}'
-                    '${row.cells[7].isEmpty || row.cells[7] == '—' ? '' : ' · last ${row.cells[7]}'} · credit ${row.cells[6]}'),
+                subtitle: Text('${context.count(int.tryParse(row.cells[3]) ?? 0, 'bill')}'
+                    '${row.cells[7].isEmpty || row.cells[7] == '—' ? '' : ' · ${context.l.lastOn(row.cells[7])}'}'
+                    ' · ${context.l.creditAmount(row.cells[6])}'),
                 trailing: Text(row.cells[5]),
               ),
             ),
           ),
           gap(context, 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add, size: 18), label: const Text('Add distributor')),
+            OutlinedButton.icon(onPressed: widget.onAdd, icon: const Icon(Icons.add, size: 18),
+                label: Text(context.l.addDistributor)),
             if (app.isAdmin)
-              FilledButton(onPressed: _selected == null ? null : () => _pay(summaries), child: const Text('Record payment made')),
+              FilledButton(onPressed: _selected == null ? null : () => _pay(summaries),
+                  child: Text(context.l.recordPaymentMade)),
             OutlinedButton.icon(onPressed: () => exportRows(context, 'phoebix-distributors.csv', columns, rows),
-                icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Export CSV')),
+                icon: const Icon(Icons.download_outlined, size: 18), label: Text(context.l.exportCsv)),
           ]),
           gap(context, 16),
-          const Text('Payments made', style: TextStyles.h2),
+          Text(context.l.paymentsMade, style: TextStyles.h2),
           gap(context, 6),
           Card(
             clipBehavior: Clip.antiAlias,
             child: SimpleTable(
               shrinkWrap: true,
-              columns: const [Col('Date', 100), Col('Distributor'), Col.right('Amount', 110), Col('Mode', 120),
-                Col('Note', 200), Col('By', 90)],
-              empty: 'No payments recorded yet.',
+              columns: [Col(context.l.date, 100), Col(context.l.distributor), Col.right(context.l.amount, 110),
+                  Col(context.l.mode, 120),
+                Col(context.l.note, 200), Col(context.l.by, 90)],
+              empty: context.l.noPaymentsRecordedYet,
               rows: [
                 for (final p in payments)
                   Cells('${p['id']}', [p.str('date'), p.str('partyName'), inr(p.money('amount')), p.str('mode'),
