@@ -24,7 +24,8 @@ extension Words on BuildContext {
       };
 }
 
-/// A stored value (a category, a stock filter, a status, Yes/No) in the chosen language. The value itself stays
+/// A stored value (a category, a stock filter, a status, Yes/No) or a form label kept in English in a constant,
+/// in the chosen language. The value itself stays
 /// English, as the services and other screens read it; unknown values show as they are.
 String shown(BuildContext context, String value) {
   final l = context.l;
@@ -53,6 +54,45 @@ String shown(BuildContext context, String value) {
     'Other' => l.other,
     'Low' => l.low,
     'Out of stock' => l.outOfStock,
+    'Store name' => l.storeName,
+    'Branch' => l.branch,
+    'City' => l.city,
+    'PIN code' => l.pinCode,
+    'Invoice prefix' => l.invoicePrefix,
+    'Registered pharmacist' => l.registeredPharmacist,
+    'Pharmacy Council reg. no.' => l.pharmacyCouncilRegNo,
+    'Account holder' => l.accountHolder,
+    'Bank name' => l.bankName,
+    'Account number' => l.accountNumber,
+    'IFSC' => l.ifsc,
+    'UPI ID' => l.upiId,
+    'Business name *' => l.businessNameRequired,
+    'As registered, for example Sri Lakshmi Medicals' => l.asRegisteredForExampleSriLakshmi,
+    'Owner name *' => l.ownerNameRequired,
+    'Mobile *' => l.mobileRequired,
+    'Email *' => l.emailRequired,
+    'Your licence key is sent here' => l.yourLicenceKeyIsSentHere,
+    'PAN' => l.pan,
+    'Store name *' => l.storeNameRequired,
+    'Printed on bills' => l.printedOnBills,
+    'Address *' => l.addressRequired,
+    'City *' => l.cityRequired,
+    'State *' => l.stateRequired,
+    'PIN code *' => l.pinCodeRequired,
+    'Store phone' => l.storePhone,
+    'Drug licence no. (Form 20) *' => l.drugLicenceNoForm20Required,
+    'YYYY-MM-DD, as on the licence' => l.yyyyMmDdAsOnThe,
+    'For customers to pay by UPI, for example store@okbank' => l.forCustomersToPayByUpi,
+    'Business' => l.business,
+    'Store' => l.store,
+    'Bank account' => l.bankAccount,
+    'Review' => l.review,
+    'Removed' => l.removed,
+    'Address' => l.address,
+    'State' => l.state,
+    'Phone' => l.phone,
+    'GSTIN' => l.gstin,
+    'Drug licence valid up to' => l.drugLicenceValidUpTo,
     _ => value,
   };
 }

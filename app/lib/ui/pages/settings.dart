@@ -16,6 +16,7 @@ import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 import 'settings_pc.dart';
+import '../words.dart';
 
 const storeFields = [
   ('name', 'Store name'), ('branch', 'Branch'), ('address', 'Address'), ('city', 'City'), ('state', 'State'),
@@ -109,7 +110,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     setState(() => _storeError = _licenceError = null);
     await _app.reloadStore();
-    if (mounted) toast(context, licences ? 'Licences and pharmacist saved.' : 'Store profile saved.');
+    if (mounted) toast(context, licences ? context.l.licencesAndPharmacistSaved : context.l.storeProfileSaved);
   }
 
   Future<void> _saveBank() async {
@@ -121,7 +122,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return;
     }
     setState(() => _bankError = null);
-    if (mounted) toast(context, 'Bank details saved.');
+    if (mounted) toast(context, context.l.bankDetailsSaved);
   }
 
   Future<void> _saveHub() async {
@@ -137,38 +138,38 @@ class _SettingsPageState extends State<SettingsPage> {
     final problem = status?.str('error') ?? '';
     setState(() => _hubError = problem.isEmpty ? null : problem);
     _app.dataChanged();
-    toast(context, status?.flag('running') ?? false ? 'Phones and tablets can connect now.' : 'Phones & tablets setting saved.');
+    toast(context,
+        status?.flag('running') ?? false ? context.l.phonesAndTabletsCanConnectNow : context.l.phonesTabletsSettingSaved);
   }
 
   Future<void> _pair() async {
     final paired = await showDialog<String>(context: context, barrierDismissible: false, builder: (_) => const _PairingDialog());
     if (!mounted) return;
     _app.dataChanged();
-    if (paired != null) toast(context, '$paired is paired. Sign in on it to start billing.');
+    if (paired != null) toast(context, context.l.isPairedSignInOnIt(paired));
   }
 
   /// One line on whether phones can connect now.
-  static String _hubLine(Json status) {
+  String _hubLine(Json status) {
     if (status.flag('running')) {
-      return 'Ready for phones at ${status.str('address')}:${status.integer('port')}. If Windows asks, allow Phoebix on '
-          'private networks.';
+      return context.l.readyForPhonesAtIfWindows(status.str('address'), status.integer('port'));
     }
     if (status.str('error').isNotEmpty) return status.str('error');
-    return 'Off. Phones and tablets cannot connect.';
+    return context.l.offPhonesAndTabletsCannotConnect;
   }
 
   Future<void> _removeDevice() async {
     final id = _selectedDevice;
     if (id == null) return;
-    if (!await confirm(context, 'Remove device',
-        'Remove this device? It stops working at once and must be paired again to use Phoebix.', action: 'Remove')) {
+    if (!await confirm(context, context.l.removeDevice,
+        context.l.removeThisDeviceItStopsWorking, action: context.l.remove)) {
       return;
     }
     if (!mounted) return;
     final done = await guard(context, () => _app.api.call('devices.revoke', {'deviceId': id}).then((_) => true));
     if (done == true) {
       _app.dataChanged();
-      if (mounted) toast(context, 'Device removed.');
+      if (mounted) toast(context, context.l.deviceRemoved);
     }
   }
 
@@ -185,10 +186,10 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (context, data, reload) {
           _show(data);
           return PageFrame(
-            title: 'Settings',
+            title: context.l.settings,
             subtitle: _app.isRemote
-                ? 'Store profile and bank account for payments · administrators only'
-                : 'Store, bank, backups, licence, online payments and phones & tablets · administrators only',
+                ? context.l.storeProfileAndBankAccountFor
+                : context.l.storeBankBackupsLicenceOnlinePayments,
             scroll: true,
             child: _body(data.$4, data.$5),
           );
@@ -200,61 +201,61 @@ class _SettingsPageState extends State<SettingsPage> {
         for (final (key, label) in fields)
           SizedBox(
             width: wide ? 260 : double.infinity,
-            child: TextField(controller: controllers[key], decoration: InputDecoration(labelText: label)),
+            child: TextField(controller: controllers[key], decoration: InputDecoration(labelText: shown(context, label))),
           ),
       ]);
 
   Widget _body(List<Json> devices, Json hubStatus) {
     final wide = isWide(context);
     final store = Panel(
-      title: 'Store profile',
+      title: context.l.storeProfile,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        const Text('Printed at the top of every invoice. Bills are a TAX INVOICE once the GSTIN is set.',
+        Text(context.l.printedAtTheTopOfEvery,
             style: TextStyles.small),
         const SizedBox(height: 10),
         _form(_store, storeFields, wide: wide),
         if (_storeError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_storeError!)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerRight,
-            child: FilledButton(key: const Key('save-store'), onPressed: _saveStore, child: const Text('Save store profile'))),
+            child: FilledButton(key: const Key('save-store'), onPressed: _saveStore,
+                child: Text(context.l.saveStoreProfile))),
       ]),
     );
     final licences = Panel(
-      title: 'Drug licences & pharmacist',
+      title: context.l.drugLicencesPharmacist,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        const Text('The licences the State Drugs Control Administration issued to this shop, printed on every invoice. '
-            'Fill in only the forms you hold. Phoebix warns 60 days before one lapses.', style: TextStyles.small),
+        Text(context.l.theLicencesTheStateDrugsControl, style: TextStyles.small),
         const SizedBox(height: 10),
         for (final MapEntry(key: form, value: (number, upto)) in _licences.entries)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               SizedBox(width: wide ? 300 : double.infinity,
-                  child: Text('Form $form · ${licenceForms[form]}', style: TextStyles.small)),
+                  child: Text(context.l.licenceForm(form, licenceForms[form] ?? ''), style: TextStyles.small)),
               SizedBox(width: wide ? 220 : double.infinity, child: TextField(controller: number,
-                  key: Key('licence-$form'), decoration: InputDecoration(labelText: 'Form $form licence no.'))),
+                  key: Key('licence-$form'), decoration: InputDecoration(labelText: context.l.formLicenceNo(form)))),
               SizedBox(width: wide ? 180 : double.infinity,
-                  child: DateField(controller: upto, label: 'Valid up to', key: Key('licence-$form-upto'))),
+                  child: DateField(controller: upto, label: context.l.validUpTo, key: Key('licence-$form-upto'))),
             ]),
           ),
         _form(_store, pharmacistFields, wide: wide),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Refuse Schedule H without a doctor or prescription'),
-          subtitle: const Text('Off: the counter is warned and can still bill. Schedule H1 and X are always checked.'),
+          title: Text(context.l.refuseScheduleHWithoutADoctor),
+          subtitle: Text(context.l.offTheCounterIsWarnedAnd),
           value: _strictScheduleH,
           onChanged: (on) => setState(() => _strictScheduleH = on),
         ),
         if (_licenceError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_licenceError!)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerRight, child: FilledButton(key: const Key('save-licences'),
-            onPressed: () => _saveStore(licences: true), child: const Text('Save licences'))),
+            onPressed: () => _saveStore(licences: true), child: Text(context.l.saveLicences))),
       ]),
     );
     final bank = Panel(
-      title: 'Bank details for payments',
+      title: context.l.bankDetailsForPayments,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        const Text("Shown on invoices as 'Pay to'. Leave all blank to show none.", style: TextStyles.small),
+        Text(context.l.shownOnInvoicesAsPayTo, style: TextStyles.small),
         const SizedBox(height: 10),
         _form(_bank, bankFields, wide: wide),
         const SizedBox(height: 10),
@@ -265,7 +266,7 @@ class _SettingsPageState extends State<SettingsPage> {
             focusNode: _accountTypeFocus,
             initialValue: _accountType,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Account type'),
+            decoration: InputDecoration(labelText: context.l.accountType),
             items: [for (final t in rules.accountTypes) DropdownMenuItem(value: t, child: Text(t))],
             onChanged: (t) => setState(() => _accountType = t ?? rules.accountTypes.first),
           ),
@@ -273,15 +274,14 @@ class _SettingsPageState extends State<SettingsPage> {
         if (_bankError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_bankError!)),
         const SizedBox(height: 12),
         Align(alignment: Alignment.centerRight,
-            child: FilledButton(key: const Key('save-bank'), onPressed: _saveBank, child: const Text('Save bank details'))),
+            child: FilledButton(key: const Key('save-bank'), onPressed: _saveBank, child: Text(context.l.saveBankDetails))),
       ]),
     );
     String stamp(Json d, String key) => d.str(key).isEmpty ? '—' : d.str(key).replaceAll('T', ' ').padRight(16).substring(0, 16);
     final phones = Panel(
-      title: 'Phones & tablets',
+      title: context.l.phonesTablets,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        const Text("Let the Phoebix Android app work on this shop's data over the shop Wi-Fi. This PC stays the master "
-            'copy: bills made on a phone appear here at once. Keep Phoebix open on this PC while phones are in use.',
+        Text(context.l.letThePhoebixAndroidAppWork,
             style: TextStyles.small),
         const SizedBox(height: 8),
         Wrap(spacing: 12, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -289,14 +289,14 @@ class _SettingsPageState extends State<SettingsPage> {
             width: 300,
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Allow phones and tablets'),
+              title: Text(context.l.allowPhonesAndTablets),
               value: _hubEnabled,
               onChanged: (v) => setState(() => _hubEnabled = v),
             ),
           ),
           SizedBox(width: 110, child: TextField(controller: _port, keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Port'))),
-          OutlinedButton(onPressed: _saveHub, child: const Text('Save')),
+              decoration: InputDecoration(labelText: context.l.port))),
+          OutlinedButton(onPressed: _saveHub, child: Text(context.l.save)),
         ]),
         if (_hubError != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_hubError!)),
         Padding(
@@ -306,25 +306,26 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         SimpleTable(
           shrinkWrap: true,
-          columns: const [Col('Device'), Col('Paired', 150), Col('Last used', 150), Col('Status', 100)],
+          columns: [Col(context.l.device), Col(context.l.paired, 150), Col(context.l.lastUsed, 150),
+              Col(context.l.status, 100)],
           rows: [
             for (final d in devices)
               Cells('${d['id']}', [d.str('name'), stamp(d, 'createdAt'), stamp(d, 'lastSeen'),
-                d['revokedAt'] == null ? 'Active' : 'Removed'], muted: d['revokedAt'] != null),
+                shown(context, d['revokedAt'] == null ? 'Active' : 'Removed')], muted: d['revokedAt'] != null),
           ],
           selected: _selectedDevice == null ? null : '$_selectedDevice',
           onSelect: (id) => setState(() => _selectedDevice = int.tryParse(id)),
-          empty: 'No phones or tablets paired yet.',
+          empty: context.l.noPhonesOrTabletsPairedYet,
           compact: (row) => ListTile(dense: true, selected: row.id == '$_selectedDevice', title: Text(row.cells[0]),
-              subtitle: Text('paired ${row.cells[1]} · last used ${row.cells[2]}'), trailing: Text(row.cells[3])),
+              subtitle: Text(context.l.pairedLastUsed(row.cells[1], row.cells[2])), trailing: Text(row.cells[3])),
         ),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          OutlinedButton(onPressed: _selectedDevice == null ? null : _removeDevice, child: const Text('Remove device')),
+          OutlinedButton(onPressed: _selectedDevice == null ? null : _removeDevice, child: Text(context.l.removeDevice)),
           Tooltip(
-            message: hubStatus.flag('running') ? '' : "Turn on 'Allow phones and tablets' and Save first.",
+            message: hubStatus.flag('running') ? '' : context.l.turnOnAllowPhonesAndTablets,
             child: FilledButton(onPressed: hubStatus.flag('running') ? _pair : null,
-                child: const Text('Pair a phone or tablet…')),
+                child: Text(context.l.pairAPhoneOrTablet)),
           ),
         ]),
       ]),
@@ -434,10 +435,9 @@ class _PairingDialogState extends State<_PairingDialog> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Pair a phone or tablet', style: TextStyles.h2),
+            Text(context.l.pairAPhoneOrTablet2, style: TextStyles.h2),
             const SizedBox(height: 12),
-            const Text("1. Connect the phone to this shop's Wi-Fi.\n2. Open the Phoebix app and tap 'Scan the PC's code'.\n"
-                '3. Point the camera at this code.'),
+            Text(context.l.n1ConnectThePhoneToThis),
             const SizedBox(height: 14),
             if (_error != null)
               Text(_error!, style: TextStyles.error)
@@ -446,14 +446,14 @@ class _PairingDialogState extends State<_PairingDialog> {
             else ...[
               Center(child: QrImageView(data: link, size: 240, backgroundColor: Colors.white)),
               const SizedBox(height: 10),
-              const Text('No camera? Copy this text into the app instead:', style: TextStyles.small),
+              Text(context.l.noCameraCopyThisTextInto, style: TextStyles.small),
               SelectableText(link, key: const Key('pairing-link'), style: const TextStyle(fontSize: 12)),
               const SizedBox(height: 8),
-              Text('The code works once, until $_expires.', style: TextStyles.small),
+              Text(context.l.theCodeWorksOnceUntil(_expires), style: TextStyles.small),
             ],
             const SizedBox(height: 8),
             Align(alignment: Alignment.centerRight,
-                child: TextButton(onPressed: _close, child: const Text('Close'))),
+                child: TextButton(onPressed: _close, child: Text(context.l.close))),
           ]),
         ),
       ),

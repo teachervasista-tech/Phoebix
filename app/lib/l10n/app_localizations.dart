@@ -4821,6 +4821,570 @@ abstract class L {
   /// In en, this message translates to:
   /// **'No Schedule {schedule} medicines sold in this period.'**
   String noScheduleMedicinesSoldInThis(Object schedule);
+
+  /// No description provided for @storeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Store name'**
+  String get storeName;
+
+  /// No description provided for @branch.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch'**
+  String get branch;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @pinCode.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code'**
+  String get pinCode;
+
+  /// No description provided for @invoicePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice prefix'**
+  String get invoicePrefix;
+
+  /// No description provided for @registeredPharmacist.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered pharmacist'**
+  String get registeredPharmacist;
+
+  /// No description provided for @pharmacyCouncilRegNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy Council reg. no.'**
+  String get pharmacyCouncilRegNo;
+
+  /// No description provided for @accountHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder'**
+  String get accountHolder;
+
+  /// No description provided for @bankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name'**
+  String get bankName;
+
+  /// No description provided for @accountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get accountNumber;
+
+  /// No description provided for @ifsc.
+  ///
+  /// In en, this message translates to:
+  /// **'IFSC'**
+  String get ifsc;
+
+  /// No description provided for @upiId.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get upiId;
+
+  /// No description provided for @businessNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name *'**
+  String get businessNameRequired;
+
+  /// No description provided for @asRegisteredForExampleSriLakshmi.
+  ///
+  /// In en, this message translates to:
+  /// **'As registered, for example Sri Lakshmi Medicals'**
+  String get asRegisteredForExampleSriLakshmi;
+
+  /// No description provided for @ownerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner name *'**
+  String get ownerNameRequired;
+
+  /// No description provided for @mobileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile *'**
+  String get mobileRequired;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email *'**
+  String get emailRequired;
+
+  /// No description provided for @yourLicenceKeyIsSentHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your licence key is sent here'**
+  String get yourLicenceKeyIsSentHere;
+
+  /// No description provided for @pan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN'**
+  String get pan;
+
+  /// No description provided for @storeNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Store name *'**
+  String get storeNameRequired;
+
+  /// No description provided for @printedOnBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed on bills'**
+  String get printedOnBills;
+
+  /// No description provided for @addressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Address *'**
+  String get addressRequired;
+
+  /// No description provided for @cityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'City *'**
+  String get cityRequired;
+
+  /// No description provided for @stateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'State *'**
+  String get stateRequired;
+
+  /// No description provided for @pinCodeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code *'**
+  String get pinCodeRequired;
+
+  /// No description provided for @storePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Store phone'**
+  String get storePhone;
+
+  /// No description provided for @drugLicenceNoForm20Required.
+  ///
+  /// In en, this message translates to:
+  /// **'Drug licence no. (Form 20) *'**
+  String get drugLicenceNoForm20Required;
+
+  /// No description provided for @yyyyMmDdAsOnThe.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY-MM-DD, as on the licence'**
+  String get yyyyMmDdAsOnThe;
+
+  /// No description provided for @forCustomersToPayByUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'For customers to pay by UPI, for example store@okbank'**
+  String get forCustomersToPayByUpi;
+
+  /// No description provided for @business.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get business;
+
+  /// No description provided for @store.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get store;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get bankAccount;
+
+  /// No description provided for @review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get review;
+
+  /// No description provided for @removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get removed;
+
+  /// No description provided for @licencesAndPharmacistSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences and pharmacist saved.'**
+  String get licencesAndPharmacistSaved;
+
+  /// No description provided for @storeProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Store profile saved.'**
+  String get storeProfileSaved;
+
+  /// No description provided for @bankDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details saved.'**
+  String get bankDetailsSaved;
+
+  /// No description provided for @phonesAndTabletsCanConnectNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones and tablets can connect now.'**
+  String get phonesAndTabletsCanConnectNow;
+
+  /// No description provided for @phonesTabletsSettingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones & tablets setting saved.'**
+  String get phonesTabletsSettingSaved;
+
+  /// No description provided for @isPairedSignInOnIt.
+  ///
+  /// In en, this message translates to:
+  /// **'{paired} is paired. Sign in on it to start billing.'**
+  String isPairedSignInOnIt(Object paired);
+
+  /// No description provided for @readyForPhonesAtIfWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for phones at {address}:{port}. If Windows asks, allow Phoebix on private networks.'**
+  String readyForPhonesAtIfWindows(Object address, Object port);
+
+  /// No description provided for @offPhonesAndTabletsCannotConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Phones and tablets cannot connect.'**
+  String get offPhonesAndTabletsCannotConnect;
+
+  /// No description provided for @removeDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove device'**
+  String get removeDevice;
+
+  /// No description provided for @removeThisDeviceItStopsWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this device? It stops working at once and must be paired again to use Phoebix.'**
+  String get removeThisDeviceItStopsWorking;
+
+  /// No description provided for @deviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Device removed.'**
+  String get deviceRemoved;
+
+  /// No description provided for @storeProfileAndBankAccountFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Store profile and bank account for payments · administrators only'**
+  String get storeProfileAndBankAccountFor;
+
+  /// No description provided for @storeBankBackupsLicenceOnlinePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Store, bank, backups, licence, online payments and phones & tablets · administrators only'**
+  String get storeBankBackupsLicenceOnlinePayments;
+
+  /// No description provided for @storeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Store profile'**
+  String get storeProfile;
+
+  /// No description provided for @printedAtTheTopOfEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed at the top of every invoice. Bills are a TAX INVOICE once the GSTIN is set.'**
+  String get printedAtTheTopOfEvery;
+
+  /// No description provided for @saveStoreProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save store profile'**
+  String get saveStoreProfile;
+
+  /// No description provided for @drugLicencesPharmacist.
+  ///
+  /// In en, this message translates to:
+  /// **'Drug licences & pharmacist'**
+  String get drugLicencesPharmacist;
+
+  /// No description provided for @theLicencesTheStateDrugsControl.
+  ///
+  /// In en, this message translates to:
+  /// **'The licences the State Drugs Control Administration issued to this shop, printed on every invoice. Fill in only the forms you hold. Phoebix warns 60 days before one lapses.'**
+  String get theLicencesTheStateDrugsControl;
+
+  /// No description provided for @licenceForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form {form} · {form2}'**
+  String licenceForm(Object form, Object form2);
+
+  /// No description provided for @formLicenceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Form {form} licence no.'**
+  String formLicenceNo(Object form);
+
+  /// No description provided for @validUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid up to'**
+  String get validUpTo;
+
+  /// No description provided for @refuseScheduleHWithoutADoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse Schedule H without a doctor or prescription'**
+  String get refuseScheduleHWithoutADoctor;
+
+  /// No description provided for @offTheCounterIsWarnedAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the counter is warned and can still bill. Schedule H1 and X are always checked.'**
+  String get offTheCounterIsWarnedAnd;
+
+  /// No description provided for @saveLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Save licences'**
+  String get saveLicences;
+
+  /// No description provided for @bankDetailsForPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details for payments'**
+  String get bankDetailsForPayments;
+
+  /// No description provided for @shownOnInvoicesAsPayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on invoices as \'Pay to\'. Leave all blank to show none.'**
+  String get shownOnInvoicesAsPayTo;
+
+  /// No description provided for @accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get accountType;
+
+  /// No description provided for @saveBankDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Save bank details'**
+  String get saveBankDetails;
+
+  /// No description provided for @phonesTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones & tablets'**
+  String get phonesTablets;
+
+  /// No description provided for @letThePhoebixAndroidAppWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the Phoebix Android app work on this shop\'s data over the shop Wi-Fi. This PC stays the master copy: bills made on a phone appear here at once. Keep Phoebix open on this PC while phones are in use.'**
+  String get letThePhoebixAndroidAppWork;
+
+  /// No description provided for @allowPhonesAndTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow phones and tablets'**
+  String get allowPhonesAndTablets;
+
+  /// No description provided for @port.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get port;
+
+  /// No description provided for @device.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get device;
+
+  /// No description provided for @paired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get paired;
+
+  /// No description provided for @lastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used'**
+  String get lastUsed;
+
+  /// No description provided for @noPhonesOrTabletsPairedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No phones or tablets paired yet.'**
+  String get noPhonesOrTabletsPairedYet;
+
+  /// No description provided for @pairedLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'paired {cells} · last used {cells2}'**
+  String pairedLastUsed(Object cells, Object cells2);
+
+  /// No description provided for @turnOnAllowPhonesAndTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \'Allow phones and tablets\' and Save first.'**
+  String get turnOnAllowPhonesAndTablets;
+
+  /// No description provided for @pairAPhoneOrTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a phone or tablet…'**
+  String get pairAPhoneOrTablet;
+
+  /// No description provided for @pairAPhoneOrTablet2.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a phone or tablet'**
+  String get pairAPhoneOrTablet2;
+
+  /// No description provided for @n1ConnectThePhoneToThis.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Connect the phone to this shop\'s Wi-Fi.\n2. Open the Phoebix app and tap \'Scan the PC\'s code\'.\n3. Point the camera at this code.'**
+  String get n1ConnectThePhoneToThis;
+
+  /// No description provided for @noCameraCopyThisTextInto.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera? Copy this text into the app instead:'**
+  String get noCameraCopyThisTextInto;
+
+  /// No description provided for @theCodeWorksOnceUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works once, until {expires}.'**
+  String theCodeWorksOnceUntil(Object expires);
+
+  /// No description provided for @registerYourPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your pharmacy'**
+  String get registerYourPharmacy;
+
+  /// No description provided for @registrationStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {stepCount}: {step2}'**
+  String registrationStep(Object step, Object stepCount, Object step2);
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @sendAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Send and continue'**
+  String get sendAndContinue;
+
+  /// No description provided for @tellUsWhoOwnsThePharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us who owns the pharmacy. We use these details to issue your licence key.'**
+  String get tellUsWhoOwnsThePharmacy;
+
+  /// No description provided for @businessType.
+  ///
+  /// In en, this message translates to:
+  /// **'Business type'**
+  String get businessType;
+
+  /// No description provided for @optionalTheAccountPrintedOnBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. The account printed on bills as \"Pay to\". You can add or change it later in Settings.'**
+  String get optionalTheAccountPrintedOnBills;
+
+  /// No description provided for @edit3.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit3;
+
+  /// No description provided for @edit4.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {title}'**
+  String edit4(Object title);
+
+  /// No description provided for @notGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Not given'**
+  String get notGiven;
+
+  /// No description provided for @sendAndContinueEmailsTheseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Send and continue\" emails these details to {to} to request your licence key, then opens licence activation. Bank details stay on this computer and are not emailed.'**
+  String sendAndContinueEmailsTheseDetails(Object to);
+
+  /// No description provided for @registrationSavedEmailNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration saved, email not sent'**
+  String get registrationSavedEmailNotSent;
+
+  /// No description provided for @theRegistrationEmailCouldNotBe.
+  ///
+  /// In en, this message translates to:
+  /// **'The registration email could not be sent.'**
+  String get theRegistrationEmailCouldNotBe;
+
+  /// No description provided for @yourDetailsAreSavedOnThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details are saved on this computer. You can also copy them and email them to {to} yourself.'**
+  String yourDetailsAreSavedOnThis(Object to);
+
+  /// No description provided for @continueToActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to activation'**
+  String get continueToActivation;
+
+  /// No description provided for @registrationDetailsCopiedPasteThemInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration details copied. Paste them into an email.'**
+  String get registrationDetailsCopiedPasteThemInto;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

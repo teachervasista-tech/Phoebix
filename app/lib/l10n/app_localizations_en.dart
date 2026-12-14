@@ -2875,4 +2875,327 @@ class LEn extends L {
   String noScheduleMedicinesSoldInThis(Object schedule) {
     return 'No Schedule $schedule medicines sold in this period.';
   }
+
+  @override
+  String get storeName => 'Store name';
+
+  @override
+  String get branch => 'Branch';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get pinCode => 'PIN code';
+
+  @override
+  String get invoicePrefix => 'Invoice prefix';
+
+  @override
+  String get registeredPharmacist => 'Registered pharmacist';
+
+  @override
+  String get pharmacyCouncilRegNo => 'Pharmacy Council reg. no.';
+
+  @override
+  String get accountHolder => 'Account holder';
+
+  @override
+  String get bankName => 'Bank name';
+
+  @override
+  String get accountNumber => 'Account number';
+
+  @override
+  String get ifsc => 'IFSC';
+
+  @override
+  String get upiId => 'UPI ID';
+
+  @override
+  String get businessNameRequired => 'Business name *';
+
+  @override
+  String get asRegisteredForExampleSriLakshmi =>
+      'As registered, for example Sri Lakshmi Medicals';
+
+  @override
+  String get ownerNameRequired => 'Owner name *';
+
+  @override
+  String get mobileRequired => 'Mobile *';
+
+  @override
+  String get emailRequired => 'Email *';
+
+  @override
+  String get yourLicenceKeyIsSentHere => 'Your licence key is sent here';
+
+  @override
+  String get pan => 'PAN';
+
+  @override
+  String get storeNameRequired => 'Store name *';
+
+  @override
+  String get printedOnBills => 'Printed on bills';
+
+  @override
+  String get addressRequired => 'Address *';
+
+  @override
+  String get cityRequired => 'City *';
+
+  @override
+  String get stateRequired => 'State *';
+
+  @override
+  String get pinCodeRequired => 'PIN code *';
+
+  @override
+  String get storePhone => 'Store phone';
+
+  @override
+  String get drugLicenceNoForm20Required => 'Drug licence no. (Form 20) *';
+
+  @override
+  String get yyyyMmDdAsOnThe => 'YYYY-MM-DD, as on the licence';
+
+  @override
+  String get forCustomersToPayByUpi =>
+      'For customers to pay by UPI, for example store@okbank';
+
+  @override
+  String get business => 'Business';
+
+  @override
+  String get store => 'Store';
+
+  @override
+  String get bankAccount => 'Bank account';
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get removed => 'Removed';
+
+  @override
+  String get licencesAndPharmacistSaved => 'Licences and pharmacist saved.';
+
+  @override
+  String get storeProfileSaved => 'Store profile saved.';
+
+  @override
+  String get bankDetailsSaved => 'Bank details saved.';
+
+  @override
+  String get phonesAndTabletsCanConnectNow =>
+      'Phones and tablets can connect now.';
+
+  @override
+  String get phonesTabletsSettingSaved => 'Phones & tablets setting saved.';
+
+  @override
+  String isPairedSignInOnIt(Object paired) {
+    return '$paired is paired. Sign in on it to start billing.';
+  }
+
+  @override
+  String readyForPhonesAtIfWindows(Object address, Object port) {
+    return 'Ready for phones at $address:$port. If Windows asks, allow Phoebix on private networks.';
+  }
+
+  @override
+  String get offPhonesAndTabletsCannotConnect =>
+      'Off. Phones and tablets cannot connect.';
+
+  @override
+  String get removeDevice => 'Remove device';
+
+  @override
+  String get removeThisDeviceItStopsWorking =>
+      'Remove this device? It stops working at once and must be paired again to use Phoebix.';
+
+  @override
+  String get deviceRemoved => 'Device removed.';
+
+  @override
+  String get storeProfileAndBankAccountFor =>
+      'Store profile and bank account for payments · administrators only';
+
+  @override
+  String get storeBankBackupsLicenceOnlinePayments =>
+      'Store, bank, backups, licence, online payments and phones & tablets · administrators only';
+
+  @override
+  String get storeProfile => 'Store profile';
+
+  @override
+  String get printedAtTheTopOfEvery =>
+      'Printed at the top of every invoice. Bills are a TAX INVOICE once the GSTIN is set.';
+
+  @override
+  String get saveStoreProfile => 'Save store profile';
+
+  @override
+  String get drugLicencesPharmacist => 'Drug licences & pharmacist';
+
+  @override
+  String get theLicencesTheStateDrugsControl =>
+      'The licences the State Drugs Control Administration issued to this shop, printed on every invoice. Fill in only the forms you hold. Phoebix warns 60 days before one lapses.';
+
+  @override
+  String licenceForm(Object form, Object form2) {
+    return 'Form $form · $form2';
+  }
+
+  @override
+  String formLicenceNo(Object form) {
+    return 'Form $form licence no.';
+  }
+
+  @override
+  String get validUpTo => 'Valid up to';
+
+  @override
+  String get refuseScheduleHWithoutADoctor =>
+      'Refuse Schedule H without a doctor or prescription';
+
+  @override
+  String get offTheCounterIsWarnedAnd =>
+      'Off: the counter is warned and can still bill. Schedule H1 and X are always checked.';
+
+  @override
+  String get saveLicences => 'Save licences';
+
+  @override
+  String get bankDetailsForPayments => 'Bank details for payments';
+
+  @override
+  String get shownOnInvoicesAsPayTo =>
+      'Shown on invoices as \'Pay to\'. Leave all blank to show none.';
+
+  @override
+  String get accountType => 'Account type';
+
+  @override
+  String get saveBankDetails => 'Save bank details';
+
+  @override
+  String get phonesTablets => 'Phones & tablets';
+
+  @override
+  String get letThePhoebixAndroidAppWork =>
+      'Let the Phoebix Android app work on this shop\'s data over the shop Wi-Fi. This PC stays the master copy: bills made on a phone appear here at once. Keep Phoebix open on this PC while phones are in use.';
+
+  @override
+  String get allowPhonesAndTablets => 'Allow phones and tablets';
+
+  @override
+  String get port => 'Port';
+
+  @override
+  String get device => 'Device';
+
+  @override
+  String get paired => 'Paired';
+
+  @override
+  String get lastUsed => 'Last used';
+
+  @override
+  String get noPhonesOrTabletsPairedYet => 'No phones or tablets paired yet.';
+
+  @override
+  String pairedLastUsed(Object cells, Object cells2) {
+    return 'paired $cells · last used $cells2';
+  }
+
+  @override
+  String get turnOnAllowPhonesAndTablets =>
+      'Turn on \'Allow phones and tablets\' and Save first.';
+
+  @override
+  String get pairAPhoneOrTablet => 'Pair a phone or tablet…';
+
+  @override
+  String get pairAPhoneOrTablet2 => 'Pair a phone or tablet';
+
+  @override
+  String get n1ConnectThePhoneToThis =>
+      '1. Connect the phone to this shop\'s Wi-Fi.\n2. Open the Phoebix app and tap \'Scan the PC\'s code\'.\n3. Point the camera at this code.';
+
+  @override
+  String get noCameraCopyThisTextInto =>
+      'No camera? Copy this text into the app instead:';
+
+  @override
+  String theCodeWorksOnceUntil(Object expires) {
+    return 'The code works once, until $expires.';
+  }
+
+  @override
+  String get registerYourPharmacy => 'Register your pharmacy';
+
+  @override
+  String registrationStep(Object step, Object stepCount, Object step2) {
+    return 'Step $step of $stepCount: $step2';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get sendAndContinue => 'Send and continue';
+
+  @override
+  String get tellUsWhoOwnsThePharmacy =>
+      'Tell us who owns the pharmacy. We use these details to issue your licence key.';
+
+  @override
+  String get businessType => 'Business type';
+
+  @override
+  String get optionalTheAccountPrintedOnBills =>
+      'Optional. The account printed on bills as \"Pay to\". You can add or change it later in Settings.';
+
+  @override
+  String get edit3 => 'Edit';
+
+  @override
+  String edit4(Object title) {
+    return 'Edit $title';
+  }
+
+  @override
+  String get notGiven => 'Not given';
+
+  @override
+  String sendAndContinueEmailsTheseDetails(Object to) {
+    return '\"Send and continue\" emails these details to $to to request your licence key, then opens licence activation. Bank details stay on this computer and are not emailed.';
+  }
+
+  @override
+  String get registrationSavedEmailNotSent =>
+      'Registration saved, email not sent';
+
+  @override
+  String get theRegistrationEmailCouldNotBe =>
+      'The registration email could not be sent.';
+
+  @override
+  String yourDetailsAreSavedOnThis(Object to) {
+    return 'Your details are saved on this computer. You can also copy them and email them to $to yourself.';
+  }
+
+  @override
+  String get continueToActivation => 'Continue to activation';
+
+  @override
+  String get registrationDetailsCopiedPasteThemInto =>
+      'Registration details copied. Paste them into an email.';
 }

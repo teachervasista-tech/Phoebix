@@ -2883,4 +2883,329 @@ class LTe extends L {
   String noScheduleMedicinesSoldInThis(Object schedule) {
     return 'ఈ కాలంలో షెడ్యూల్ $schedule మందులు అమ్మలేదు.';
   }
+
+  @override
+  String get storeName => 'షాప్ పేరు';
+
+  @override
+  String get branch => 'బ్రాంచ్';
+
+  @override
+  String get city => 'నగరం';
+
+  @override
+  String get pinCode => 'పిన్ కోడ్';
+
+  @override
+  String get invoicePrefix => 'ఇన్వాయిస్ ప్రిఫిక్స్';
+
+  @override
+  String get registeredPharmacist => 'నమోదిత ఫార్మసిస్ట్';
+
+  @override
+  String get pharmacyCouncilRegNo => 'ఫార్మసీ కౌన్సిల్ రిజి. నం.';
+
+  @override
+  String get accountHolder => 'ఖాతాదారు';
+
+  @override
+  String get bankName => 'బ్యాంక్ పేరు';
+
+  @override
+  String get accountNumber => 'ఖాతా నంబర్';
+
+  @override
+  String get ifsc => 'IFSC';
+
+  @override
+  String get upiId => 'UPI ID';
+
+  @override
+  String get businessNameRequired => 'వ్యాపారం పేరు *';
+
+  @override
+  String get asRegisteredForExampleSriLakshmi =>
+      'నమోదైనట్లు, ఉదాహరణకు శ్రీ లక్ష్మి మెడికల్స్';
+
+  @override
+  String get ownerNameRequired => 'యజమాని పేరు *';
+
+  @override
+  String get mobileRequired => 'మొబైల్ *';
+
+  @override
+  String get emailRequired => 'ఈమెయిల్ *';
+
+  @override
+  String get yourLicenceKeyIsSentHere => 'మీ లైసెన్స్ కీ ఇక్కడికి పంపబడుతుంది';
+
+  @override
+  String get pan => 'PAN';
+
+  @override
+  String get storeNameRequired => 'షాప్ పేరు *';
+
+  @override
+  String get printedOnBills => 'బిల్లులపై ముద్రించబడుతుంది';
+
+  @override
+  String get addressRequired => 'చిరునామా *';
+
+  @override
+  String get cityRequired => 'నగరం *';
+
+  @override
+  String get stateRequired => 'రాష్ట్రం *';
+
+  @override
+  String get pinCodeRequired => 'పిన్ కోడ్ *';
+
+  @override
+  String get storePhone => 'షాప్ ఫోన్';
+
+  @override
+  String get drugLicenceNoForm20Required => 'డ్రగ్ లైసెన్స్ నం. (ఫారం 20) *';
+
+  @override
+  String get yyyyMmDdAsOnThe => 'YYYY-MM-DD, లైసెన్స్‌లో ఉన్నట్లు';
+
+  @override
+  String get forCustomersToPayByUpi =>
+      'కస్టమర్లు UPI ద్వారా చెల్లించడానికి, ఉదాహరణకు store@okbank';
+
+  @override
+  String get business => 'వ్యాపారం';
+
+  @override
+  String get store => 'షాప్';
+
+  @override
+  String get bankAccount => 'బ్యాంక్ ఖాతా';
+
+  @override
+  String get review => 'సమీక్ష';
+
+  @override
+  String get removed => 'తొలగించబడింది';
+
+  @override
+  String get licencesAndPharmacistSaved =>
+      'లైసెన్స్‌లు, ఫార్మసిస్ట్ వివరాలు సేవ్ అయ్యాయి.';
+
+  @override
+  String get storeProfileSaved => 'షాప్ ప్రొఫైల్ సేవ్ అయింది.';
+
+  @override
+  String get bankDetailsSaved => 'బ్యాంక్ వివరాలు సేవ్ అయ్యాయి.';
+
+  @override
+  String get phonesAndTabletsCanConnectNow =>
+      'ఫోన్లు, టాబ్లెట్లు ఇప్పుడు కనెక్ట్ కావచ్చు.';
+
+  @override
+  String get phonesTabletsSettingSaved =>
+      'ఫోన్లు & టాబ్లెట్ల సెట్టింగ్ సేవ్ అయింది.';
+
+  @override
+  String isPairedSignInOnIt(Object paired) {
+    return '$paired జత అయింది. బిల్లింగ్ మొదలుపెట్టడానికి దానిలో సైన్ ఇన్ చేయండి.';
+  }
+
+  @override
+  String readyForPhonesAtIfWindows(Object address, Object port) {
+    return '$address:$port వద్ద ఫోన్ల కోసం సిద్ధం. Windows అడిగితే, ప్రైవేట్ నెట్‌వర్క్‌లలో Phoebix ను అనుమతించండి.';
+  }
+
+  @override
+  String get offPhonesAndTabletsCannotConnect =>
+      'ఆఫ్. ఫోన్లు, టాబ్లెట్లు కనెక్ట్ కాలేవు.';
+
+  @override
+  String get removeDevice => 'పరికరాన్ని తీసివేయండి';
+
+  @override
+  String get removeThisDeviceItStopsWorking =>
+      'ఈ పరికరాన్ని తీసివేయాలా? ఇది వెంటనే పని ఆపుతుంది, Phoebix వాడాలంటే మళ్ళీ జత చేయాలి.';
+
+  @override
+  String get deviceRemoved => 'పరికరం తీసివేయబడింది.';
+
+  @override
+  String get storeProfileAndBankAccountFor =>
+      'షాప్ ప్రొఫైల్, చెల్లింపుల బ్యాంక్ ఖాతా · అడ్మినిస్ట్రేటర్లకు మాత్రమే';
+
+  @override
+  String get storeBankBackupsLicenceOnlinePayments =>
+      'షాప్, బ్యాంక్, బ్యాకప్‌లు, లైసెన్స్, ఆన్‌లైన్ చెల్లింపులు, ఫోన్లు & టాబ్లెట్లు · అడ్మినిస్ట్రేటర్లకు మాత్రమే';
+
+  @override
+  String get storeProfile => 'షాప్ ప్రొఫైల్';
+
+  @override
+  String get printedAtTheTopOfEvery =>
+      'ప్రతి ఇన్వాయిస్ పైన ముద్రించబడుతుంది. GSTIN పెట్టిన తర్వాత బిల్లులు TAX INVOICE అవుతాయి.';
+
+  @override
+  String get saveStoreProfile => 'షాప్ ప్రొఫైల్ సేవ్ చేయండి';
+
+  @override
+  String get drugLicencesPharmacist => 'డ్రగ్ లైసెన్స్‌లు & ఫార్మసిస్ట్';
+
+  @override
+  String get theLicencesTheStateDrugsControl =>
+      'రాష్ట్ర డ్రగ్స్ కంట్రోల్ అడ్మినిస్ట్రేషన్ ఈ షాప్‌కు ఇచ్చిన లైసెన్స్‌లు, ప్రతి ఇన్వాయిస్‌పై ముద్రించబడతాయి. మీ దగ్గర ఉన్న ఫారాలు మాత్రమే నింపండి. గడువు తీరడానికి 60 రోజుల ముందు Phoebix హెచ్చరిస్తుంది.';
+
+  @override
+  String licenceForm(Object form, Object form2) {
+    return 'ఫారం $form · $form2';
+  }
+
+  @override
+  String formLicenceNo(Object form) {
+    return 'ఫారం $form లైసెన్స్ నం.';
+  }
+
+  @override
+  String get validUpTo => 'చెల్లుబాటు తేదీ';
+
+  @override
+  String get refuseScheduleHWithoutADoctor =>
+      'డాక్టర్ లేదా ప్రిస్క్రిప్షన్ లేకుండా షెడ్యూల్ H నిరాకరించండి';
+
+  @override
+  String get offTheCounterIsWarnedAnd =>
+      'ఆఫ్: కౌంటర్‌కు హెచ్చరిక వస్తుంది, అయినా బిల్ చేయవచ్చు. షెడ్యూల్ H1, X ఎప్పుడూ తనిఖీ అవుతాయి.';
+
+  @override
+  String get saveLicences => 'లైసెన్స్‌లు సేవ్ చేయండి';
+
+  @override
+  String get bankDetailsForPayments => 'చెల్లింపుల కోసం బ్యాంక్ వివరాలు';
+
+  @override
+  String get shownOnInvoicesAsPayTo =>
+      'ఇన్వాయిస్‌లపై \'చెల్లించాల్సింది\' గా చూపిస్తుంది. చూపించవద్దంటే అన్నీ ఖాళీగా ఉంచండి.';
+
+  @override
+  String get accountType => 'ఖాతా రకం';
+
+  @override
+  String get saveBankDetails => 'బ్యాంక్ వివరాలు సేవ్ చేయండి';
+
+  @override
+  String get phonesTablets => 'ఫోన్లు & టాబ్లెట్లు';
+
+  @override
+  String get letThePhoebixAndroidAppWork =>
+      'షాప్ Wi-Fi ద్వారా Phoebix Android యాప్ ఈ షాప్ డేటాతో పని చేయనివ్వండి. ఈ PC ప్రధాన కాపీగా ఉంటుంది: ఫోన్‌లో చేసిన బిల్లులు వెంటనే ఇక్కడ కనిపిస్తాయి. ఫోన్లు వాడుతున్నప్పుడు ఈ PC లో Phoebix తెరిచి ఉంచండి.';
+
+  @override
+  String get allowPhonesAndTablets => 'ఫోన్లు, టాబ్లెట్లను అనుమతించండి';
+
+  @override
+  String get port => 'పోర్ట్';
+
+  @override
+  String get device => 'పరికరం';
+
+  @override
+  String get paired => 'జత అయినది';
+
+  @override
+  String get lastUsed => 'చివరిగా వాడినది';
+
+  @override
+  String get noPhonesOrTabletsPairedYet => 'ఇంకా ఫోన్లు, టాబ్లెట్లు జత కాలేదు.';
+
+  @override
+  String pairedLastUsed(Object cells, Object cells2) {
+    return 'జత $cells · చివరి వాడకం $cells2';
+  }
+
+  @override
+  String get turnOnAllowPhonesAndTablets =>
+      'ముందుగా \'ఫోన్లు, టాబ్లెట్లను అనుమతించండి\' ఆన్ చేసి సేవ్ చేయండి.';
+
+  @override
+  String get pairAPhoneOrTablet => 'ఫోన్ లేదా టాబ్లెట్ జత చేయండి…';
+
+  @override
+  String get pairAPhoneOrTablet2 => 'ఫోన్ లేదా టాబ్లెట్ జత చేయండి';
+
+  @override
+  String get n1ConnectThePhoneToThis =>
+      '1. ఫోన్‌ను ఈ షాప్ Wi-Fi కి కనెక్ట్ చేయండి.\n2. Phoebix యాప్ తెరిచి \'PC కోడ్‌ను స్కాన్ చేయండి\' నొక్కండి.\n3. కెమెరాను ఈ కోడ్ వైపు చూపండి.';
+
+  @override
+  String get noCameraCopyThisTextInto =>
+      'కెమెరా లేదా? బదులుగా ఈ టెక్స్ట్‌ను యాప్‌లోకి కాపీ చేయండి:';
+
+  @override
+  String theCodeWorksOnceUntil(Object expires) {
+    return 'ఈ కోడ్ $expires వరకు ఒకసారి మాత్రమే పని చేస్తుంది.';
+  }
+
+  @override
+  String get registerYourPharmacy => 'మీ ఫార్మసీని నమోదు చేయండి';
+
+  @override
+  String registrationStep(Object step, Object stepCount, Object step2) {
+    return '$stepCount లో దశ $step: $step2';
+  }
+
+  @override
+  String get back => 'వెనక్కి';
+
+  @override
+  String get next => 'తదుపరి';
+
+  @override
+  String get sendAndContinue => 'పంపి కొనసాగండి';
+
+  @override
+  String get tellUsWhoOwnsThePharmacy =>
+      'ఫార్మసీ యజమాని ఎవరో చెప్పండి. మీ లైసెన్స్ కీ ఇవ్వడానికి ఈ వివరాలు వాడతాం.';
+
+  @override
+  String get businessType => 'వ్యాపార రకం';
+
+  @override
+  String get optionalTheAccountPrintedOnBills =>
+      'ఐచ్ఛికం. బిల్లులపై \"చెల్లించాల్సింది\" గా ముద్రించే ఖాతా. తర్వాత సెట్టింగ్‌లలో జోడించవచ్చు లేదా మార్చవచ్చు.';
+
+  @override
+  String get edit3 => 'మార్చండి';
+
+  @override
+  String edit4(Object title) {
+    return '$title మార్చండి';
+  }
+
+  @override
+  String get notGiven => 'ఇవ్వలేదు';
+
+  @override
+  String sendAndContinueEmailsTheseDetails(Object to) {
+    return '\"పంపి కొనసాగండి\" మీ లైసెన్స్ కీ కోసం ఈ వివరాలను $to కు ఈమెయిల్ చేసి, లైసెన్స్ యాక్టివేషన్ తెరుస్తుంది. బ్యాంక్ వివరాలు ఈ కంప్యూటర్‌లోనే ఉంటాయి, ఈమెయిల్ చేయబడవు.';
+  }
+
+  @override
+  String get registrationSavedEmailNotSent =>
+      'రిజిస్ట్రేషన్ సేవ్ అయింది, ఈమెయిల్ పంపబడలేదు';
+
+  @override
+  String get theRegistrationEmailCouldNotBe =>
+      'రిజిస్ట్రేషన్ ఈమెయిల్ పంపలేకపోయాం.';
+
+  @override
+  String yourDetailsAreSavedOnThis(Object to) {
+    return 'మీ వివరాలు ఈ కంప్యూటర్‌లో సేవ్ అయ్యాయి. వాటిని కాపీ చేసి మీరే $to కు ఈమెయిల్ చేయవచ్చు.';
+  }
+
+  @override
+  String get continueToActivation => 'యాక్టివేషన్‌కు కొనసాగండి';
+
+  @override
+  String get registrationDetailsCopiedPasteThemInto =>
+      'రిజిస్ట్రేషన్ వివరాలు కాపీ అయ్యాయి. ఈమెయిల్‌లో పేస్ట్ చేయండి.';
 }

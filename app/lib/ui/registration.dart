@@ -14,6 +14,7 @@ import 'package:phoebix_core/rules.dart' as rules;
 import 'state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import 'widgets.dart';
+import 'words.dart';
 
 const _businessFields = [
   ('businessName', 'Business name *', 'As registered, for example Sri Lakshmi Medicals'),
@@ -177,10 +178,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
   List<Widget> _stepView() => [
         Semantics(
           header: true,
-          child: const Text('Register your pharmacy', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          child: Text(context.l.registerYourPharmacy, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 4),
-        Text('Step ${_step + 1} of ${_steps.length}: ${_steps[_step]}', key: const Key('registration-step'),
+        Text(context.l.registrationStep(_step + 1, _steps.length, shown(context, _steps[_step])),
+            key: const Key('registration-step'),
             style: TextStyles.muted),
         const SizedBox(height: 8),
         LinearProgressIndicator(value: (_step + 1) / _steps.length, color: Palette.green),
@@ -194,7 +196,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: ErrorNote(_error!)),
         const SizedBox(height: 18),
         Row(children: [
-          if (_step > 0) TextButton(onPressed: _busy ? null : _back, child: const Text('Back')),
+          if (_step > 0) TextButton(onPressed: _busy ? null : _back, child: Text(context.l.back)),
           const Spacer(),
           if (_step == 2)
             Padding(
@@ -207,16 +209,16 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   }
                   _next();
                 },
-                child: const Text('Skip'),
+                child: Text(context.l.skip),
               ),
             ),
           if (_step < _steps.length - 1)
-            FilledButton(key: const Key('registration-next'), onPressed: _next, child: const Text('Next'))
+            FilledButton(key: const Key('registration-next'), onPressed: _next, child: Text(context.l.next))
           else
             FilledButton(
               key: const Key('registration-submit'),
               onPressed: _busy ? null : _submit,
-              child: Text(_busy ? 'Sending…' : 'Send and continue'),
+              child: Text(_busy ? context.l.sending : context.l.sendAndContinue),
             ),
         ]),
       ];
@@ -229,14 +231,15 @@ class _RegistrationPageState extends State<RegistrationPage> {
               key: Key('registration-${specs == _storeFields ? 'store' : specs == _bankFields ? 'bank' : 'business'}-$key'),
               controller: controllers[key],
               autofocus: key == specs.first.$1,
-              decoration: InputDecoration(labelText: label, helperText: hint),
+              decoration: InputDecoration(labelText: shown(context, label),
+                  helperText: hint == null ? null : shown(context, hint)),
               textInputAction: TextInputAction.next,
             ),
           ),
       ];
 
   List<Widget> _businessStep() => [
-        const Text('Tell us who owns the pharmacy. We use these details to issue your licence key.'),
+        Text(context.l.tellUsWhoOwnsThePharmacy),
         const SizedBox(height: 12),
         ..._fields(_business, _businessFields.sublist(0, 2)),
         Padding(
@@ -245,7 +248,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
             key: ValueKey('business-type-$_businessType'),
             initialValue: _businessType,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Business type'),
+            decoration: InputDecoration(labelText: context.l.businessType),
             items: [for (final t in rules.businessTypes) DropdownMenuItem(value: t, child: Text(t))],
             onChanged: (value) => setState(() => _businessType = value ?? _businessType),
           ),
@@ -254,7 +257,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ];
 
   List<Widget> _bankStep() => [
-        const Text('Optional. The account printed on bills as "Pay to". You can add or change it later in Settings.'),
+        Text(context.l.optionalTheAccountPrintedOnBills),
         const SizedBox(height: 12),
         ..._fields(_bank, _bankFields.sublist(0, 4)),
         Padding(
@@ -263,7 +266,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
             key: ValueKey('account-type-$_accountType'),
             initialValue: _accountType,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Account type'),
+            decoration: InputDecoration(labelText: context.l.accountType),
             items: [for (final t in rules.accountTypes) DropdownMenuItem(value: t, child: Text(t))],
             onChanged: (value) => setState(() => _accountType = value ?? _accountType),
           ),
@@ -272,7 +275,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ];
 
   List<Widget> _review() {
-    String shown(String value) => value.trim().isEmpty ? '—' : value.trim();
+    String given(String value) => value.trim().isEmpty ? '—' : value.trim();
     Widget section(String title, int step, List<(String, String)> rows) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -283,7 +286,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                   _error = null;
                   _step = step;
                 }),
-                child: Text('Edit', semanticsLabel: 'Edit $title'),
+                child: Text(context.l.edit3, semanticsLabel: context.l.edit4(title)),
               ),
             ]),
             for (final (label, value) in rows)
@@ -291,26 +294,26 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 150, child: Text(label, style: TextStyles.muted)),
-                  Expanded(child: Text(shown(value))),
+                  Expanded(child: Text(given(value))),
                 ]),
               ),
           ]),
         );
-    String label(String withStar) => withStar.replaceAll(' *', '');
+    String label(String withStar) => shown(context, withStar).replaceAll(' *', '');
     final bankGiven = _bank.values.any((c) => c.text.trim().isNotEmpty);
     return [
-      section('Business', 0, [
+      section(shown(context, 'Business'), 0, [
         for (final (k, l, _) in _businessFields.sublist(0, 2)) (label(l), _business[k]!.text),
-        ('Business type', _businessType),
+        (context.l.businessType, _businessType),
         for (final (k, l, _) in _businessFields.sublist(2)) (label(l), _business[k]!.text),
       ]),
-      section('Store', 1, [for (final (k, l, _) in _storeFields) (label(l), _store[k]!.text)]),
-      section('Bank account', 2, bankGiven
-          ? [for (final (k, l, _) in _bankFields) (l, _bank[k]!.text), ('Account type', _accountType)]
-          : [('Bank account', 'Not given')]),
-      Text('"Send and continue" emails these details to ${AppScope.of(context).registration?.str('to') ?? 'Vasista Tech'} '
-          'to request your licence key, then opens licence activation. Bank details stay on this computer and are not '
-          'emailed.', style: TextStyles.small),
+      section(shown(context, 'Store'), 1, [for (final (k, l, _) in _storeFields) (label(l), _store[k]!.text)]),
+      section(shown(context, 'Bank account'), 2, bankGiven
+          ? [for (final (k, l, _) in _bankFields) (shown(context, l), _bank[k]!.text), (context.l.accountType,
+              _accountType)]
+          : [('Bank account', context.l.notGiven)]),
+      Text(context.l.sendAndContinueEmailsTheseDetails(AppScope.of(context).registration?.str('to') ?? 'Vasista Tech'),
+          style: TextStyles.small),
     ];
   }
 
@@ -319,26 +322,25 @@ class _RegistrationPageState extends State<RegistrationPage> {
     return [
       Semantics(
         header: true,
-        child: const Text('Registration saved, email not sent',
+        child: Text(context.l.registrationSavedEmailNotSent,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       const SizedBox(height: 12),
-      ErrorNote(status.str('message', 'The registration email could not be sent.')),
+      ErrorNote(status.str('message', context.l.theRegistrationEmailCouldNotBe)),
       const SizedBox(height: 12),
-      Text('Your details are saved on this computer. You can also copy them and email them to '
-          '${status.str('to')} yourself.'),
+      Text(context.l.yourDetailsAreSavedOnThis(status.str('to'))),
       const SizedBox(height: 18),
       Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
-        TextButton(onPressed: () => copyRegistration(context, status), child: const Text('Copy details')),
+        TextButton(onPressed: () => copyRegistration(context, status), child: Text(context.l.copyDetails)),
         OutlinedButton(
           key: const Key('registration-retry'),
           onPressed: _busy ? null : _retry,
-          child: Text(_busy ? 'Sending…' : 'Try again'),
+          child: Text(_busy ? context.l.sending : context.l.tryAgain),
         ),
         FilledButton(
           key: const Key('registration-continue'),
           onPressed: _busy ? null : _continue,
-          child: const Text('Continue to activation'),
+          child: Text(context.l.continueToActivation),
         ),
       ]),
     ];
@@ -349,5 +351,5 @@ class _RegistrationPageState extends State<RegistrationPage> {
 Future<void> copyRegistration(BuildContext context, Json status) async {
   await Clipboard.setData(ClipboardData(
       text: 'To: ${status.str('to')}\nSubject: ${status.str('subject')}\n\n${status.str('body')}'));
-  if (context.mounted) toast(context, 'Registration details copied. Paste them into an email.');
+  if (context.mounted) toast(context, context.l.registrationDetailsCopiedPasteThemInto);
 }
