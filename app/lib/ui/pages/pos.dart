@@ -25,6 +25,7 @@ import '../scan.dart';
 import '../state.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
+import '../words.dart';
 
 const maxTabs = 8;
 const pollEvery = Duration(seconds: 5);
@@ -293,11 +294,11 @@ class _PosPageState extends State<PosPage> {
 
   bool _newTab() {
     if (_tabs.length >= maxTabs) {
-      toast(context, 'At most $maxTabs bills can be open; finish one first.');
+      toast(context, context.l.atMostBillsCanBeOpen(maxTabs));
       return false;
     }
     if (_pendingOrder != null) {
-      toast(context, 'Finish or dismiss the PhonePe payment before opening another bill.');
+      toast(context, context.l.finishOrDismissThePhonepePayment);
       return false;
     }
     setState(() {
@@ -312,7 +313,7 @@ class _PosPageState extends State<PosPage> {
   void _switchTab(int index) {
     if (index == _active || index < 0 || index >= _tabs.length) return;
     if (_pendingOrder != null) {
-      toast(context, 'Finish or dismiss the PhonePe payment before switching bills.');
+      toast(context, context.l.finishOrDismissThePhonepePayment2);
       return;
     }
     setState(() => _active = index);
@@ -323,12 +324,13 @@ class _PosPageState extends State<PosPage> {
   Future<void> _closeTab([int? at]) async {
     final index = at ?? _active;
     if (_pendingOrder != null && index == _active) {
-      toast(context, 'Finish or dismiss the PhonePe payment first.');
+      toast(context, context.l.finishOrDismissThePhonepePayment3);
       return;
     }
     final tab = _tabs[index];
     if (tab.cart.isNotEmpty &&
-        !await confirm(context, 'Close bill', 'Bill ${tab.number} has items. Discard it?', action: 'Discard')) {
+        !await confirm(context, context.l.closeBill, context.l.billHasItemsDiscardIt(tab.number),
+            action: context.l.discard)) {
       return;
     }
     if (!mounted) return;
@@ -431,8 +433,8 @@ class _PosPageState extends State<PosPage> {
     }
     final code = RegExp(r'^\d+$').hasMatch(text.replaceAll(' ', '')) || text.contains('\x1d') || text.startsWith('(01)');
     toast(context, code
-        ? 'No product has barcode $text. Add it in Inventory → Scan barcode.'
-        : 'Several products match — pick one from the list (↓ moves into the list).');
+        ? context.l.noProductHasBarcodeAddIt(text)
+        : context.l.severalProductsMatchPickOneFrom);
     if (code) _clearSearch();
   }
 
@@ -448,7 +450,7 @@ class _PosPageState extends State<PosPage> {
   Future<void> _pickProduct(String productId, {String? batchNo}) async {
     final product = _product(productId);
     if (product == null) {
-      toast(context, 'Select a product first.');
+      toast(context, context.l.selectAProductFirst);
       return;
     }
     final model = Product.fromJson(product);
@@ -462,12 +464,12 @@ class _PosPageState extends State<PosPage> {
             (choice.tabs == 0 || _addProduct(productId, unit: 'loose', count: choice.tabs, quiet: true, batchNo: pick));
         if (!ok) {
           _restore(snapshot);
-          toast(context, 'Not enough stock in whole strips for that combination; try fewer strips or more loose tablets.');
+          toast(context, context.l.notEnoughStockInWholeStrips);
         }
       }
     } else if (_addProduct(productId, batchNo: batchNo) && !isWide(context)) {
       // On a phone the bill is on the other tab, so say it was added; on the desktop the line is in view.
-      toast(context, 'Added ${model.name}.');
+      toast(context, context.l.added(model.name));
     }
     _focusSearch();
   }
@@ -496,18 +498,18 @@ class _PosPageState extends State<PosPage> {
       String disc = '0'}) {
     final json = _product(productId);
     if (json == null) {
-      if (!quiet) toast(context, 'Select a product first.');
+      if (!quiet) toast(context, context.l.selectAProductFirst);
       return false;
     }
     final product = Product.fromJson(json);
     if (unit == 'loose' && !product.allowLoose) {
-      if (!quiet) toast(context, '${product.name} is sold only as a full pack.');
+      if (!quiet) toast(context, context.l.isSoldOnlyAsAFull(product.name));
       return false;
     }
     final plan = (batchNo == null ? null : _planFromBatch(product, unit, count, batchNo)) ??
         rules.allocate(product, _reserved(), unit, count);
     if (plan == null) {
-      if (!quiet) toast(context, 'Not enough unexpired stock of ${product.name}.');
+      if (!quiet) toast(context, context.l.notEnoughUnexpiredStockOf(product.name));
       return false;
     }
     for (final (batch, qty) in plan) {
@@ -531,7 +533,7 @@ class _PosPageState extends State<PosPage> {
       if ((line.qty + delta) * line.perUnit > free) {
         // This batch is used up; take the extra from the next batch if there is one.
         if (!_addProduct(line.productId, unit: line.unit, count: delta, quiet: true, disc: line.disc.text)) {
-          toast(context, 'No more stock of ${line.name}.');
+          toast(context, context.l.noMoreStockOf(line.name));
         }
         return;
       }
@@ -559,7 +561,7 @@ class _PosPageState extends State<PosPage> {
           (b, b.stock - (reserved[b.id] ?? 0)),
     ];
     if (choices.isEmpty) {
-      toast(context, 'No other batch of ${line.name} has enough stock for this line.');
+      toast(context, context.l.noOtherBatchOfHasEnough(line.name));
       return;
     }
     final chosen = await showMenu<Batch>(
@@ -567,8 +569,8 @@ class _PosPageState extends State<PosPage> {
       position: RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy),
       items: [
         for (final (b, free) in choices)
-          PopupMenuItem(value: b, child: Text('Batch ${b.batch} · exp ${b.expiry} · '
-              '${rules.formatStock(free, product.packSize)} free')),
+          PopupMenuItem(value: b,
+              child: Text(context.l.batchExpFree(b.batch, b.expiry, rules.formatStock(free, product.packSize)))),
       ],
     );
     if (chosen == null || !mounted) return;
@@ -584,11 +586,12 @@ class _PosPageState extends State<PosPage> {
         ..stock = chosen.stock;
       _changed();
     }
-    toast(context, '${line.name} now billed from batch ${chosen.batch} (exp ${chosen.expiry}).');
+    toast(context, context.l.nowBilledFromBatchExp(line.name, chosen.batch, chosen.expiry));
   }
 
   Future<void> _clearBill() async {
-    if (_tab.cart.isNotEmpty && !await confirm(context, 'Clear bill', 'Remove every item from this bill?', action: 'Clear')) {
+    if (_tab.cart.isNotEmpty &&
+        !await confirm(context, context.l.clearBill, context.l.removeEveryItemFromThisBill, action: context.l.clear)) {
       return;
     }
     setState(() {
@@ -617,8 +620,8 @@ class _PosPageState extends State<PosPage> {
       }
     }
     toast(context, missing.isEmpty
-        ? 'Bill items loaded — check and save.'
-        : 'Not enough stock to repeat: ${(missing.toList()..sort()).join(', ')}');
+        ? context.l.billItemsLoadedCheckAndSave
+        : context.l.notEnoughStockToRepeat((missing.toList()..sort()).join(', ')));
   }
 
   // ---- people, prescription, medicine info --------------------------------------------------------------
@@ -637,7 +640,7 @@ class _PosPageState extends State<PosPage> {
   }
 
   Future<void> _attachPrescription() async {
-    final file = await FilePicker.pickFile(dialogTitle: 'Attach prescription', type: FileType.custom,
+    final file = await FilePicker.pickFile(dialogTitle: context.l.attachPrescription, type: FileType.custom,
         allowedExtensions: prescriptionTypes);
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
@@ -654,7 +657,7 @@ class _PosPageState extends State<PosPage> {
   void _showInfo() {
     final id = _focusedProduct;
     if (id == null) {
-      toast(context, 'Select a medicine first.');
+      toast(context, context.l.selectAMedicineFirst);
       return;
     }
     showMedicineInfo(context, id, onAdd: _pickProduct);
@@ -663,7 +666,7 @@ class _PosPageState extends State<PosPage> {
   void _showSubstitutes() {
     final id = _focusedProduct;
     if (id == null) {
-      toast(context, 'Select a medicine first.');
+      toast(context, context.l.selectAMedicineFirst);
       return;
     }
     showSubstitutes(context, id, onAdd: _pickProduct);
@@ -683,7 +686,7 @@ class _PosPageState extends State<PosPage> {
       setState(() {
         _pendingOrder = started.str('merchantOrderId');
         _redirectUrl = started.str('redirectUrl');
-        _pendingText = 'Complete the payment in your browser. Phoebix will confirm it automatically.';
+        _pendingText = context.l.completeThePaymentInYourBrowser;
       });
       await _openPayment();
       _schedulePoll();
@@ -702,7 +705,8 @@ class _PosPageState extends State<PosPage> {
     if (check == null || !mounted) return false;
     final warnings = [for (final w in check['warnings'] as List? ?? const []) '$w'];
     if (warnings.isEmpty) return true;
-    return confirm(context, 'Prescription medicine', '${warnings.join('\n\n')}\n\nBill it anyway?', action: 'Bill it');
+    return confirm(context, context.l.prescriptionMedicine, context.l.billItAnyway(warnings.join('\n\n')),
+        action: context.l.billIt);
   }
 
   Future<void> _saleDone(Json sale, [String mode = 'preview']) async {
@@ -710,7 +714,7 @@ class _PosPageState extends State<PosPage> {
     setState(_tab.clear);
     _app.dataChanged();
     unawaited(_app.reloadShift());
-    toast(context, '${sale.str('id')} saved · ${inr(sale.money('total'))} · billed by ${sale.obj('soldBy').str('username')}');
+    toast(context, context.l.savedBilledBy(sale.str('id'), inr(sale.money('total')), sale.obj('soldBy').str('username')));
     if (mode != 'save') await showInvoice(context, sale.str('id'), print: mode == 'print');
     _focusSearch();
   }
@@ -720,7 +724,7 @@ class _PosPageState extends State<PosPage> {
     if (url == null) return;
     final uri = Uri.tryParse(url);
     if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (mounted) toast(context, 'Could not open the PhonePe page. Open it from another device: $url');
+      if (mounted) toast(context, context.l.couldNotOpenThePhonepePage(url));
     }
   }
 
@@ -744,7 +748,7 @@ class _PosPageState extends State<PosPage> {
     } on ApiError catch (error) {
       if (!mounted || _pendingOrder != order) return;
       if (quiet) {
-        setState(() => _pendingText = '${error.message}\nWill keep retrying…');
+        setState(() => _pendingText = context.l.willKeepRetrying(error.message));
         _schedulePoll();
       } else {
         await showMessage(context, 'Phoebix', error.message);
@@ -757,12 +761,12 @@ class _PosPageState extends State<PosPage> {
         await _saleDone(result.obj('sale'));
       case 'FAILED' || 'EXPIRED':
         _dismissPayment();
-        await showMessage(context, 'Phoebix', 'The PhonePe payment ${result.str('status').toLowerCase()}. No sale was recorded.');
+        await showMessage(context, 'Phoebix', context.l.thePhonepePaymentNoSaleWas(result.str('status').toLowerCase()));
       case 'RECONCILIATION_REQUIRED':
         _dismissPayment();
-        await showMessage(context, 'Phoebix', result.str('message', 'Reconcile this payment.'));
+        await showMessage(context, 'Phoebix', result.str('message', context.l.reconcileThisPayment));
       default:
-        setState(() => _pendingText = 'Waiting for the payment to be completed…');
+        setState(() => _pendingText = context.l.waitingForThePaymentToBe);
         _schedulePoll();
     }
   }
@@ -775,8 +779,8 @@ class _PosPageState extends State<PosPage> {
     final products = _productsPanel(wide);
     final bill = _billPanel(wide);
     return PageFrame(
-      title: 'New Sale',
-      subtitle: wide ? 'Scan or pick products, apply rewards and bill · Ctrl+L lists the shortcuts' : null,
+      title: context.l.newSaleTitle,
+      subtitle: wide ? context.l.scanOrPickProductsApplyRewards : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // A phone on its side: the bills and the Products / Bill switch share one row, so the list keeps the height.
         if (!wide && _short)
@@ -803,8 +807,8 @@ class _PosPageState extends State<PosPage> {
 
   Widget _viewSwitch() => SegmentedButton<bool>(
         segments: [
-          const ButtonSegment(value: false, label: Text('Products'), icon: Icon(Icons.search)),
-          ButtonSegment(value: true, label: Text('Bill · ${inr(_tab.totals.money('total'))}'),
+          ButtonSegment(value: false, label: Text(context.l.products), icon: Icon(Icons.search)),
+          ButtonSegment(value: true, label: Text(context.l.bill(inr(_tab.totals.money('total')))),
               icon: Badge(isLabelVisible: _tab.cart.isNotEmpty, label: Text('${_tab.cart.length}'),
                   child: const Icon(Icons.receipt_long_outlined))),
         ],
@@ -819,16 +823,17 @@ class _PosPageState extends State<PosPage> {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: InputChip(
-                label: Text('Bill ${_tabs[i].number}${_tabs[i].cart.isEmpty ? '' : ' · ${_tabs[i].cart.length}'}'),
+                label: Text(context.l.bill2(_tabs[i].number, _tabs[i].cart.isEmpty ? '' : ' · ${_tabs[i].cart.length}')),
                 selected: i == _active,
                 selectedColor: Palette.greenLight,
                 showCheckmark: false,
                 onPressed: () => _switchTab(i),
                 onDeleted: _tabs.length > 1 ? () => _closeTab(i) : null,
-                deleteButtonTooltipMessage: 'Close bill',
+                deleteButtonTooltipMessage: context.l.closeBill,
               ),
             ),
-          TextButton.icon(onPressed: _newTab, icon: const Icon(Icons.add, size: 18), label: Text('New bill${isWide(context) ? ' (Ctrl+T)' : ''}')),
+          TextButton.icon(onPressed: _newTab, icon: const Icon(Icons.add, size: 18),
+              label: Text('${context.l.newBill}${isWide(context) ? ' (Ctrl+T)' : ''}')),
         ]),
       );
 
@@ -853,7 +858,7 @@ class _PosPageState extends State<PosPage> {
                   // On a phone only with a hardware keyboard in use: otherwise the on-screen keyboard would cover
                   // the page each time it opens.
                   autofocus: wide || FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
-                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), labelText: 'Search or scan',
+                  decoration: InputDecoration(prefixIcon: const Icon(Icons.qr_code_scanner), labelText: context.l.searchOrScan,
                       suffixIcon: cameraButton(context, (code) {
                         _search.text = code;
                         _searchEnter();
@@ -881,22 +886,21 @@ class _PosPageState extends State<PosPage> {
               }),
             ),
             if (!wide && _short) ...[
-              IconButton(onPressed: _showInfo, icon: const Icon(Icons.info_outline), tooltip: 'Medicine info'),
-              IconButton(onPressed: _showSubstitutes, icon: const Icon(Icons.swap_horiz), tooltip: 'Substitutes'),
+              IconButton(onPressed: _showInfo, icon: const Icon(Icons.info_outline), tooltip: context.l.medicineInfo),
+              IconButton(onPressed: _showSubstitutes, icon: const Icon(Icons.swap_horiz), tooltip: context.l.substitutes),
             ],
           ]),
           if (wide)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 6),
-              child: Text('Scan a barcode, or search by name, salt or maker. Double-click or Enter adds it. '
-                  'Ctrl+I medicine info · Alt+S substitutes.', style: TextStyles.small),
+              child: Text(context.l.scanABarcodeOrSearchBy, style: TextStyles.small),
             ),
           gap(context, 4),
           Expanded(
             child: !_loaded
                 ? const Center(child: CircularProgressIndicator())
                 : _visible.isEmpty
-                    ? EmptyNote(_products.isEmpty ? 'No products yet — add them in Inventory or Purchases.' : 'No product matches.')
+                    ? EmptyNote(_products.isEmpty ? context.l.noProductsYetAddThemIn : context.l.noProductMatches)
                     : ListView.separated(
                         itemCount: _visible.length,
                         separatorBuilder: (_, _) => const Divider(height: 1),
@@ -907,12 +911,12 @@ class _PosPageState extends State<PosPage> {
           if (wide || !_short) ...[
             gap(context, 8),
             Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
-              OutlinedButton(onPressed: _showInfo, child: const Text('Medicine info')),
-              OutlinedButton(onPressed: _showSubstitutes, child: const Text('Substitutes')),
+              OutlinedButton(onPressed: _showInfo, child: Text(context.l.medicineInfo)),
+              OutlinedButton(onPressed: _showSubstitutes, child: Text(context.l.substitutes)),
               if (wide)
                 FilledButton(
                   onPressed: _highlight < 0 ? null : () => _pickProduct(_visible[_highlight].str('id')),
-                  child: const Text('Add to bill'),
+                  child: Text(context.l.addToBill),
                 ),
             ]),
           ],
@@ -932,7 +936,8 @@ class _PosPageState extends State<PosPage> {
       selectedTileColor: Palette.greenLight,
       selectedColor: Palette.ink,
       title: Text(product.name, style: TextStyle(color: colour, fontWeight: FontWeight.w600)),
-      subtitle: Text('${product.category} · ${inr(product.price)}${product.packSize > 1 ? ' / strip' : ''} · $loose'
+      subtitle: Text('${product.category} · '
+          '${product.packSize > 1 ? context.l.pricePerStrip(inr(product.price)) : inr(product.price)} · $loose'
           'GST ${product.gst}%', style: TextStyles.small),
       trailing: Text(rules.formatStock(product.stock, product.packSize), style: TextStyle(color: colour)),
       onTap: () => wide ? setState(() => _highlight = index) : _pickProduct(product.id),
@@ -955,8 +960,8 @@ class _PosPageState extends State<PosPage> {
         Expanded(child: _picker(
           key: ValueKey('customer-${tab.number}-${tab.customerId}-${_customers.length}'),
           focus: _customerFocus,
-          label: 'Patient / customer',
-          empty: 'Walk-in customer',
+          label: context.l.patientCustomer,
+          empty: context.l.walkInCustomer,
           value: tab.customerId,
           entries: [for (final c in _customers) (c.str('id'), '${c.str('name')} · ${c.str('phone')}')],
           onSelected: (id) {
@@ -965,47 +970,47 @@ class _PosPageState extends State<PosPage> {
             _changed();
           },
         )),
-        IconButton(onPressed: _newCustomer, icon: const Icon(Icons.person_add_alt), tooltip: 'New customer'),
+        IconButton(onPressed: _newCustomer, icon: const Icon(Icons.person_add_alt), tooltip: context.l.newCustomer),
       ]),
       gap(context, 8),
       Row(children: [
         Expanded(child: _picker(
           key: ValueKey('doctor-${tab.number}-${tab.doctorId}-${_doctors.length}'),
           focus: _doctorFocus,
-          label: 'Doctor',
-          empty: 'No doctor',
+          label: context.l.doctor,
+          empty: context.l.noDoctor,
           value: tab.doctorId,
           entries: [
             for (final d in _doctors)
-              (d.str('id'), 'Dr ${d.str('name')}${d.str('specialty').isEmpty ? '' : ' · ${d.str('specialty')}'}'),
+              (d.str('id'), context.l.dr(d.str('name'), d.str('specialty').isEmpty ? '' : ' · ${d.str('specialty')}')),
           ],
           onSelected: (id) => setState(() => tab.doctorId = id),
         )),
-        IconButton(onPressed: _newDoctor, icon: const Icon(Icons.medical_services_outlined), tooltip: 'New doctor'),
+        IconButton(onPressed: _newDoctor, icon: const Icon(Icons.medical_services_outlined), tooltip: context.l.newDoctor),
       ]),
       gap(context, 8),
       Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         SizedBox(
           width: 190,
           child: admin
-              ? DateField(controller: tab.date, label: 'Bill date', onChanged: () => setState(() {}))
+              ? DateField(controller: tab.date, label: context.l.billDate, onChanged: () => setState(() {}))
               : TextField(controller: tab.date, readOnly: true, canRequestFocus: false,
-                  decoration: const InputDecoration(labelText: 'Bill date')),
+                  decoration: InputDecoration(labelText: context.l.billDate)),
         ),
         if (tab.prescription != null)
           InputChip(
             avatar: const Icon(Icons.attach_file, size: 16),
-            label: Text('Rx: ${tab.prescription!.$1}', overflow: TextOverflow.ellipsis),
+            label: Text(context.l.rx(tab.prescription!.$1), overflow: TextOverflow.ellipsis),
             onDeleted: () => setState(() => tab.prescription = null),
           )
         else
           OutlinedButton.icon(onPressed: _attachPrescription, icon: const Icon(Icons.attach_file, size: 18),
-              label: const Text('Prescription')),
+              label: Text(context.l.prescription)),
       ]),
     ]);
 
     final lines = tab.cart.isEmpty
-        ? EmptyNote(wide ? 'No items yet — double-click a product on the left.' : 'No items yet — add products.')
+        ? EmptyNote(wide ? context.l.noItemsYetDoubleClickA : context.l.noItemsYetAddProducts)
         : Column(mainAxisSize: MainAxisSize.min, children: [
             for (final line in tab.cart) _cartRow(line, wide),
           ]);
@@ -1016,12 +1021,12 @@ class _PosPageState extends State<PosPage> {
         focusNode: _offerFocus,
         initialValue: tab.offerId,
         isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Offer'),
+        decoration: InputDecoration(labelText: context.l.offer),
         items: [
-          const DropdownMenuItem(value: null, child: Text('No offer')),
+          DropdownMenuItem(value: null, child: Text(context.l.noOffer)),
           for (final o in _offers)
-            DropdownMenuItem(value: o.str('id'), child: Text('${o.str('name')} '
-                '(${o.str('type') == 'percent' ? '${pctText(o.bp('discount'))}%' : inr(o.money('discount'))} off)')),
+            DropdownMenuItem(value: o.str('id'), child: Text(context.l.offerWithDiscount(o.str('name'),
+                o.str('type') == 'percent' ? '${pctText(o.bp('discount'))}%' : inr(o.money('discount'))))),
         ],
         onChanged: (id) {
           tab.offerId = id;
@@ -1034,7 +1039,7 @@ class _PosPageState extends State<PosPage> {
           controller: tab.manualValue,
           enabled: tab.offerId == null,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Bill discount'),
+          decoration: InputDecoration(labelText: context.l.billDiscount),
           onChanged: (_) => _requote(),
         )),
         const SizedBox(width: 8),
@@ -1051,9 +1056,9 @@ class _PosPageState extends State<PosPage> {
           controller: tab.redeem,
           enabled: customer != null,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: 'Redeem points',
-              helperText: customer == null ? 'select a customer'
-                  : 'max ${totals.integer('maxRedeem')} of ${customer.integer('points')}'),
+          decoration: InputDecoration(labelText: context.l.redeemPoints,
+              helperText: customer == null ? context.l.selectACustomer
+                  : context.l.maxOf(totals.integer('maxRedeem'), customer.integer('points'))),
           onChanged: (_) => _requote(),
         )),
       ]),
@@ -1061,21 +1066,21 @@ class _PosPageState extends State<PosPage> {
       DefaultTextStyle.merge(
         style: TextStyles.muted,
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          if (totals.money('lineDiscount') != 0) Text('Item discounts  −${inr(totals.money('lineDiscount'))}'),
-          Text('Subtotal  ${inr(totals.money('subtotal'))}'),
-          Text('Bill discount  −${inr(totals.money('discount'))}'),
-          Text('GST  ${inr(totals.money('tax'))}'),
-          Text('Points  −${inr(pointsToPaise(totals.integer('redeem')))}'),
+          if (totals.money('lineDiscount') != 0) Text(context.l.itemDiscounts(inr(totals.money('lineDiscount')))),
+          Text(context.l.subtotal(inr(totals.money('subtotal')))),
+          Text(context.l.billDiscount2(inr(totals.money('discount')))),
+          Text(context.l.gst(inr(totals.money('tax')))),
+          Text(context.l.points(inr(pointsToPaise(totals.integer('redeem'))))),
         ]),
       ),
     ]);
 
     final heading = Row(children: [
-      Expanded(child: Text(tab.cart.isEmpty ? 'Bill is empty'
-          : '${tab.cart.length} item${tab.cart.length == 1 ? '' : 's'} in bill', style: TextStyles.muted)),
+      Expanded(child: Text(tab.cart.isEmpty ? context.l.billIsEmpty
+          : context.l.itemsInBill(tab.cart.length), style: TextStyles.muted)),
       TextButton(onPressed: () => setState(() => _summaryVisible = !_summaryVisible),
-          child: Text('${_summaryVisible ? 'Hide' : 'Show'} summary${wide ? ' (Alt+F)' : ''}')),
-      TextButton(onPressed: tab.cart.isEmpty ? null : _clearBill, child: const Text('Clear')),
+          child: Text('${_summaryVisible ? context.l.hideSummary : context.l.showSummary}${wide ? ' (Alt+F)' : ''}')),
+      TextButton(onPressed: tab.cart.isEmpty ? null : _clearBill, child: Text(context.l.clear)),
     ]);
 
     final pay = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1093,12 +1098,13 @@ class _PosPageState extends State<PosPage> {
           child: FilledButton(
             key: const Key('pos-checkout'),
             onPressed: busy ? null : () => _checkout(),
-            child: Text(online ? 'Pay with PhonePe' : 'Checkout'),
+            child: Text(online ? context.l.payWithPhonepe : context.l.checkout),
           ),
         ),
         if (wide) ...[
           const SizedBox(width: 8),
-          OutlinedButton(onPressed: busy || online ? null : () => _checkout('save'), child: Text('Save${wide ? ' (Ctrl+S)' : ''}')),
+          OutlinedButton(onPressed: busy || online ? null : () => _checkout('save'),
+              child: Text('${context.l.save}${wide ? ' (Ctrl+S)' : ''}')),
         ],
       ]),
       if (busy)
@@ -1107,9 +1113,9 @@ class _PosPageState extends State<PosPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_pendingText),
             Wrap(spacing: 8, children: [
-              TextButton(onPressed: () => _checkPayment(), child: const Text('Check payment status')),
-              TextButton(onPressed: _openPayment, child: const Text('Reopen PhonePe')),
-              TextButton(onPressed: _dismissPayment, child: const Text('Dismiss')),
+              TextButton(onPressed: () => _checkPayment(), child: Text(context.l.checkPaymentStatus)),
+              TextButton(onPressed: _openPayment, child: Text(context.l.reopenPhonepe)),
+              TextButton(onPressed: _dismissPayment, child: Text(context.l.dismiss)),
             ]),
           ]),
         ),
@@ -1157,13 +1163,13 @@ class _PosPageState extends State<PosPage> {
 
   Widget _cartRow(CartItem line, bool wide) {
     final label = line.label.isEmpty ? '' : ' ${line.label}${line.qty != 1 ? 's' : ''}';
-    final batchText = 'Batch ${line.batch}${line.expiry.isEmpty ? '' : ' · exp ${line.expiry}'}';
+    final batchText = line.expiry.isEmpty ? '${context.l.batch} ${line.batch}' : context.l.batchExp(line.batch, line.expiry);
     // The name and batch together are one button (reached with Tab, at least 48 dp tall) that changes the batch.
     final name = Builder(
       builder: (context) => Semantics(
         button: true,
         label: '${line.name}, $batchText',
-        hint: 'Change batch',
+        hint: context.l.changeBatch,
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(6),
@@ -1192,10 +1198,10 @@ class _PosPageState extends State<PosPage> {
     );
     final qty = Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.remove, color: Palette.green, size: 18),
-          tooltip: 'One less', onPressed: () => _changeQty(line, -1)),
+          tooltip: context.l.oneLess, onPressed: () => _changeQty(line, -1)),
       Text('${line.qty}$label', style: const TextStyle(fontWeight: FontWeight.w700)),
       IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add, color: Palette.green, size: 18),
-          tooltip: 'One more', onPressed: () => _changeQty(line, 1)),
+          tooltip: context.l.oneMore, onPressed: () => _changeQty(line, 1)),
     ]);
     final disc = SizedBox(
       width: 72,
@@ -1207,17 +1213,17 @@ class _PosPageState extends State<PosPage> {
         // A short visible label; a screen reader hears which line it belongs to. Too high a discount is said in
         // words, not only by colour.
         decoration: InputDecoration(
-            label: Text('Disc', semanticsLabel: 'Discount on ${line.name}'),
+            label: Text(context.l.disc, semanticsLabel: context.l.discountOn(line.name)),
             suffixText: '%',
             isDense: true,
-            errorText: line.discOk ? null : 'Over limit',
+            errorText: line.discOk ? null : context.l.overLimit,
             errorMaxLines: 2,
             contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14)),
         onChanged: (_) => _changed(),
       ),
     );
     final amount = Text(inr(line.amount), style: const TextStyle(fontWeight: FontWeight.w700));
-    final remove = IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: 'Remove ${line.name}',
+    final remove = IconButton(icon: const Icon(Icons.close, color: Palette.coral, size: 18), tooltip: context.l.removeItem(line.name),
         onPressed: () => _remove(line));
     return Container(
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Palette.line))),
@@ -1303,17 +1309,17 @@ class _QuantityDialogState extends State<_QuantityDialog> {
   void _submit([(int, int)? preset]) {
     final counts = preset ?? _counts;
     if (counts == null) {
-      setState(() => _error = 'Enter whole numbers (0 or more).');
+      setState(() => _error = context.l.enterWholeNumbers0OrMore);
       return;
     }
     final (strips, tabs) = counts;
     if (strips == 0 && tabs == 0) {
-      setState(() => _error = 'Enter at least one strip or tablet.');
+      setState(() => _error = context.l.enterAtLeastOneStripOr);
       return;
     }
     final (units, packs) = free;
     if (strips * p.packSize + tabs > units || strips > packs) {
-      setState(() => _error = 'Only ${rules.formatStock(units, p.packSize)} available.');
+      setState(() => _error = context.l.onlyAvailable(rules.formatStock(units, p.packSize)));
       return;
     }
     Navigator.pop(context, _Quantity(strips, tabs, _batch));
@@ -1326,8 +1332,8 @@ class _QuantityDialogState extends State<_QuantityDialog> {
     final tab = rules.unitPrice(p, 'loose');
     final counts = _counts;
     final presets = [
-      ('1 strip', 1, 0), ('2 strips', 2, 0), ('1 tablet', 0, 1),
-      if (p.packSize ~/ 2 > 1) ('${p.packSize ~/ 2} tablets', 0, p.packSize ~/ 2),
+      (context.l.n1Strip, 1, 0), (context.l.n2Strips, 2, 0), (context.l.n1Tablet, 0, 1),
+      if (p.packSize ~/ 2 > 1) (context.l.tablets(p.packSize ~/ 2), 0, p.packSize ~/ 2),
     ].where((x) => x.$2 <= packs && x.$3 <= units);
     Widget count(String label, TextEditingController controller, String hint, {bool focus = false}) => Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -1341,46 +1347,46 @@ class _QuantityDialogState extends State<_QuantityDialog> {
           ]),
         );
     return AlertDialog(
-      title: Text('Add ${p.name}'),
+      title: Text(context.l.add(p.name)),
       // Scrolls on a phone held sideways, where the quick choices and total do not fit.
       scrollable: true,
       content: SizedBox(
         width: 440,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('${p.packSize} tablets per strip · available ${rules.formatStock(units, p.packSize)}', style: TextStyles.muted),
+          Text(context.l.tabletsPerStripAvailable(p.packSize, rules.formatStock(units, p.packSize)), style: TextStyles.muted),
           gap(context, 12),
-          count('Strips', _strips, '× ${inr(strip)} per strip', focus: packs > 0),
-          count('Loose tablets', _tabs, '× ${inr(tab)} per tablet', focus: packs == 0),
+          count(context.l.strips, _strips, context.l.perStrip(inr(strip)), focus: packs > 0),
+          count(context.l.looseTablets, _tabs, context.l.perTablet(inr(tab)), focus: packs == 0),
           DropdownButtonFormField<String?>(
             initialValue: _batch,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Batch'),
+            decoration: InputDecoration(labelText: context.l.batch),
             items: [
-              const DropdownMenuItem(value: null, child: Text('Earliest expiry (automatic)')),
+              DropdownMenuItem(value: null, child: Text(context.l.earliestExpiryAutomatic)),
               for (final b in _batches)
-                DropdownMenuItem(value: b.batch, child: Text('Batch ${b.batch} · exp ${b.expiry} · '
-                    '${rules.formatStock(b.stock - (widget.reserved[b.id] ?? 0), p.packSize)}')),
+                DropdownMenuItem(value: b.batch, child: Text(context.l.batchExpStock(b.batch, b.expiry,
+                    rules.formatStock(b.stock - (widget.reserved[b.id] ?? 0), p.packSize)))),
             ],
             onChanged: (b) => setState(() => _batch = b),
           ),
           gap(context, 10),
           Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            const Text('Quick:', style: TextStyles.muted),
+            Text(context.l.quick, style: TextStyles.muted),
             for (final (text, s, t) in presets) ActionChip(label: Text(text), onPressed: () => _submit((s, t))),
           ]),
           gap(context, 12),
           Align(
             alignment: Alignment.centerRight,
             // Prices here are before GST, which the bill adds.
-            child: Text(counts == null ? 'Enter whole numbers' : '${inr(counts.$1 * strip + counts.$2 * tab)} + GST',
+            child: Text(counts == null ? context.l.enterWholeNumbers : '${inr(counts.$1 * strip + counts.$2 * tab)} + GST',
                 style: TextStyles.h2),
           ),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorNote(_error!)),
         ]),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _submit, child: const Text('Add to bill')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l.cancel)),
+        FilledButton(onPressed: _submit, child: Text(context.l.addToBill)),
       ],
     );
   }

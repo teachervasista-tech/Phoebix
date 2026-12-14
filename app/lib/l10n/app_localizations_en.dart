@@ -516,4 +516,415 @@ class LEn extends L {
 
   @override
   String get no => 'No';
+
+  @override
+  String get newBill => 'New bill';
+
+  @override
+  String get hideSummary => 'Hide summary';
+
+  @override
+  String get showSummary => 'Show summary';
+
+  @override
+  String batchExp(Object batch, Object expiry) {
+    return 'Batch $batch · exp $expiry';
+  }
+
+  @override
+  String pricePerStrip(Object price) {
+    return '$price / strip';
+  }
+
+  @override
+  String itemsInBill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in bill',
+      one: '1 item in bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String atMostBillsCanBeOpen(Object maxTabs) {
+    return 'At most $maxTabs bills can be open; finish one first.';
+  }
+
+  @override
+  String get finishOrDismissThePhonepePayment =>
+      'Finish or dismiss the PhonePe payment before opening another bill.';
+
+  @override
+  String get finishOrDismissThePhonepePayment2 =>
+      'Finish or dismiss the PhonePe payment before switching bills.';
+
+  @override
+  String get finishOrDismissThePhonepePayment3 =>
+      'Finish or dismiss the PhonePe payment first.';
+
+  @override
+  String get closeBill => 'Close bill';
+
+  @override
+  String billHasItemsDiscardIt(Object number) {
+    return 'Bill $number has items. Discard it?';
+  }
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String noProductHasBarcodeAddIt(Object text) {
+    return 'No product has barcode $text. Add it in Inventory → Scan barcode.';
+  }
+
+  @override
+  String get severalProductsMatchPickOneFrom =>
+      'Several products match — pick one from the list (↓ moves into the list).';
+
+  @override
+  String get selectAProductFirst => 'Select a product first.';
+
+  @override
+  String get notEnoughStockInWholeStrips =>
+      'Not enough stock in whole strips for that combination; try fewer strips or more loose tablets.';
+
+  @override
+  String added(Object name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String isSoldOnlyAsAFull(Object name) {
+    return '$name is sold only as a full pack.';
+  }
+
+  @override
+  String notEnoughUnexpiredStockOf(Object name) {
+    return 'Not enough unexpired stock of $name.';
+  }
+
+  @override
+  String noMoreStockOf(Object name) {
+    return 'No more stock of $name.';
+  }
+
+  @override
+  String noOtherBatchOfHasEnough(Object name) {
+    return 'No other batch of $name has enough stock for this line.';
+  }
+
+  @override
+  String batchExpFree(Object batch, Object expiry, Object packSize) {
+    return 'Batch $batch · exp $expiry · $packSize free';
+  }
+
+  @override
+  String nowBilledFromBatchExp(Object name, Object batch, Object expiry) {
+    return '$name now billed from batch $batch (exp $expiry).';
+  }
+
+  @override
+  String get clearBill => 'Clear bill';
+
+  @override
+  String get removeEveryItemFromThisBill => 'Remove every item from this bill?';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get billItemsLoadedCheckAndSave =>
+      'Bill items loaded — check and save.';
+
+  @override
+  String notEnoughStockToRepeat(Object sort) {
+    return 'Not enough stock to repeat: $sort';
+  }
+
+  @override
+  String get selectAMedicineFirst => 'Select a medicine first.';
+
+  @override
+  String get completeThePaymentInYourBrowser =>
+      'Complete the payment in your browser. Phoebix will confirm it automatically.';
+
+  @override
+  String get prescriptionMedicine => 'Prescription medicine';
+
+  @override
+  String billItAnyway(Object n) {
+    return '$n\n\nBill it anyway?';
+  }
+
+  @override
+  String get billIt => 'Bill it';
+
+  @override
+  String savedBilledBy(Object id, Object total, Object username) {
+    return '$id saved · $total · billed by $username';
+  }
+
+  @override
+  String couldNotOpenThePhonepePage(Object url) {
+    return 'Could not open the PhonePe page. Open it from another device: $url';
+  }
+
+  @override
+  String willKeepRetrying(Object message) {
+    return '$message\nWill keep retrying…';
+  }
+
+  @override
+  String thePhonepePaymentNoSaleWas(Object status) {
+    return 'The PhonePe payment $status. No sale was recorded.';
+  }
+
+  @override
+  String get reconcileThisPayment => 'Reconcile this payment.';
+
+  @override
+  String get waitingForThePaymentToBe =>
+      'Waiting for the payment to be completed…';
+
+  @override
+  String get scanOrPickProductsApplyRewards =>
+      'Scan or pick products, apply rewards and bill · Ctrl+L lists the shortcuts';
+
+  @override
+  String get products => 'Products';
+
+  @override
+  String bill(Object total) {
+    return 'Bill · $total';
+  }
+
+  @override
+  String bill2(Object number, Object cart) {
+    return 'Bill $number$cart';
+  }
+
+  @override
+  String get searchOrScan => 'Search or scan';
+
+  @override
+  String get substitutes => 'Substitutes';
+
+  @override
+  String get scanABarcodeOrSearchBy =>
+      'Scan a barcode, or search by name, salt or maker. Double-click or Enter adds it. Ctrl+I medicine info · Alt+S substitutes.';
+
+  @override
+  String get noProductsYetAddThemIn =>
+      'No products yet — add them in Inventory or Purchases.';
+
+  @override
+  String get noProductMatches => 'No product matches.';
+
+  @override
+  String get addToBill => 'Add to bill';
+
+  @override
+  String get patientCustomer => 'Patient / customer';
+
+  @override
+  String get walkInCustomer => 'Walk-in customer';
+
+  @override
+  String get newCustomer => 'New customer';
+
+  @override
+  String get doctor => 'Doctor';
+
+  @override
+  String get noDoctor => 'No doctor';
+
+  @override
+  String dr(Object name, Object specialty) {
+    return 'Dr $name$specialty';
+  }
+
+  @override
+  String get newDoctor => 'New doctor';
+
+  @override
+  String get billDate => 'Bill date';
+
+  @override
+  String rx(Object prescription) {
+    return 'Rx: $prescription';
+  }
+
+  @override
+  String get prescription => 'Prescription';
+
+  @override
+  String get noItemsYetDoubleClickA =>
+      'No items yet — double-click a product on the left.';
+
+  @override
+  String get noItemsYetAddProducts => 'No items yet — add products.';
+
+  @override
+  String get offer => 'Offer';
+
+  @override
+  String get noOffer => 'No offer';
+
+  @override
+  String offerWithDiscount(Object name, Object discount) {
+    return '$name ($discount off)';
+  }
+
+  @override
+  String get billDiscount => 'Bill discount';
+
+  @override
+  String get redeemPoints => 'Redeem points';
+
+  @override
+  String get selectACustomer => 'select a customer';
+
+  @override
+  String maxOf(Object maxRedeem, Object points) {
+    return 'max $maxRedeem of $points';
+  }
+
+  @override
+  String itemDiscounts(Object lineDiscount) {
+    return 'Item discounts  −$lineDiscount';
+  }
+
+  @override
+  String subtotal(Object subtotal) {
+    return 'Subtotal  $subtotal';
+  }
+
+  @override
+  String billDiscount2(Object discount) {
+    return 'Bill discount  −$discount';
+  }
+
+  @override
+  String gst(Object tax) {
+    return 'GST  $tax';
+  }
+
+  @override
+  String points(Object redeem) {
+    return 'Points  −$redeem';
+  }
+
+  @override
+  String get billIsEmpty => 'Bill is empty';
+
+  @override
+  String get payWithPhonepe => 'Pay with PhonePe';
+
+  @override
+  String get checkout => 'Checkout';
+
+  @override
+  String get checkPaymentStatus => 'Check payment status';
+
+  @override
+  String get reopenPhonepe => 'Reopen PhonePe';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get changeBatch => 'Change batch';
+
+  @override
+  String get oneLess => 'One less';
+
+  @override
+  String get oneMore => 'One more';
+
+  @override
+  String get disc => 'Disc';
+
+  @override
+  String discountOn(Object name) {
+    return 'Discount on $name';
+  }
+
+  @override
+  String get overLimit => 'Over limit';
+
+  @override
+  String removeItem(Object name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get enterWholeNumbers0OrMore => 'Enter whole numbers (0 or more).';
+
+  @override
+  String get enterAtLeastOneStripOr => 'Enter at least one strip or tablet.';
+
+  @override
+  String onlyAvailable(Object packSize) {
+    return 'Only $packSize available.';
+  }
+
+  @override
+  String get n1Strip => '1 strip';
+
+  @override
+  String get n2Strips => '2 strips';
+
+  @override
+  String get n1Tablet => '1 tablet';
+
+  @override
+  String tablets(Object packSize) {
+    return '$packSize tablets';
+  }
+
+  @override
+  String add(Object name) {
+    return 'Add $name';
+  }
+
+  @override
+  String tabletsPerStripAvailable(Object packSize, Object packSize2) {
+    return '$packSize tablets per strip · available $packSize2';
+  }
+
+  @override
+  String get strips => 'Strips';
+
+  @override
+  String perStrip(Object strip) {
+    return '× $strip per strip';
+  }
+
+  @override
+  String get looseTablets => 'Loose tablets';
+
+  @override
+  String perTablet(Object tab) {
+    return '× $tab per tablet';
+  }
+
+  @override
+  String get batch => 'Batch';
+
+  @override
+  String get earliestExpiryAutomatic => 'Earliest expiry (automatic)';
+
+  @override
+  String batchExpStock(Object batch, Object expiry, Object packSize) {
+    return 'Batch $batch · exp $expiry · $packSize';
+  }
+
+  @override
+  String get quick => 'Quick:';
+
+  @override
+  String get enterWholeNumbers => 'Enter whole numbers';
 }

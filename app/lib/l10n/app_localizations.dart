@@ -1010,6 +1010,636 @@ abstract class L {
   /// In en, this message translates to:
   /// **'No'**
   String get no;
+
+  /// No description provided for @newBill.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill'**
+  String get newBill;
+
+  /// No description provided for @hideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide summary'**
+  String get hideSummary;
+
+  /// No description provided for @showSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Show summary'**
+  String get showSummary;
+
+  /// No description provided for @batchExp.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · exp {expiry}'**
+  String batchExp(Object batch, Object expiry);
+
+  /// No description provided for @pricePerStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / strip'**
+  String pricePerStrip(Object price);
+
+  /// No description provided for @itemsInBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item in bill} other{{count} items in bill}}'**
+  String itemsInBill(int count);
+
+  /// No description provided for @atMostBillsCanBeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {maxTabs} bills can be open; finish one first.'**
+  String atMostBillsCanBeOpen(Object maxTabs);
+
+  /// No description provided for @finishOrDismissThePhonepePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or dismiss the PhonePe payment before opening another bill.'**
+  String get finishOrDismissThePhonepePayment;
+
+  /// No description provided for @finishOrDismissThePhonepePayment2.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or dismiss the PhonePe payment before switching bills.'**
+  String get finishOrDismissThePhonepePayment2;
+
+  /// No description provided for @finishOrDismissThePhonepePayment3.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or dismiss the PhonePe payment first.'**
+  String get finishOrDismissThePhonepePayment3;
+
+  /// No description provided for @closeBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Close bill'**
+  String get closeBill;
+
+  /// No description provided for @billHasItemsDiscardIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number} has items. Discard it?'**
+  String billHasItemsDiscardIt(Object number);
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @noProductHasBarcodeAddIt.
+  ///
+  /// In en, this message translates to:
+  /// **'No product has barcode {text}. Add it in Inventory → Scan barcode.'**
+  String noProductHasBarcodeAddIt(Object text);
+
+  /// No description provided for @severalProductsMatchPickOneFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Several products match — pick one from the list (↓ moves into the list).'**
+  String get severalProductsMatchPickOneFrom;
+
+  /// No description provided for @selectAProductFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a product first.'**
+  String get selectAProductFirst;
+
+  /// No description provided for @notEnoughStockInWholeStrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock in whole strips for that combination; try fewer strips or more loose tablets.'**
+  String get notEnoughStockInWholeStrips;
+
+  /// No description provided for @added.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}.'**
+  String added(Object name);
+
+  /// No description provided for @isSoldOnlyAsAFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is sold only as a full pack.'**
+  String isSoldOnlyAsAFull(Object name);
+
+  /// No description provided for @notEnoughUnexpiredStockOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough unexpired stock of {name}.'**
+  String notEnoughUnexpiredStockOf(Object name);
+
+  /// No description provided for @noMoreStockOf.
+  ///
+  /// In en, this message translates to:
+  /// **'No more stock of {name}.'**
+  String noMoreStockOf(Object name);
+
+  /// No description provided for @noOtherBatchOfHasEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'No other batch of {name} has enough stock for this line.'**
+  String noOtherBatchOfHasEnough(Object name);
+
+  /// No description provided for @batchExpFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · exp {expiry} · {packSize} free'**
+  String batchExpFree(Object batch, Object expiry, Object packSize);
+
+  /// No description provided for @nowBilledFromBatchExp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} now billed from batch {batch} (exp {expiry}).'**
+  String nowBilledFromBatchExp(Object name, Object batch, Object expiry);
+
+  /// No description provided for @clearBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear bill'**
+  String get clearBill;
+
+  /// No description provided for @removeEveryItemFromThisBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove every item from this bill?'**
+  String get removeEveryItemFromThisBill;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @billItemsLoadedCheckAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill items loaded — check and save.'**
+  String get billItemsLoadedCheckAndSave;
+
+  /// No description provided for @notEnoughStockToRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock to repeat: {sort}'**
+  String notEnoughStockToRepeat(Object sort);
+
+  /// No description provided for @selectAMedicineFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a medicine first.'**
+  String get selectAMedicineFirst;
+
+  /// No description provided for @completeThePaymentInYourBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment in your browser. Phoebix will confirm it automatically.'**
+  String get completeThePaymentInYourBrowser;
+
+  /// No description provided for @prescriptionMedicine.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription medicine'**
+  String get prescriptionMedicine;
+
+  /// No description provided for @billItAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}\n\nBill it anyway?'**
+  String billItAnyway(Object n);
+
+  /// No description provided for @billIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill it'**
+  String get billIt;
+
+  /// No description provided for @savedBilledBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{id} saved · {total} · billed by {username}'**
+  String savedBilledBy(Object id, Object total, Object username);
+
+  /// No description provided for @couldNotOpenThePhonepePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the PhonePe page. Open it from another device: {url}'**
+  String couldNotOpenThePhonepePage(Object url);
+
+  /// No description provided for @willKeepRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'{message}\nWill keep retrying…'**
+  String willKeepRetrying(Object message);
+
+  /// No description provided for @thePhonepePaymentNoSaleWas.
+  ///
+  /// In en, this message translates to:
+  /// **'The PhonePe payment {status}. No sale was recorded.'**
+  String thePhonepePaymentNoSaleWas(Object status);
+
+  /// No description provided for @reconcileThisPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile this payment.'**
+  String get reconcileThisPayment;
+
+  /// No description provided for @waitingForThePaymentToBe.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the payment to be completed…'**
+  String get waitingForThePaymentToBe;
+
+  /// No description provided for @scanOrPickProductsApplyRewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or pick products, apply rewards and bill · Ctrl+L lists the shortcuts'**
+  String get scanOrPickProductsApplyRewards;
+
+  /// No description provided for @products.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get products;
+
+  /// No description provided for @bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill · {total}'**
+  String bill(Object total);
+
+  /// No description provided for @bill2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}{cart}'**
+  String bill2(Object number, Object cart);
+
+  /// No description provided for @searchOrScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or scan'**
+  String get searchOrScan;
+
+  /// No description provided for @substitutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitutes'**
+  String get substitutes;
+
+  /// No description provided for @scanABarcodeOrSearchBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode, or search by name, salt or maker. Double-click or Enter adds it. Ctrl+I medicine info · Alt+S substitutes.'**
+  String get scanABarcodeOrSearchBy;
+
+  /// No description provided for @noProductsYetAddThemIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet — add them in Inventory or Purchases.'**
+  String get noProductsYetAddThemIn;
+
+  /// No description provided for @noProductMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No product matches.'**
+  String get noProductMatches;
+
+  /// No description provided for @addToBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to bill'**
+  String get addToBill;
+
+  /// No description provided for @patientCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient / customer'**
+  String get patientCustomer;
+
+  /// No description provided for @walkInCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in customer'**
+  String get walkInCustomer;
+
+  /// No description provided for @newCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get newCustomer;
+
+  /// No description provided for @doctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get doctor;
+
+  /// No description provided for @noDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'No doctor'**
+  String get noDoctor;
+
+  /// No description provided for @dr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dr {name}{specialty}'**
+  String dr(Object name, Object specialty);
+
+  /// No description provided for @newDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'New doctor'**
+  String get newDoctor;
+
+  /// No description provided for @billDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill date'**
+  String get billDate;
+
+  /// No description provided for @rx.
+  ///
+  /// In en, this message translates to:
+  /// **'Rx: {prescription}'**
+  String rx(Object prescription);
+
+  /// No description provided for @prescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription'**
+  String get prescription;
+
+  /// No description provided for @noItemsYetDoubleClickA.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet — double-click a product on the left.'**
+  String get noItemsYetDoubleClickA;
+
+  /// No description provided for @noItemsYetAddProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet — add products.'**
+  String get noItemsYetAddProducts;
+
+  /// No description provided for @offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get offer;
+
+  /// No description provided for @noOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'No offer'**
+  String get noOffer;
+
+  /// No description provided for @offerWithDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({discount} off)'**
+  String offerWithDiscount(Object name, Object discount);
+
+  /// No description provided for @billDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill discount'**
+  String get billDiscount;
+
+  /// No description provided for @redeemPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem points'**
+  String get redeemPoints;
+
+  /// No description provided for @selectACustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'select a customer'**
+  String get selectACustomer;
+
+  /// No description provided for @maxOf.
+  ///
+  /// In en, this message translates to:
+  /// **'max {maxRedeem} of {points}'**
+  String maxOf(Object maxRedeem, Object points);
+
+  /// No description provided for @itemDiscounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Item discounts  −{lineDiscount}'**
+  String itemDiscounts(Object lineDiscount);
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal  {subtotal}'**
+  String subtotal(Object subtotal);
+
+  /// No description provided for @billDiscount2.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill discount  −{discount}'**
+  String billDiscount2(Object discount);
+
+  /// No description provided for @gst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST  {tax}'**
+  String gst(Object tax);
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'Points  −{redeem}'**
+  String points(Object redeem);
+
+  /// No description provided for @billIsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill is empty'**
+  String get billIsEmpty;
+
+  /// No description provided for @payWithPhonepe.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with PhonePe'**
+  String get payWithPhonepe;
+
+  /// No description provided for @checkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkout;
+
+  /// No description provided for @checkPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check payment status'**
+  String get checkPaymentStatus;
+
+  /// No description provided for @reopenPhonepe.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen PhonePe'**
+  String get reopenPhonepe;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @changeBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Change batch'**
+  String get changeBatch;
+
+  /// No description provided for @oneLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One less'**
+  String get oneLess;
+
+  /// No description provided for @oneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more'**
+  String get oneMore;
+
+  /// No description provided for @disc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc'**
+  String get disc;
+
+  /// No description provided for @discountOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on {name}'**
+  String discountOn(Object name);
+
+  /// No description provided for @overLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over limit'**
+  String get overLimit;
+
+  /// No description provided for @removeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removeItem(Object name);
+
+  /// No description provided for @enterWholeNumbers0OrMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole numbers (0 or more).'**
+  String get enterWholeNumbers0OrMore;
+
+  /// No description provided for @enterAtLeastOneStripOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one strip or tablet.'**
+  String get enterAtLeastOneStripOr;
+
+  /// No description provided for @onlyAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {packSize} available.'**
+  String onlyAvailable(Object packSize);
+
+  /// No description provided for @n1Strip.
+  ///
+  /// In en, this message translates to:
+  /// **'1 strip'**
+  String get n1Strip;
+
+  /// No description provided for @n2Strips.
+  ///
+  /// In en, this message translates to:
+  /// **'2 strips'**
+  String get n2Strips;
+
+  /// No description provided for @n1Tablet.
+  ///
+  /// In en, this message translates to:
+  /// **'1 tablet'**
+  String get n1Tablet;
+
+  /// No description provided for @tablets.
+  ///
+  /// In en, this message translates to:
+  /// **'{packSize} tablets'**
+  String tablets(Object packSize);
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name}'**
+  String add(Object name);
+
+  /// No description provided for @tabletsPerStripAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{packSize} tablets per strip · available {packSize2}'**
+  String tabletsPerStripAvailable(Object packSize, Object packSize2);
+
+  /// No description provided for @strips.
+  ///
+  /// In en, this message translates to:
+  /// **'Strips'**
+  String get strips;
+
+  /// No description provided for @perStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'× {strip} per strip'**
+  String perStrip(Object strip);
+
+  /// No description provided for @looseTablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Loose tablets'**
+  String get looseTablets;
+
+  /// No description provided for @perTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'× {tab} per tablet'**
+  String perTablet(Object tab);
+
+  /// No description provided for @batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch'**
+  String get batch;
+
+  /// No description provided for @earliestExpiryAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest expiry (automatic)'**
+  String get earliestExpiryAutomatic;
+
+  /// No description provided for @batchExpStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} · exp {expiry} · {packSize}'**
+  String batchExpStock(Object batch, Object expiry, Object packSize);
+
+  /// No description provided for @quick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick:'**
+  String get quick;
+
+  /// No description provided for @enterWholeNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole numbers'**
+  String get enterWholeNumbers;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

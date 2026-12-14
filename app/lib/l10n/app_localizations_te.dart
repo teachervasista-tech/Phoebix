@@ -517,4 +517,419 @@ class LTe extends L {
 
   @override
   String get no => 'కాదు';
+
+  @override
+  String get newBill => 'కొత్త బిల్';
+
+  @override
+  String get hideSummary => 'సారాంశం దాచండి';
+
+  @override
+  String get showSummary => 'సారాంశం చూపించండి';
+
+  @override
+  String batchExp(Object batch, Object expiry) {
+    return 'బ్యాచ్ $batch · గడువు $expiry';
+  }
+
+  @override
+  String pricePerStrip(Object price) {
+    return 'స్ట్రిప్ $price';
+  }
+
+  @override
+  String itemsInBill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'బిల్‌లో $count ఐటమ్‌లు',
+      one: 'బిల్‌లో 1 ఐటమ్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String atMostBillsCanBeOpen(Object maxTabs) {
+    return 'ఒకేసారి గరిష్ఠంగా $maxTabs బిల్లులు తెరవవచ్చు; ముందు ఒకటి పూర్తి చేయండి.';
+  }
+
+  @override
+  String get finishOrDismissThePhonepePayment =>
+      'మరో బిల్ తెరిచే ముందు PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
+
+  @override
+  String get finishOrDismissThePhonepePayment2 =>
+      'బిల్లులు మార్చే ముందు PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
+
+  @override
+  String get finishOrDismissThePhonepePayment3 =>
+      'ముందుగా PhonePe చెల్లింపును పూర్తి చేయండి లేదా వదిలేయండి.';
+
+  @override
+  String get closeBill => 'బిల్ మూసివేయండి';
+
+  @override
+  String billHasItemsDiscardIt(Object number) {
+    return 'బిల్ $number లో ఐటమ్‌లు ఉన్నాయి. దాన్ని తీసివేయాలా?';
+  }
+
+  @override
+  String get discard => 'తీసివేయండి';
+
+  @override
+  String noProductHasBarcodeAddIt(Object text) {
+    return 'బార్‌కోడ్ $text ఉన్న ప్రోడక్ట్ లేదు. ఇన్వెంటరీ → బార్‌కోడ్ స్కాన్ లో జోడించండి.';
+  }
+
+  @override
+  String get severalProductsMatchPickOneFrom =>
+      'చాలా ప్రోడక్ట్‌లు సరిపోతున్నాయి — జాబితా నుండి ఒకటి ఎంచుకోండి (↓ జాబితాలోకి వెళ్తుంది).';
+
+  @override
+  String get selectAProductFirst => 'ముందుగా ఒక ప్రోడక్ట్ ఎంచుకోండి.';
+
+  @override
+  String get notEnoughStockInWholeStrips =>
+      'పూర్తి స్ట్రిప్‌లలో అంత స్టాక్ లేదు; తక్కువ స్ట్రిప్‌లు లేదా ఎక్కువ విడి టాబ్లెట్లు ప్రయత్నించండి.';
+
+  @override
+  String added(Object name) {
+    return '$name జోడించబడింది.';
+  }
+
+  @override
+  String isSoldOnlyAsAFull(Object name) {
+    return '$name పూర్తి ప్యాక్‌గా మాత్రమే అమ్ముతారు.';
+  }
+
+  @override
+  String notEnoughUnexpiredStockOf(Object name) {
+    return '$name యొక్క గడువు తీరని స్టాక్ సరిపడా లేదు.';
+  }
+
+  @override
+  String noMoreStockOf(Object name) {
+    return '$name స్టాక్ ఇక లేదు.';
+  }
+
+  @override
+  String noOtherBatchOfHasEnough(Object name) {
+    return 'ఈ లైన్‌కు సరిపడా స్టాక్ ఉన్న $name యొక్క వేరే బ్యాచ్ లేదు.';
+  }
+
+  @override
+  String batchExpFree(Object batch, Object expiry, Object packSize) {
+    return 'బ్యాచ్ $batch · గడువు $expiry · $packSize అందుబాటులో';
+  }
+
+  @override
+  String nowBilledFromBatchExp(Object name, Object batch, Object expiry) {
+    return '$name ఇప్పుడు బ్యాచ్ $batch (గడువు $expiry) నుండి బిల్ అవుతోంది.';
+  }
+
+  @override
+  String get clearBill => 'బిల్ ఖాళీ చేయండి';
+
+  @override
+  String get removeEveryItemFromThisBill =>
+      'ఈ బిల్ నుండి అన్ని ఐటమ్‌లు తీసివేయాలా?';
+
+  @override
+  String get clear => 'ఖాళీ చేయండి';
+
+  @override
+  String get billItemsLoadedCheckAndSave =>
+      'బిల్ ఐటమ్‌లు లోడ్ అయ్యాయి — సరిచూసి సేవ్ చేయండి.';
+
+  @override
+  String notEnoughStockToRepeat(Object sort) {
+    return 'మళ్ళీ బిల్ చేయడానికి స్టాక్ లేదు: $sort';
+  }
+
+  @override
+  String get selectAMedicineFirst => 'ముందుగా ఒక మందు ఎంచుకోండి.';
+
+  @override
+  String get completeThePaymentInYourBrowser =>
+      'మీ బ్రౌజర్‌లో చెల్లింపు పూర్తి చేయండి. Phoebix దాన్ని ఆటోమేటిక్‌గా నిర్ధారిస్తుంది.';
+
+  @override
+  String get prescriptionMedicine => 'ప్రిస్క్రిప్షన్ మందు';
+
+  @override
+  String billItAnyway(Object n) {
+    return '$n\n\nఅయినా బిల్ చేయాలా?';
+  }
+
+  @override
+  String get billIt => 'బిల్ చేయండి';
+
+  @override
+  String savedBilledBy(Object id, Object total, Object username) {
+    return '$id సేవ్ అయింది · $total · బిల్ చేసినవారు $username';
+  }
+
+  @override
+  String couldNotOpenThePhonepePage(Object url) {
+    return 'PhonePe పేజీ తెరవలేకపోయాం. వేరే పరికరంలో తెరవండి: $url';
+  }
+
+  @override
+  String willKeepRetrying(Object message) {
+    return '$message\nమళ్ళీ ప్రయత్నిస్తూనే ఉంటుంది…';
+  }
+
+  @override
+  String thePhonepePaymentNoSaleWas(Object status) {
+    return 'PhonePe చెల్లింపు స్థితి: $status. అమ్మకం నమోదు కాలేదు.';
+  }
+
+  @override
+  String get reconcileThisPayment => 'ఈ చెల్లింపును సరిచూడండి.';
+
+  @override
+  String get waitingForThePaymentToBe =>
+      'చెల్లింపు పూర్తి కావడానికి వేచి ఉంది…';
+
+  @override
+  String get scanOrPickProductsApplyRewards =>
+      'ప్రోడక్ట్‌లు స్కాన్ చేయండి లేదా ఎంచుకోండి, రివార్డ్‌లు వర్తింపజేసి బిల్ చేయండి · Ctrl+L షార్ట్‌కట్‌లు చూపిస్తుంది';
+
+  @override
+  String get products => 'ప్రోడక్ట్‌లు';
+
+  @override
+  String bill(Object total) {
+    return 'బిల్ · $total';
+  }
+
+  @override
+  String bill2(Object number, Object cart) {
+    return 'బిల్ $number$cart';
+  }
+
+  @override
+  String get searchOrScan => 'వెతకండి లేదా స్కాన్ చేయండి';
+
+  @override
+  String get substitutes => 'ప్రత్యామ్నాయాలు';
+
+  @override
+  String get scanABarcodeOrSearchBy =>
+      'బార్‌కోడ్ స్కాన్ చేయండి, లేదా పేరు, సాల్ట్ లేదా తయారీదారుతో వెతకండి. డబుల్-క్లిక్ లేదా Enter తో జోడించండి. Ctrl+I మందు వివరాలు · Alt+S ప్రత్యామ్నాయాలు.';
+
+  @override
+  String get noProductsYetAddThemIn =>
+      'ఇంకా ప్రోడక్ట్‌లు లేవు — ఇన్వెంటరీ లేదా కొనుగోళ్లలో జోడించండి.';
+
+  @override
+  String get noProductMatches => 'ఏ ప్రోడక్ట్ సరిపోలలేదు.';
+
+  @override
+  String get addToBill => 'బిల్‌కు జోడించండి';
+
+  @override
+  String get patientCustomer => 'పేషెంట్ / కస్టమర్';
+
+  @override
+  String get walkInCustomer => 'వాక్-ఇన్ కస్టమర్';
+
+  @override
+  String get newCustomer => 'కొత్త కస్టమర్';
+
+  @override
+  String get doctor => 'డాక్టర్';
+
+  @override
+  String get noDoctor => 'డాక్టర్ లేరు';
+
+  @override
+  String dr(Object name, Object specialty) {
+    return 'డా. $name$specialty';
+  }
+
+  @override
+  String get newDoctor => 'కొత్త డాక్టర్';
+
+  @override
+  String get billDate => 'బిల్ తేదీ';
+
+  @override
+  String rx(Object prescription) {
+    return 'Rx: $prescription';
+  }
+
+  @override
+  String get prescription => 'ప్రిస్క్రిప్షన్';
+
+  @override
+  String get noItemsYetDoubleClickA =>
+      'ఇంకా ఐటమ్‌లు లేవు — ఎడమ వైపు ఉన్న ప్రోడక్ట్‌ను డబుల్-క్లిక్ చేయండి.';
+
+  @override
+  String get noItemsYetAddProducts =>
+      'ఇంకా ఐటమ్‌లు లేవు — ప్రోడక్ట్‌లు జోడించండి.';
+
+  @override
+  String get offer => 'ఆఫర్';
+
+  @override
+  String get noOffer => 'ఆఫర్ లేదు';
+
+  @override
+  String offerWithDiscount(Object name, Object discount) {
+    return '$name ($discount తగ్గింపు)';
+  }
+
+  @override
+  String get billDiscount => 'బిల్ డిస్కౌంట్';
+
+  @override
+  String get redeemPoints => 'పాయింట్లు వాడండి';
+
+  @override
+  String get selectACustomer => 'కస్టమర్‌ను ఎంచుకోండి';
+
+  @override
+  String maxOf(Object maxRedeem, Object points) {
+    return '$points లో గరిష్ఠం $maxRedeem';
+  }
+
+  @override
+  String itemDiscounts(Object lineDiscount) {
+    return 'ఐటమ్ డిస్కౌంట్లు  −$lineDiscount';
+  }
+
+  @override
+  String subtotal(Object subtotal) {
+    return 'ఉప మొత్తం  $subtotal';
+  }
+
+  @override
+  String billDiscount2(Object discount) {
+    return 'బిల్ డిస్కౌంట్  −$discount';
+  }
+
+  @override
+  String gst(Object tax) {
+    return 'GST  $tax';
+  }
+
+  @override
+  String points(Object redeem) {
+    return 'పాయింట్లు  −$redeem';
+  }
+
+  @override
+  String get billIsEmpty => 'బిల్ ఖాళీగా ఉంది';
+
+  @override
+  String get payWithPhonepe => 'PhonePe తో చెల్లించండి';
+
+  @override
+  String get checkout => 'చెక్అవుట్';
+
+  @override
+  String get checkPaymentStatus => 'చెల్లింపు స్థితి చూడండి';
+
+  @override
+  String get reopenPhonepe => 'PhonePe మళ్ళీ తెరవండి';
+
+  @override
+  String get dismiss => 'వదిలేయండి';
+
+  @override
+  String get changeBatch => 'బ్యాచ్ మార్చండి';
+
+  @override
+  String get oneLess => 'ఒకటి తగ్గించండి';
+
+  @override
+  String get oneMore => 'ఒకటి పెంచండి';
+
+  @override
+  String get disc => 'తగ్గింపు';
+
+  @override
+  String discountOn(Object name) {
+    return '$name పై డిస్కౌంట్';
+  }
+
+  @override
+  String get overLimit => 'పరిమితి మించింది';
+
+  @override
+  String removeItem(Object name) {
+    return '$name తీసివేయండి';
+  }
+
+  @override
+  String get enterWholeNumbers0OrMore =>
+      'పూర్ణ సంఖ్యలు నమోదు చేయండి (0 లేదా ఎక్కువ).';
+
+  @override
+  String get enterAtLeastOneStripOr =>
+      'కనీసం ఒక స్ట్రిప్ లేదా టాబ్లెట్ నమోదు చేయండి.';
+
+  @override
+  String onlyAvailable(Object packSize) {
+    return '$packSize మాత్రమే అందుబాటులో ఉంది.';
+  }
+
+  @override
+  String get n1Strip => '1 స్ట్రిప్';
+
+  @override
+  String get n2Strips => '2 స్ట్రిప్‌లు';
+
+  @override
+  String get n1Tablet => '1 టాబ్లెట్';
+
+  @override
+  String tablets(Object packSize) {
+    return '$packSize టాబ్లెట్లు';
+  }
+
+  @override
+  String add(Object name) {
+    return '$name జోడించండి';
+  }
+
+  @override
+  String tabletsPerStripAvailable(Object packSize, Object packSize2) {
+    return 'స్ట్రిప్‌కు $packSize టాబ్లెట్లు · అందుబాటులో $packSize2';
+  }
+
+  @override
+  String get strips => 'స్ట్రిప్‌లు';
+
+  @override
+  String perStrip(Object strip) {
+    return '× స్ట్రిప్‌కు $strip';
+  }
+
+  @override
+  String get looseTablets => 'విడి టాబ్లెట్లు';
+
+  @override
+  String perTablet(Object tab) {
+    return '× టాబ్లెట్‌కు $tab';
+  }
+
+  @override
+  String get batch => 'బ్యాచ్';
+
+  @override
+  String get earliestExpiryAutomatic => 'ముందుగా గడువు తీరేది (ఆటోమేటిక్)';
+
+  @override
+  String batchExpStock(Object batch, Object expiry, Object packSize) {
+    return 'బ్యాచ్ $batch · గడువు $expiry · $packSize';
+  }
+
+  @override
+  String get quick => 'త్వరగా:';
+
+  @override
+  String get enterWholeNumbers => 'పూర్ణ సంఖ్యలు నమోదు చేయండి';
 }
