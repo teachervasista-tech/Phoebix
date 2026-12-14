@@ -45,12 +45,19 @@ Row productRecord(Row row, List<Row> batches) {
       'allowLoose': _bool(row['allow_loose']), 'barcode': row['barcode'], 'manufacturer': row['manufacturer'],
       'composition': row['composition'], 'minStock': row['min_stock'], 'maxStock': row['max_stock'],
       'maxDiscount': row['max_discount'], 'centralId': row['central_id'] ?? '', 'localPrice': _bool(row['local_price']),
-      'schedule': row['schedule'] ?? '',
+      'schedule': row['schedule'] ?? '', 'refillDays': row['refill_days'] ?? 0,
       'batches': batches, 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first['batch'], 'expiry': batches.isEmpty ? '' : batches.first['expiry']};
 }
 
-Row? customerRecord(Row? r) => renamed(r, const {'drug_license': 'drugLicense'});
+Row? customerRecord(Row? r) {
+  final out = renamed(r, const {'drug_license': 'drugLicense'});
+  if (out == null) return null;
+  // Rows from before reminders have neither column: no reminders, in English.
+  return out
+    ..['whatsappOptIn'] = _bool(out.remove('whatsapp_opt_in'))
+    ..['language'] = out['language'] ?? 'en';
+}
 
 Row saleRecord(Row r) => {
       'id': r['id'], 'seq': r['seq'], 'customerId': r['customer_id'], 'customerName': r['customer_name'],

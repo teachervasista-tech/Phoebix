@@ -30,7 +30,8 @@ class Product {
   const Product({this.id = '', this.name = '', this.brand = '', this.manufacturer = '', this.composition = '',
       this.category = 'Others', this.hsn = '', this.price = 0, this.mrp = 0, this.gst = 0, this.reorder = 0,
       this.emoji = '', this.tone = '', this.unitsPerPack = 1, this.allowLoose = false, this.barcode = '',
-      this.minStock = 0, this.maxStock = 0, this.maxDiscount = 10000, this.schedule = '', this.batches = const []});
+      this.minStock = 0, this.maxStock = 0, this.maxDiscount = 10000, this.schedule = '', this.refillDays = 0,
+      this.batches = const []});
 
   factory Product.fromJson(Json j) => Product(id: j.str('id'), name: j.str('name'), brand: j.str('brand'),
       manufacturer: j.str('manufacturer'), composition: j.str('composition'),
@@ -38,7 +39,7 @@ class Product {
       gst: j.integer('gst'), reorder: j.integer('reorder'), emoji: j.str('emoji'), tone: j.str('tone'),
       unitsPerPack: j.integer('unitsPerPack', 1), allowLoose: j.flag('allowLoose'), barcode: j.str('barcode'),
       minStock: j.integer('minStock'), maxStock: j.integer('maxStock'), maxDiscount: j.bp('maxDiscount', 10000),
-      schedule: j.str('schedule'), batches: [for (final b in j.objects('batches')) Batch.fromJson(b)]);
+      schedule: j.str('schedule'), refillDays: j.integer('refillDays'), batches: [for (final b in j.objects('batches')) Batch.fromJson(b)]);
 
   final String id;
   final String name;
@@ -69,6 +70,9 @@ class Product {
   /// The Drugs Rules schedule it is sold under: '' (none), 'G', 'H', 'H1' or 'X' (see compliance.dart).
   final String schedule;
 
+  /// How many days one pack lasts a regular patient, for refill reminders; 0 when it is not taken regularly.
+  final int refillDays;
+
   /// Batches, earliest expiry first.
   final List<Batch> batches;
 
@@ -79,19 +83,21 @@ class Product {
       'composition': composition, 'category': category, 'hsn': hsn, 'price': price, 'mrp': mrp,
       'gst': gst, 'reorder': reorder, 'emoji': emoji, 'tone': tone, 'unitsPerPack': unitsPerPack,
       'allowLoose': allowLoose, 'barcode': barcode, 'minStock': minStock, 'maxStock': maxStock,
-      'maxDiscount': maxDiscount, 'schedule': schedule, 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
+      'maxDiscount': maxDiscount, 'schedule': schedule, 'refillDays': refillDays, 'batches': [for (final b in batches) b.toJson()], 'stock': stock,
       'batch': batches.isEmpty ? '' : batches.first.batch, 'expiry': batches.isEmpty ? '' : batches.first.expiry};
 }
 
 class Customer {
   const Customer({this.id = '', this.name = '', this.phone = '', this.email = '—', this.address = '',
       this.state = '', this.gstin = '', this.drugLicense = '', this.points = 0, this.tier = 'Member',
-      this.spent = 0, this.visits = 0, this.joined = '', this.initials = ''});
+      this.spent = 0, this.visits = 0, this.joined = '', this.initials = '', this.whatsappOptIn = false,
+      this.language = 'en'});
 
   factory Customer.fromJson(Json j) => Customer(id: j.str('id'), name: j.str('name'), phone: j.str('phone'),
       email: j.str('email', '—'), address: j.str('address'), state: j.str('state'), gstin: j.str('gstin'),
       drugLicense: j.str('drugLicense'), points: j.integer('points'), tier: j.str('tier', 'Member'),
-      spent: j.money('spent'), visits: j.integer('visits'), joined: j.str('joined'), initials: j.str('initials'));
+      spent: j.money('spent'), visits: j.integer('visits'), joined: j.str('joined'), initials: j.str('initials'),
+      whatsappOptIn: j.flag('whatsappOptIn'), language: j.str('language', 'en'));
 
   final String id;
   final String name;
@@ -110,9 +116,13 @@ class Customer {
   final String joined;
   final String initials;
 
+  /// The customer agreed to refill reminders on WhatsApp, in [language] ('en' or 'te').
+  final bool whatsappOptIn;
+  final String language;
+
   Json toJson() => {'id': id, 'name': name, 'phone': phone, 'email': email, 'address': address, 'state': state,
       'gstin': gstin, 'drugLicense': drugLicense, 'points': points, 'tier': tier, 'spent': spent,
-      'visits': visits, 'joined': joined, 'initials': initials};
+      'visits': visits, 'joined': joined, 'initials': initials, 'whatsappOptIn': whatsappOptIn, 'language': language};
 }
 
 class LoyaltyRules {

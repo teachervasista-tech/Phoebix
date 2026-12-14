@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api.dart';
 import 'package:phoebix_core/json.dart';
+import 'package:phoebix_core/reminders.dart';
 import 'state.dart';
 import 'widgets.dart';
 
@@ -13,6 +14,11 @@ List<FieldSpec> customerFields([Json? c]) => [
   for (final (key, label) in const [('name', 'Name *'), ('phone', 'Phone *'), ('email', 'Email'), ('address', 'Address'),
     ('state', 'State'), ('gstin', 'GSTIN'), ('drugLicense', 'Drug licence no.')])
     FieldSpec(key, label, initial: key == 'email' && c?.str('email') == '—' ? '' : c?.str(key) ?? ''),
+  // Only with the customer's agreement: reminders go to their WhatsApp.
+  FieldSpec('whatsappOptIn', 'Refill reminders on WhatsApp (customer agreed)', kind: FieldKind.choice,
+      options: const ['No', 'Yes'], initial: c?.flag('whatsappOptIn') ?? false ? 'Yes' : 'No'),
+  FieldSpec('language', 'Reminder language', kind: FieldKind.choice, options: reminderLanguages.keys.toList(),
+      optionLabels: reminderLanguages, initial: c?.str('language', 'en') ?? 'en'),
 ];
 
 /// The doctor form, filled from [d] when editing. Registration and address go in the Schedule H1 and X registers.

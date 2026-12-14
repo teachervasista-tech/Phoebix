@@ -49,6 +49,8 @@ List<FieldSpec> productFields(Json? p, Json scan) {
     FieldSpec('gst', 'GST % *', kind: FieldKind.choice, options: [for (final g in rules.gstRates) '$g'],
         initial: '${p?.integer('gst', 12) ?? 12}'),
     FieldSpec('reorder', 'Reorder level (packs)', initial: '${p?.integer('reorder', 10) ?? 10}'),
+    FieldSpec('refillDays', 'Refill reminder after (days per pack, 0 for none)',
+        initial: '${p?.integer('refillDays') ?? 0}'),
   ];
 }
 

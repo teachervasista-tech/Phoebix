@@ -16,6 +16,7 @@ import 'licensing.dart';
 import 'payments.dart';
 import 'phonepe.dart';
 import 'purchasing.dart';
+import 'refills.dart';
 import 'registration.dart';
 import 'registration_config.dart';
 import 'reports.dart';
@@ -38,6 +39,7 @@ class Services {
     loyalty = LoyaltyService(db, this.session);
     billing = BillingService(db, this.session);
     doctors = DoctorService(db, this.session);
+    refills = RefillService(db, this.session);
     credit = CreditService(db, this.session);
     purchases = PurchaseService(db, this.session);
     shifts = ShiftService(db, this.session);
@@ -85,6 +87,7 @@ class Services {
   late final LoyaltyService loyalty;
   late final BillingService billing;
   late final DoctorService doctors;
+  late final RefillService refills;
   late final CreditService credit;
   late final PurchaseService purchases;
   late final ShiftService shifts;

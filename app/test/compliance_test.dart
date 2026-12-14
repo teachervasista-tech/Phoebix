@@ -144,6 +144,7 @@ void main() {
       ..execute('ALTER TABLE doctors DROP COLUMN address')
       ..execute('ALTER TABLE distributors DROP COLUMN drug_license_expiry')
       ..execute('ALTER TABLE sales DROP COLUMN register_json')
+      ..execute(dropVersion7)
       ..execute('PRAGMA user_version = 5')
       ..close();
     final db = Database.open(path);

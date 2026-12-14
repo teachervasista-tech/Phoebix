@@ -7,6 +7,7 @@ import 'package:phoebix_core/exact.dart';
 import 'package:phoebix_core/figures.dart' as figures;
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/rules.dart' as rules;
+import 'package:phoebix_core/text.dart' show today;
 import 'billing.dart';
 import 'catalog.dart';
 import 'core.dart';
@@ -37,12 +38,14 @@ class ReportService {
       distributors: r.distributors.all());
 
   Rec dashboard() {
-    final (products, customers, sales, dues, store) = db.read((r) =>
-        (r.products.all(), r.customers.all(), r.sales.all(), _dues(r), r.settings.get('store', defaultStore)));
+    final (products, customers, sales, dues, store, refills) = db.read((r) => (r.products.all(), r.customers.all(),
+        r.sales.all(), _dues(r), r.settings.get('store', defaultStore), r.refills.due(today()).length));
     return {
       ...figures.dashboardFigures(products: products, customers: customers, sales: sales, dues: dues),
       'backupWarning': backupWarning?.call(),
       'licenceWarnings': licenceWarnings(StoreProfile.fromJson(store)),
+      // Kept on the PC only (not sent to the head office), so the head office's dashboard has no such count.
+      'refillsDue': refills,
     };
   }
 

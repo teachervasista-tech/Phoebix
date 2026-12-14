@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../api/api.dart';
+import 'package:phoebix_core/reminders.dart' show refillBonusPoints;
 import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/text.dart';
@@ -158,6 +159,10 @@ class _RewardsPageState extends State<RewardsPage> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(label),
+            subtitle: key == 'refill'
+                ? const Text('$refillBonusPoints extra points when a customer buys again after a WhatsApp reminder.',
+                    style: TextStyles.small)
+                : null,
             value: rules.flag(key),
             onChanged: (_) => _call('loyalty.toggleRule', {'key': key}),
           ),

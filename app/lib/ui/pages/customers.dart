@@ -11,6 +11,8 @@ import 'package:phoebix_core/json.dart';
 import 'package:phoebix_core/money.dart';
 import 'package:phoebix_core/trade.dart' as trade;
 import 'package:phoebix_core/text.dart';
+import 'package:phoebix_core/reminders.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../invoice.dart';
 import '../people.dart';
 import '../state.dart';
@@ -18,7 +20,7 @@ import '../tables.dart';
 import 'package:phoebix_ui_kit/theme.dart';
 import '../widgets.dart';
 
-const customerTabs = ['customers', 'dues', 'doctors'];
+const customerTabs = ['customers', 'dues', 'reminders', 'doctors'];
 
 class CustomersPage extends StatefulWidget {
   const CustomersPage({super.key});
@@ -110,12 +112,14 @@ class _CustomersPageState extends State<CustomersPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TabBar(
             controller: _tabs,
-            tabs: [const Tab(text: 'Customers'), Tab(text: wide ? 'Credit dues' : 'Dues'), const Tab(text: 'Doctors')],
+            tabs: [const Tab(text: 'Customers'), Tab(text: wide ? 'Credit dues' : 'Dues'), const Tab(text: 'Reminders'),
+              const Tab(text: 'Doctors')],
           ),
           Expanded(
             child: TabBarView(controller: _tabs, children: [
               _customersTab(customers),
               const _Dues(),
+              const _Reminders(),
               const _Doctors(),
             ]),
           ),
@@ -239,6 +243,122 @@ Future<void> showCustomer(BuildContext context, String customerId) async {
 }
 
 // ---- credit dues ---------------------------------------------------------------------------------------------
+
+/// Refill reminders that have fallen due, for customers who agreed to WhatsApp reminders. Send opens WhatsApp with
+/// the message filled in, in the customer's language; a person presses Send there. Nothing goes out on its own.
+class _Reminders extends StatefulWidget {
+  const _Reminders();
+
+  @override
+  State<_Reminders> createState() => _RemindersState();
+}
+
+class _RemindersState extends State<_Reminders> {
+  String? _selected;
+
+  static const columns = [Col('Due', 100), Col('Customer'), Col('Phone', 130), Col('Medicine'), Col('Language', 90)];
+
+  Json? _pick(List<Json> due) {
+    final refill = due.where((f) => '${f['id']}' == _selected).firstOrNull;
+    if (refill == null) toast(context, 'Select a reminder first.');
+    return refill;
+  }
+
+  Future<void> _send(List<Json> due, VoidCallback reload) async {
+    final app = AppScope.of(context, listen: false);
+    final refill = _pick(due);
+    if (refill == null) return;
+    final message = await guard(context, () => app.api.call('refills.message', {'id': refill['id']}));
+    if (message is! Map || !mounted) return;
+    final uri = Uri.parse('${message['url']}');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) toast(context, 'Could not open WhatsApp. Is it installed on this device?');
+      return;
+    }
+    if (!mounted) return;
+    await guard(context, () => app.api.call('refills.markSent', {'id': refill['id']}));
+    if (!mounted) return;
+    setState(() => _selected = null);
+    app.dataChanged();
+    reload();
+  }
+
+  Future<void> _skip(List<Json> due, VoidCallback reload) async {
+    final app = AppScope.of(context, listen: false);
+    final refill = _pick(due);
+    if (refill == null) return;
+    final ok = await confirm(context, 'Skip this reminder?',
+        '${refill.str('customerName')} will not be reminded about ${refill.str('productName')}.', action: 'Skip');
+    if (!ok || !mounted) return;
+    await guard(context, () => app.api.call('refills.skip', {'id': refill['id']}));
+    if (!mounted) return;
+    setState(() => _selected = null);
+    app.dataChanged();
+    reload();
+  }
+
+  Future<void> _editMessages() async {
+    final app = AppScope.of(context, listen: false);
+    final templates = await guard(context, () => app.api.call('refills.templates'));
+    if (templates is! Map || !mounted) return;
+    final done = await showForm(context,
+        title: 'Reminder messages',
+        note: 'These words are filled in: ${templateFields.map((f) => '{$f}').join(' ')}',
+        fields: [
+          for (final MapEntry(key: language, value: name) in reminderLanguages.entries)
+            FieldSpec(language, 'Message in $name', kind: FieldKind.multiline, initial: '${templates[language] ?? ''}'),
+        ],
+        onSubmit: (v) => app.api.call('refills.saveTemplates', {'data': v}));
+    if (done != null && mounted) toast(context, 'Reminder messages saved.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = AppScope.of(context, listen: false);
+    return Loader<List<Json>>(
+      load: () => app.api.records('refills.due'),
+      builder: (context, due, reload) {
+        final now = today();
+        final rows = [
+          for (final f in due)
+            Cells('${f['id']}', [f.str('dueDate'), f.str('customerName'), f.str('phone'), f.str('productName'),
+              reminderLanguages[f.str('language')] ?? f.str('language')], warn: f.str('dueDate').compareTo(now) < 0),
+        ];
+        return ListView(padding: const EdgeInsets.only(top: 12), children: [
+          const Text('Customers who agreed to WhatsApp reminders and are due a refill. Send opens WhatsApp with the '
+              'message ready; press Send there.', style: TextStyles.muted),
+          gap(context, 8),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: SimpleTable(
+              shrinkWrap: true,
+              columns: columns,
+              rows: rows,
+              selected: _selected,
+              empty: 'No refill reminders are due.',
+              onSelect: (id) => setState(() => _selected = id),
+              compact: (row) => ListTile(
+                selected: row.id == _selected,
+                title: Text(row.cells[1], style: TextStyle(color: row.warn ? Palette.coral : Palette.ink)),
+                subtitle: Text('${row.cells[3]} · due ${row.cells[0]}'),
+                trailing: Text(row.cells[4]),
+              ),
+            ),
+          ),
+          gap(context, 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.icon(onPressed: _selected == null ? null : () => _send(due, reload),
+                icon: const Icon(Icons.send_outlined, size: 18), label: const Text('Send on WhatsApp')),
+            OutlinedButton(onPressed: _selected == null ? null : () => _skip(due, reload), child: const Text('Skip')),
+            if (app.isAdmin)
+              OutlinedButton.icon(onPressed: _editMessages, icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('Edit messages')),
+          ]),
+        ]);
+      },
+    );
+  }
+}
 
 class _Dues extends StatefulWidget {
   const _Dues();

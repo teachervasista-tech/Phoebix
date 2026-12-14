@@ -70,6 +70,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   path: ^1.9.1
+  # Widget tests stand in for the browser and WhatsApp that url_launcher opens.
+  plugin_platform_interface: any
+  url_launcher_platform_interface: any
   # The head-office server, so tests can enrol and push to a real one in memory.
   phoebix_hq_server:
     path: ../server

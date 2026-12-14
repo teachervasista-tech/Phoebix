@@ -4,6 +4,7 @@ library;
 
 import 'barcodes.dart';
 import 'compliance.dart';
+import 'reminders.dart';
 import 'errors.dart';
 import 'exact.dart';
 import 'json.dart';
@@ -76,9 +77,18 @@ Customer validateCustomer(Json data, {Iterable<String> existingPhones = const []
   }
   final email = cleanText(data['email'], 'Email', 120);
   checkOptionalEmail(email);
+  final optIn = data['whatsappOptIn'] == 'Yes' || data['whatsappOptIn'] == true;
+  if (optIn && whatsappNumber(phone) == null) {
+    throw const RuleError('Refill reminders go to a WhatsApp mobile: enter a 10-digit Indian mobile number.');
+  }
+  final language = cleanText(data['language'], 'Language', 4);
+  if (language.isNotEmpty && !reminderLanguages.containsKey(language)) {
+    throw const RuleError('Choose English or Telugu for reminders.');
+  }
   return Customer(name: name, phone: phone, email: email.isEmpty ? '—' : email,
       address: cleanText(data['address'], 'Address', 200), state: cleanText(data['state'], 'State', 60),
-      gstin: gstin, drugLicense: cleanText(data['drugLicense'], 'Drug license', 40), initials: initialsFor(name));
+      gstin: gstin, drugLicense: cleanText(data['drugLicense'], 'Drug license', 40), initials: initialsFor(name),
+      whatsappOptIn: optIn, language: language.isEmpty ? 'en' : language);
 }
 
 // ---- packs, loose units and stock ----------------------------------------------
@@ -177,6 +187,7 @@ NewProduct validateProduct(Json data, {String? on}) {
   }
   final category = cleanText(data['category'], 'Category', 40);
   final schedule = validateSchedule(data['schedule']);
+  final refillDays = validateRefillDays(data['refillDays']);
   return NewProduct(
       Product(name: name, brand: cleanText(data['brand'], 'Brand', 120),
           manufacturer: cleanText(data['manufacturer'], 'Manufacturer', 80),
@@ -184,7 +195,8 @@ NewProduct validateProduct(Json data, {String? on}) {
           category: category.isEmpty ? 'Others' : category, hsn: cleanText(data['hsn'], 'HSN', 12),
           price: price.times(100).roundHalfUp(), mrp: mrp.times(100).roundHalfUp(), gst: gst, reorder: reorder,
           emoji: '💊', tone: 'thumb-blue', unitsPerPack: unitsPerPack, allowLoose: allowLoose,
-          barcode: normalizeBarcode(isTruthy(data['barcode']) ? '${data['barcode']}' : ''), schedule: schedule),
+          barcode: normalizeBarcode(isTruthy(data['barcode']) ? '${data['barcode']}' : ''), schedule: schedule,
+          refillDays: refillDays),
       batch: batch, expiry: expiry, stock: stock * unitsPerPack);
 }
 

@@ -216,6 +216,7 @@ class Repos {
         attachments = AttachmentRepo(db),
         devices = DeviceRepo(db),
         transfers = TransferRepo(db),
+        refills = RefillRepo(db),
         sync = SyncRepo(db);
 
   final UserRepo users;
@@ -235,10 +236,62 @@ class Repos {
   final AttachmentRepo attachments;
   final DeviceRepo devices;
   final TransferRepo transfers;
+  final RefillRepo refills;
   final SyncRepo sync;
 }
 
 // ---- repositories ------------------------------------------------------------------
+
+/// Refill reminders: a regular medicine a customer bought, and the day it runs out. 'due' until the counter sends
+/// the WhatsApp message ('sent') or skips it ('skipped'); 'done' once the customer buys it again.
+class RefillRepo {
+  RefillRepo(this._db);
+
+  final sql.Database _db;
+
+  static Rec _map(sql.Row r) => {
+        'id': r['id'], 'customerId': r['customer_id'], 'productId': r['product_id'], 'productName': r['product_name'],
+        'saleId': r['sale_id'], 'dueDate': r['due_date'], 'status': r['status'], 'sentAt': r['sent_at'],
+        'sentBy': r['sent_by'], 'createdAt': r['created_at'],
+        if (r.containsKey('customer_name')) ...{
+          'customerName': r['customer_name'], 'phone': r['phone'], 'language': r['language'],
+          'whatsappOptIn': _bool(r['whatsapp_opt_in']),
+        },
+      };
+
+  static const _withCustomer = 'SELECT f.*, c.name AS customer_name, c.phone, c.language, c.whatsapp_opt_in '
+      'FROM refills f JOIN customers c ON c.id = f.customer_id';
+
+  void add(Rec f) => _db.execute(
+      'INSERT INTO refills (customer_id,product_id,product_name,sale_id,due_date,created_at) VALUES (?,?,?,?,?,?)',
+      [f['customerId'], f['productId'], f['productName'], f['saleId'], f['dueDate'], f['createdAt']]);
+
+  Rec? get(int id) {
+    final rows = _db.select('$_withCustomer WHERE f.id = ?', [id]);
+    return rows.isEmpty ? null : _map(rows.first);
+  }
+
+  /// The reminders not yet finished ('due' or 'sent') for [customerId] and [productId].
+  List<Rec> open(String customerId, String productId) => [
+        for (final r in _db.select('SELECT * FROM refills WHERE customer_id = ? AND product_id = ? '
+            "AND status IN ('due','sent')", [customerId, productId]))
+          _map(r),
+      ];
+
+  /// Reminders still to send that fall due on or before [day], soonest first, for customers who still agree.
+  List<Rec> due(String day) => [
+        for (final r in _db.select("$_withCustomer WHERE f.status = 'due' AND f.due_date <= ? AND c.whatsapp_opt_in = 1 "
+            'ORDER BY f.due_date, f.id', [day]))
+          _map(r),
+      ];
+
+  void setStatus(int id, String status, {String? at, String by = ''}) =>
+      _db.execute('UPDATE refills SET status = ?, sent_at = COALESCE(?, sent_at), sent_by = CASE WHEN ? = \'\' '
+          'THEN sent_by ELSE ? END WHERE id = ?', [status, at, by, by, id]);
+
+  /// A cancelled bill's reminders go with it.
+  void removeForSale(String saleId) => _db.execute('DELETE FROM refills WHERE sale_id = ?', [saleId]);
+}
 
 class UserRepo {
   UserRepo(this._db);
@@ -438,12 +491,13 @@ class ProductRepo {
 
   void add(Rec p) => _db.execute(
       'INSERT INTO products (id,name,brand,category,hsn,reorder,price,mrp,gst,emoji,tone,units_per_pack,allow_loose,'
-      'barcode,manufacturer,composition,min_stock,max_stock,max_discount,central_id,schedule) '
-      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'barcode,manufacturer,composition,min_stock,max_stock,max_discount,central_id,schedule,refill_days) '
+      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [p['id'], p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['reorder'] ?? 0, p['price'],
           p['mrp'], p['gst'] ?? 0, p['emoji'] ?? '', p['tone'] ?? '', p['unitsPerPack'] ?? 1,
           _bool(p['allowLoose']) ? 1 : 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '',
-          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000, p['centralId'] ?? '', p['schedule'] ?? '']);
+          p['minStock'] ?? 0, p['maxStock'] ?? 0, p['maxDiscount'] ?? 10000, p['centralId'] ?? '', p['schedule'] ?? '',
+          p['refillDays'] ?? 0]);
 
   void setLimits(String id, int reorder, int minStock, int maxStock, int maxDiscount) => _db.execute(
       'UPDATE products SET reorder=?, min_stock=?, max_stock=?, max_discount=? WHERE id=?',
@@ -503,10 +557,10 @@ class ProductRepo {
   /// Edit the descriptive and price fields (pack size changes go through [setPack]).
   void updateDetails(String id, Rec p) => _db.execute(
       'UPDATE products SET name=?, brand=?, category=?, hsn=?, reorder=?, price=?, mrp=?, gst=?, barcode=?,'
-      ' manufacturer=?, composition=?, schedule=? WHERE id=?',
+      ' manufacturer=?, composition=?, schedule=?, refill_days=? WHERE id=?',
       [p['name'], p['brand'] ?? '', p['category'] ?? 'Others', p['hsn'] ?? '', p['reorder'] ?? 0, p['price'],
           p['mrp'], p['gst'] ?? 0, p['barcode'] ?? '', p['manufacturer'] ?? '', p['composition'] ?? '',
-          p['schedule'] ?? '', id]);
+          p['schedule'] ?? '', p['refillDays'] ?? 0, id]);
 
   void setPrices(String id, int price, int mrp) =>
       _db.execute('UPDATE products SET price=?, mrp=? WHERE id=?', [price, mrp, id]);
@@ -596,17 +650,18 @@ class CustomerRepo {
   String newId() => _nextTextId(_db, 'customers', 'c');
 
   void add(Rec c) => _db.execute(
-      'INSERT INTO customers (id,name,phone,email,address,state,gstin,drug_license,points,tier,spent,visits,joined,initials)'
-      ' VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      'INSERT INTO customers (id,name,phone,email,address,state,gstin,drug_license,points,tier,spent,visits,joined,initials,'
+      'whatsapp_opt_in,language) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
       [c['id'], c['name'], c['phone'], c['email'] ?? '—', c['address'] ?? '', c['state'] ?? '', c['gstin'] ?? '',
           c['drugLicense'] ?? '', c['points'] ?? 0, c['tier'] ?? 'Member', c['spent'] ?? 0, c['visits'] ?? 0,
-          c['joined'], c['initials'] ?? '']);
+          c['joined'], c['initials'] ?? '', _bool(c['whatsappOptIn']) ? 1 : 0, c['language'] ?? 'en']);
 
   /// The contact details (not loyalty or credit).
   void updateDetails(String id, Rec c) => _db.execute(
-      'UPDATE customers SET name=?, phone=?, email=?, address=?, state=?, gstin=?, drug_license=?, initials=? WHERE id=?',
+      'UPDATE customers SET name=?, phone=?, email=?, address=?, state=?, gstin=?, drug_license=?, initials=?, '
+      'whatsapp_opt_in=?, language=? WHERE id=?',
       [c['name'], c['phone'], c['email'] ?? '—', c['address'] ?? '', c['state'] ?? '', c['gstin'] ?? '',
-          c['drugLicense'] ?? '', c['initials'] ?? '', id]);
+          c['drugLicense'] ?? '', c['initials'] ?? '', _bool(c['whatsappOptIn']) ? 1 : 0, c['language'] ?? 'en', id]);
 
   void updateLoyalty(String id, int points, int spent, int visits, String tier) => _db.execute(
       'UPDATE customers SET points=?, spent=?, visits=?, tier=? WHERE id=?', [points, spent, visits, tier, id]);

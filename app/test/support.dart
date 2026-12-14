@@ -36,7 +36,12 @@ class FakeGateway implements PaymentGateway {
 
 /// SQL that takes away the columns version 6 added, for tests that make an older database from a new one.
 const dropVersion6 = 'ALTER TABLE products DROP COLUMN schedule; ALTER TABLE doctors DROP COLUMN address; '
-    'ALTER TABLE distributors DROP COLUMN drug_license_expiry; ALTER TABLE sales DROP COLUMN register_json;';
+    'ALTER TABLE distributors DROP COLUMN drug_license_expiry; ALTER TABLE sales DROP COLUMN register_json; '
+    '$dropVersion7';
+
+/// SQL that takes away what version 7 added (refill reminders).
+const dropVersion7 = 'ALTER TABLE products DROP COLUMN refill_days; ALTER TABLE customers DROP COLUMN whatsapp_opt_in; '
+    'ALTER TABLE customers DROP COLUMN language; DROP TABLE refills;';
 
 /// A shop with the demo products, customers and six sample bills.
 Future<Services> demoShop({PaymentGateway? gateway}) async {

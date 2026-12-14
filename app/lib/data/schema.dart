@@ -4,7 +4,7 @@ library;
 
 import 'package:phoebix_sync_protocol/sync_protocol.dart';
 
-const schemaVersion = 6;
+const schemaVersion = 7;
 
 /// Every table, index and trigger, created when missing each time a database opens (before [migrations] run).
 final schema = '$_tables${syncSchema()}';
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS products (
   min_stock INTEGER NOT NULL DEFAULT 0, max_stock INTEGER NOT NULL DEFAULT 0,
   max_discount INTEGER NOT NULL DEFAULT 10000,
   central_id TEXT NOT NULL DEFAULT '', local_price INTEGER NOT NULL DEFAULT 0,
-  schedule TEXT NOT NULL DEFAULT ''
+  schedule TEXT NOT NULL DEFAULT '', refill_days INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS batches (
   id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS customers (
   address TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT '', gstin TEXT NOT NULL DEFAULT '',
   drug_license TEXT NOT NULL DEFAULT '', points INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
   tier TEXT NOT NULL DEFAULT 'Member', spent INTEGER NOT NULL DEFAULT 0, visits INTEGER NOT NULL DEFAULT 0,
-  joined TEXT NOT NULL, initials TEXT NOT NULL DEFAULT ''
+  joined TEXT NOT NULL, initials TEXT NOT NULL DEFAULT '',
+  whatsapp_opt_in INTEGER NOT NULL DEFAULT 0, language TEXT NOT NULL DEFAULT 'en'
 );
 CREATE TABLE IF NOT EXISTS offers (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, discount INTEGER NOT NULL, type TEXT NOT NULL,
@@ -122,6 +123,14 @@ CREATE TABLE IF NOT EXISTS transfers (
   created_by TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, dispatched_by TEXT NOT NULL DEFAULT '',
   dispatched_at TEXT, received_by TEXT NOT NULL DEFAULT '', received_at TEXT, updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS refills (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id TEXT NOT NULL, product_id TEXT NOT NULL,
+  product_name TEXT NOT NULL, sale_id TEXT NOT NULL, due_date TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'due' CHECK (status IN ('due','sent','skipped','done')),
+  sent_at TEXT, sent_by TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_refills_status ON refills(status, due_date);
+CREATE INDEX IF NOT EXISTS idx_refills_customer ON refills(customer_id, product_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode) WHERE barcode <> '';
 CREATE INDEX IF NOT EXISTS idx_batches_product ON batches(product_id);
 CREATE INDEX IF NOT EXISTS idx_purchases_distributor ON purchases(distributor_id);
@@ -147,12 +156,17 @@ const migrations = <int, String>{
       'ALTER TABLE sales ADD COLUMN register_json TEXT;'
       "ALTER TABLE doctors ADD COLUMN address TEXT NOT NULL DEFAULT '';"
       "ALTER TABLE distributors ADD COLUMN drug_license_expiry TEXT NOT NULL DEFAULT '';",
+  // 6 -> 7: refill reminders: how long a pack lasts, which customers agreed to WhatsApp reminders and in which
+  // language. The refills table is new, so [schema] has made it.
+  6: 'ALTER TABLE products ADD COLUMN refill_days INTEGER NOT NULL DEFAULT 0;'
+      'ALTER TABLE customers ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 0;'
+      "ALTER TABLE customers ADD COLUMN language TEXT NOT NULL DEFAULT 'en';",
 };
 
 // ---- head office ---------------------------------------------------------------------------------------------
 
 /// The tables a branch sends to its head office: table -> (entity, key column). Payments in progress, attached
-/// prescriptions and paired devices stay on the PC; so do all settings except the store profile.
+/// prescriptions, paired devices and refill reminders stay on the PC; so do all settings except the store profile.
 const syncedTables = <String, (String, String)>{
   'users': (Entity.user, 'id'),
   'products': (Entity.product, 'id'),

@@ -246,7 +246,7 @@ void main() {
     await svc.hq.pushPending();
 
     Object? plain(Object? value) => jsonDecode(jsonEncode(value));
-    final atBranch = svc.reports.dashboard()..remove('backupWarning');
+    final atBranch = svc.reports.dashboard()..remove('backupWarning')..remove('refillsDue');
     final atHq = Book(hq.records()).dashboard(today());
     expect((atBranch['todayCount']! as int) > 0 && (atBranch['alerts']! as List).isNotEmpty &&
         (atBranch['paymentAlerts']! as List).isNotEmpty, isTrue,

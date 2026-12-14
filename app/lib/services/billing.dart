@@ -3,6 +3,7 @@ library;
 
 import '../data/database.dart';
 import 'package:phoebix_core/compliance.dart';
+import 'package:phoebix_core/reminders.dart';
 import 'package:phoebix_core/exact.dart';
 import 'package:phoebix_core/models.dart';
 import 'package:phoebix_core/money.dart';
@@ -170,11 +171,12 @@ Rec recordSale(Repos r, Draft draft, String payment, String status, Rec? soldBy,
     }
   }
   final customer = draft.customer == null ? null : r.customers.get(draft.customer!['id']! as String);
+  final earned = draft.earned + (customer == null ? 0 : _refillsBought(r, customer, draft.lines));
   if (customer != null) {
     final points = intOf(customer['points']);
     if (points < draft.redeemed) throw const ServiceError("The customer's points changed; please review the bill.");
     final spent = intOf(customer['spent']) + draft.totals.total;
-    r.customers.updateLoyalty(customer['id']! as String, points - draft.redeemed + draft.earned, spent,
+    r.customers.updateLoyalty(customer['id']! as String, points - draft.redeemed + earned, spent,
         intOf(customer['visits']) + 1, rules.tierFor(spent));
   }
   final store = r.settings.get('store', defaultStore);
@@ -186,7 +188,7 @@ Rec recordSale(Repos r, Draft draft, String payment, String status, Rec? soldBy,
     'id': '${store['invoicePrefix']}-$seq', 'seq': seq, 'customerId': customer?['id'],
     'customerName': customer?['name'] ?? 'Walk-in customer', 'date': on ?? today(), 'total': draft.totals.total,
     'items': draft.lines.fold<int>(0, (sum, l) => sum + intOf(l['qty'])), 'payment': payment, 'status': status,
-    'earned': draft.earned, 'redeemed': draft.redeemed, 'soldBy': soldBy, 'lines': draft.lines,
+    'earned': earned, 'redeemed': draft.redeemed, 'soldBy': soldBy, 'lines': draft.lines,
     'totals': draft.totals.toJson(), 'doctorId': doctor?['id'], 'doctorName': doctor?['name'],
     'shiftId': shift?['id'], 'createdAt': nowStamp(), 'store': store,
     if (draft.lines.any((l) => l['schedule'] == 'H1' || l['schedule'] == 'X'))
@@ -198,7 +200,41 @@ Rec recordSale(Repos r, Draft draft, String payment, String status, Rec? soldBy,
   };
   r.sales.add(sale);
   if (attachment != null) r.attachments.add('sale', sale['id']! as String, attachment.$1, attachment.$2, nowStamp());
+  if (customer != null) _remindLater(r, customer, draft.lines, sale['id']! as String, sale['date']! as String);
   return r.sales.get(sale['id']! as String)!;
+}
+
+/// The customer bought medicines they had reminders for: those reminders are done. Gives the bonus points for
+/// each one they had been sent, when the loyalty programme's refill rule is on.
+int _refillsBought(Repos r, Rec customer, List<Rec> lines) {
+  final rule = LoyaltyRules.fromJson(r.settings.get('rules', defaultRules)).refill;
+  var bonus = 0;
+  for (final productId in {for (final l in lines) l['id']! as String}) {
+    final open = r.refills.open(customer['id']! as String, productId);
+    if (rule && open.any((f) => f['status'] == 'sent')) bonus += refillBonusPoints;
+    for (final f in open) {
+      r.refills.setStatus(f['id']! as int, 'done');
+    }
+  }
+  return bonus;
+}
+
+/// A reminder for each regular medicine on the bill (one with days per pack), due when what was bought runs out,
+/// for a customer who agreed to WhatsApp reminders on a mobile number.
+void _remindLater(Repos r, Rec customer, List<Rec> lines, String saleId, String date) {
+  if (customer['whatsappOptIn'] != true || whatsappNumber('${customer['phone'] ?? ''}') == null) return;
+  final units = <String, int>{};
+  for (final l in lines) {
+    units[l['id']! as String] = (units[l['id']] ?? 0) + intOf(l['baseQty'] ?? l['qty']);
+  }
+  for (final MapEntry(key: productId, value: bought) in units.entries) {
+    final product = r.products.get(productId);
+    final days = intOf(product?['refillDays']);
+    if (product == null || days <= 0) continue;
+    r.refills.add({'customerId': customer['id'], 'productId': productId, 'productName': product['name'],
+        'saleId': saleId, 'dueDate': addDays(date, daysSupply(days, bought, intOf(product['unitsPerPack']))),
+        'createdAt': nowStamp()});
+  }
 }
 
 /// {line index: quantity already returned} over a sale's earlier returns.
@@ -350,6 +386,7 @@ class BillingService {
             intOf(customer['visits']) - 1 < 0 ? 0 : intOf(customer['visits']) - 1, rules.tierFor(spent < 0 ? 0 : spent));
       }
       r.sales.cancel(saleId, user['username']! as String, nowStamp());
+      r.refills.removeForSale(saleId);
       return r.sales.get(saleId)!;
     });
     String? note;
